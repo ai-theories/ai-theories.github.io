@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Generative Financial Planning — Agentic Experience Mesh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef1ee; --ink:#132018; --muted:#5b6b60; --line:#dde3dd;
+  --navy:#0f2a3d; --teal:#0e7a5f; --teal2:#e6f3ef; --amber:#b7791f; --amber-bg:#fdf3d7; --red:#b42318;
+  --font:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1512; --surface:#16211c; --surface2:#1c2b24; --ink:#e8efe9; --muted:#9db0a4; --line:#26362e; --navy:#dbeafe; --teal:#3ecfaa; --teal2:#17382e; --amber-bg:#2e2612; }
+}
+*{box-sizing:border-box} body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--teal)} button,input{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+.top{ display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--teal)}
+h1{font-family:var(--serif);font-size:clamp(36px,6vw,62px);line-height:.95;letter-spacing:-.02em;margin:10px 0 12px;max-width:720px}
+h1 em{font-style:italic;color:var(--teal)}
+.lede{font-size:18px;color:var(--muted);max-width:680px;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:999px}
+.context{ background:var(--navy);color:#fff;border-radius:20px;padding:18px 20px;min-width:260px;max-width:340px}
+@media(prefers-color-scheme:dark){.context{background:#1a2e42}}
+.context b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.context p{margin:8px 0 0;font-size:14px;line-height:1.5;opacity:.92}
+.context strong{font-size:22px;display:block;margin-top:10px}
+
+.composer{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.06)}
+.composer label{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.askrow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.askrow input{flex:1;min-width:220px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.btn{background:var(--teal);color:#fff;border:0;padding:14px 20px;border-radius:14px;font-weight:800;cursor:pointer;min-height:48px}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--surface2);padding:10px 13px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;min-height:40px}
+.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+
+.trace{margin-top:16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:760px){.trace{grid-template-columns:1fr 1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.step span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.step p{margin:4px 0 0;font-size:13px;font-weight:700;line-height:1.35}
+.step.on{border-color:var(--teal);background:var(--teal2)}
+.step.bad{border-color:var(--red)}
+.dot{width:8px;height:8px;border-radius:50%;background:#cbd5c1;display:inline-block;margin-right:6px}
+.step.on .dot{background:var(--teal);box-shadow:0 0 0 5px rgba(14,122,95,.15)}
+.step.bad .dot{background:var(--red)}
+
+.canvasHead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:28px 0 12px}
+.canvasHead h2{font-family:var(--serif);font-size:30px;margin:0;line-height:1}
+.canvasHead p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);padding:10px;border-radius:14px}
+.controls label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.controls input[type=range]{accent-color:var(--teal)}
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;min-height:36px;color:var(--ink)}
+.seg button.active{background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+
+/* The rendered A2UI surface. --ds-* properties are set by the renderer from the
+   active design-token object; catalog components never hardcode brand values. */
+.surface{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-height:420px;
+  --ds-accent:#0e7a5f; --ds-accent-soft:#e6f3ef; --ds-warn:#b7791f; --ds-warn-bg:#fdf3d7; --ds-danger:#b42318;
+  --ds-card-radius:16px; --ds-card-pad:16px; --ds-gap:12px; --ds-heading-font:var(--serif)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--ds-gap)}
+@media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{border:1px solid var(--line);border-radius:var(--ds-card-radius);padding:var(--ds-card-pad);background:linear-gradient(180deg,var(--surface),var(--surface2))}
+.kpi small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.kpi strong{font-size:30px;display:block;line-height:1;margin:8px 0 4px;letter-spacing:-.03em;color:var(--ds-accent)}
+.kpi p{margin:0;font-size:13px;color:var(--muted)} .up{color:var(--ds-accent);font-weight:800}.down{color:var(--ds-danger);font-weight:800}
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+.row2.eq{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:var(--ds-card-radius);padding:var(--ds-card-pad);background:var(--surface);margin-top:14px}
+.row2 .card{margin-top:0}
+.kpis + .card, .kpis + .row2{margin-top:14px}
+.card h3{margin:0 0 6px;font-size:15px;font-family:var(--ds-heading-font)} .card p{color:var(--muted);font-size:13px;margin:0 0 10px}
+.card.narrative h3{font-size:22px}
+.card.narrative p{font-size:15px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)} td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;background:var(--ds-warn-bg);color:var(--ds-warn)}
+.alert{border-left:4px solid var(--ds-warn);background:var(--ds-warn-bg);padding:12px 14px;border-radius:0 12px 12px 0;margin-top:14px;font-size:13px}
+.barRow{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ds-accent);border-radius:999px}
+.timeline{display:grid;gap:0} .tl{display:flex;gap:12px} .tlDot{width:12px;height:12px;border-radius:50%;background:var(--ds-accent);margin-top:5px;flex-shrink:0;box-shadow:0 0 0 4px var(--ds-accent-soft)} .tl div{padding-bottom:16px} .tl b{font-size:14px}.tl p{margin:2px 0 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:5px}
+.donutWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+
+.runinfo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.runinfo span{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.errbox{border:1px solid var(--red);background:rgba(180,35,24,.06);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13px}
+.errbox b{color:var(--red)} .errbox ul{margin:8px 0 0;padding-left:18px;font-family:var(--mono);font-size:12px;line-height:1.7}
+
+.inspector{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
+@media(max-width:820px){.inspector{grid-template-columns:1fr}}
+.spec{background:#0f1f2e;color:#d6e8dd;border-radius:18px;padding:18px;overflow:hidden}
+.spec h3{color:#fff;margin:0 0 4px} .spec p{color:#9fb8ab;font-size:13px}
+pre{font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:12px 0 0;color:#a7f3d0;max-height:430px;overflow:auto}
+.stack{display:grid;gap:10px;align-content:start}
+.layer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.layer b{font-size:14px}.layer p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.layer .status{font-family:var(--mono);font-size:12px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);white-space:pre-wrap;word-break:break-word}
+.layer .status.ok{background:var(--teal2)}
+.layer .status.bad{background:rgba(180,35,24,.08)}
+.toolBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolBtns button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:9px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
+
+.section{margin-top:36px}
+.section h2{font-family:var(--serif);font-size:32px;margin:0 0 8px}
+.section>p{color:var(--muted);max-width:720px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:700px){.compare{grid-template-columns:1fr}}
+.compareCard{border-radius:18px;padding:20px;border:1px solid var(--line);background:var(--surface)}
+.compareCard.gen{background:var(--navy);color:#fff;border-color:transparent}
+@media(prefers-color-scheme:dark){.compareCard.gen{background:#17382e}}
+.compareCard ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.foot{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.composing{padding:40px 20px;text-align:center;color:var(--muted)} .spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--teal);margin:0 auto 14px;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Agentic Experience Mesh · Enterprise Use Case</div>
+      <h1>The plan is the same. <em>The interface never is.</em></h1>
+      <p class="lede">Ask a different question, get a different experience — composed at runtime as a real A2UI spec, validated by a real UI Compiler, rendered from a component catalog, and powered by a Monte Carlo that actually runs: a WebGPU compute shader when available, a seeded CPU loop otherwise. Same seed, same result.</p>
+      <div class="pills"><span class="pill">✦ Generative, not deterministic</span><span class="pill">Northwind Capital — illustrative plan</span><span class="pill">Q4 2026 planning cycle</span></div>
+    </div>
+    <aside class="context"><b>Client context in memory</b><p>Held across every ask, so you never re-explain it.</p><strong>$4.82M portfolio · Retire at 62</strong><p>2 properties · 1 business exit in 2028 · Risk: Balanced · Goals: income, legacy, liquidity</p></aside>
+  </div>
+
+  <section class="composer" aria-label="Ask">
+    <label for="ask">Ask your planner anything</label>
+    <div class="askrow">
+      <input id="ask" value="Can I retire at 60 without running out of money?" placeholder="e.g. What if rates rise 200 bps?"/>
+      <button class="btn" id="runBtn">Compose experience →</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="hint">Try each chip — each ask calls real tools, builds a different A2UI spec, and renders a different layout. Or type your own: include words like <b>retire, cash flow, rates, portfolio,</b> or <b>board</b>.</p>
+  </section>
+
+  <div class="trace" id="trace" aria-live="polite"></div>
+
+  <div class="canvasHead">
+    <div><h2 id="canvasTitle">Can I retire at 60?</h2><p id="canvasSub">Composing…</p></div>
+    <div class="controls">
+      <label>Retire age <span id="ageVal">60</span></label><input type="range" id="age" min="55" max="67" value="60"/>
+      <div class="seg" id="riskSeg"><button data-risk="Conservative">Conservative</button><button class="active" data-risk="Balanced">Balanced</button><button data-risk="Growth">Growth</button></div>
+    </div>
+  </div>
+  <main class="surface" id="surface"></main>
+  <div class="runinfo" id="runinfo" aria-live="polite"></div>
+  <div id="rejectSlot"></div>
+
+  <div class="inspector">
+    <div class="spec"><h3>A2UI 1.0 spec — emitted for this ask</h3><p>createSurface / updateComponents / updateDataModel. The renderer only renders component types found in the catalog; anything else is rejected by the UI Compiler before a pixel is drawn.</p><pre id="specPre"></pre></div>
+    <div class="stack" id="stack"></div>
+  </div>
+
+  <section class="section">
+    <h2>Why this matters for the enterprise web</h2>
+    <p>Deterministic software forces every question through the same screens. A generative experience mesh lets intent choose the interface — and lets the system explain, recover, and remember across asks.</p>
+    <div class="compare">
+      <div class="compareCard"><b>Deterministic dashboard</b><ul><li>Same KPIs for the CFO and the founder</li><li>New question = new page, new ticket, new release</li><li>Charts exist whether you need them or not</li><li>Context resets when you change tabs</li></ul></div>
+      <div class="compareCard gen"><b>Generative experience — this page</b><ul><li>Layout is compiled per ask from an A2UI spec, per person, per moment</li><li>Monte Carlo appears only when uncertainty is the question — and it really runs, 10,000 seeded paths</li><li>Tools, compute and UI are separate, inspectable layers with a validator between agent and screen</li><li>Memory and obligations survive across asks</li></ul></div>
+    </div>
+  </section>
+
+  <div class="foot"><span>Prototype for the Agentic Experience Mesh article · All figures are illustrative demo data for Northwind Capital, not financial advice.</span><span>Continuity · Memory · Accountability · Recovery · Consent</span></div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   LAYER 5 — DESIGN SYSTEM: real token objects.
+   The agent picks a token set by name; it never picks fonts,
+   colours or spacing. The renderer maps tokens to --ds-* vars.
+   ============================================================ */
+const DESIGN_TOKENS = {
+  'ds.enterprise/v3': {
+    name:'ds.enterprise/v3',
+    color:{ accent:'#0e7a5f', accentDark:'#3ecfaa', accentSoft:'#e6f3ef', accentSoftDark:'#17382e',
+            warn:'#b7791f', warnBg:'#fdf3d7', warnBgDark:'#2e2612', danger:'#b42318' },
+    radius:{ card:'16px' }, space:{ cardPad:'16px', gap:'12px' },
+    font:{ heading:'"Newsreader",Georgia,serif' }
+  },
+  'ds.board/v2': {
+    name:'ds.board/v2',
+    color:{ accent:'#0f2a3d', accentDark:'#7fb3d9', accentSoft:'#e3ecf3', accentSoftDark:'#1a2e42',
+            warn:'#8a5a12', warnBg:'#f7ecd2', warnBgDark:'#2e2612', danger:'#b42318' },
+    radius:{ card:'10px' }, space:{ cardPad:'20px', gap:'14px' },
+    font:{ heading:'"Newsreader",Georgia,serif' }
+  }
+};
+const DARK = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+function applyTokens(el, tokenName){
+  const t = DESIGN_TOKENS[tokenName];
+  if(!t) return;
+  el.style.setProperty('--ds-accent', DARK ? t.color.accentDark : t.color.accent);
+  el.style.setProperty('--ds-accent-soft', DARK ? t.color.accentSoftDark : t.color.accentSoft);
+  el.style.setProperty('--ds-warn', t.color.warn);
+  el.style.setProperty('--ds-warn-bg', DARK ? t.color.warnBgDark : t.color.warnBg);
+  el.style.setProperty('--ds-danger', t.color.danger);
+  el.style.setProperty('--ds-card-radius', t.radius.card);
+  el.style.setProperty('--ds-card-pad', t.space.cardPad);
+  el.style.setProperty('--ds-gap', t.space.gap);
+  el.style.setProperty('--ds-heading-font', t.font.heading);
+}
+
+/* ============================================================
+   PLAN DATA — Northwind Capital (illustrative demo data).
+   Single source of truth; tools read from here.
+   ============================================================ */
+const PLAN = {
+  client:'Northwind Capital',
+  portfolioValue: 4820000,
+  currentAge: 54,
+  plannedRetireAge: 62,
+  endAge: 95,
+  properties: 2,
+  businessExitYear: 2028,
+  riskProfile:'Balanced',
+  annualContribution: 85000,     // while working
+  annualSpending: 220800,        // $18,400/mo in retirement
+  cashOnHand: 842000,
+  monthlyBurn: 176000,
+  bondValue: 1930000, bondDuration: 6.2,
+  floatingValue: 640000, floatingYield: 0.046,
+  allocation: { equities:0.42, bonds:0.25, realAssets:0.18, alternatives:0.10, cash:0.05 },
+  cashflowMonths: [
+    {label:'Oct', net: 82}, {label:'Nov', net: 64}, {label:'Dec', net: 91},
+    {label:'Jan', net:-118}, {label:'Feb', net: 73}, {label:'Mar', net: 58}
+  ],
+  receivablesOverdue: 64000, overdueConcentration: 0.71
+};
+const RISK_PARAMS = {
+  Conservative:{ mu:0.050, sigma:0.090 },
+  Balanced:    { mu:0.070, sigma:0.130 },
+  Growth:      { mu:0.090, sigma:0.180 }
+};
+const MC_SEED = 42, MC_PATHS = 10000;
+
+/* ============================================================
+   LAYER 3a — SEEDED RNG + CPU MONTE CARLO.
+   LCG (Numerical Recipes constants) + Box–Muller. The exact
+   same algorithm is implemented in the WGSL shader below, so
+   CPU and GPU runs use the same seed and the same math.
+   A path "succeeds" if its balance never depletes before 95
+   (a depleted balance clamps to 0 and can never recover,
+   because spending continues — so final balance > 0 ⟺ success).
+   ============================================================ */
+function makeRng(seed){
+  let state = seed >>> 0;
+  return function(){
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+function percentile(sortedArr, q){
+  if(!sortedArr.length) return 0;
+  const idx = Math.min(sortedArr.length - 1, Math.max(0, Math.floor(q * sortedArr.length)));
+  return sortedArr[idx];
+}
+function summarisePaths(yearBalances, paths, years, currentAge){
+  // yearBalances: Float64Array paths*years (row-major per path)
+  const ages=[], p10=[], p25=[], p50=[], p75=[], p90=[];
+  const col = new Float64Array(paths);
+  for(let y=0; y<years; y++){
+    for(let p=0; p<paths; p++) col[p] = yearBalances[p*years + y];
+    const s = Float64Array.from(col).sort();
+    ages.push(currentAge + y + 1);
+    p10.push(percentile(s,0.10)); p25.push(percentile(s,0.25)); p50.push(percentile(s,0.50));
+    p75.push(percentile(s,0.75)); p90.push(percentile(s,0.90));
+  }
+  let successes = 0;
+  for(let p=0; p<paths; p++) if(yearBalances[p*years + (years-1)] > 0) successes++;
+  const finalCol = new Float64Array(paths);
+  for(let p=0; p<paths; p++) finalCol[p] = yearBalances[p*years + (years-1)];
+  const sortedFinal = Float64Array.from(finalCol).sort();
+  return {
+    ages, p10, p25, p50, p75, p90,
+    successPct: successes / paths * 100,
+    medianFinal: percentile(sortedFinal, 0.50),
+    p10Final: percentile(sortedFinal, 0.10),
+    successes, paths
+  };
+}
+function runMonteCarloCPU(opts){
+  const t0 = performance.now();
+  const paths = opts.paths, years = PLAN.endAge - PLAN.currentAge;
+  const out = new Float64Array(paths * years);
+  for(let p=0; p<paths; p++){
+    const rand = makeRng((opts.seed ^ Math.imul(p + 1, 2654435761)) >>> 0);
+    let bal = PLAN.portfolioValue;
+    for(let y=0; y<years; y++){
+      const age = PLAN.currentAge + y;
+      const u1 = Math.max(rand(), 1e-12), u2 = rand();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      bal = bal * (1 + opts.mu + opts.sigma * z);
+      bal += (age < opts.retireAge) ? PLAN.annualContribution : -(PLAN.annualSpending * (opts.spendingScale || 1));
+      if(bal < 0) bal = 0;
+      out[p*years + y] = bal;
+    }
+  }
+  const summary = summarisePaths(out, paths, years, PLAN.currentAge);
+  summary.engine = 'CPU fallback (seeded JS loop)';
+  summary.seed = opts.seed; summary.ms = performance.now() - t0;
+  summary.retireAge = opts.retireAge; summary.risk = opts.risk;
+  return summary;
+}
+
+/* ============================================================
+   LAYER 3b — WEBGPU MONTE CARLO (WGSL compute shader).
+   Same LCG + Box–Muller as the CPU loop, one thread per path.
+   Throws if WebGPU is unavailable so the caller can fall back
+   honestly and say so.
+   ============================================================ */
+const WGSL = `
+struct Params { start: f32, mu: f32, sigma: f32, contrib: f32, spend: f32,
+                retireAge: u32, curAge: u32, years: u32, seed: u32,
+                spendScale: f32, pad0: u32, pad1: u32 };
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<storage, read_write> out: array<f32>;
+fn rand(state: ptr<function, u32>) -> f32 {
+  *state = (*state) * 1664525u + 1013904223u;
+  return f32(*state) / 4294967296.0;
+}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let p = gid.x;
+  let total = arrayLength(&out) / P.years;
+  if (p >= total) { return; }
+  var state: u32 = P.seed ^ ((p + 1u) * 2654435761u);
+  var bal: f32 = P.start;
+  for (var y: u32 = 0u; y < P.years; y = y + 1u) {
+    let age = P.curAge + y;
+    let u1 = max(rand(&state), 1e-12);
+    let u2 = rand(&state);
+    let z = sqrt(-2.0 * log(u1)) * cos(6.28318530718 * u2);
+    bal = bal * (1.0 + P.mu + P.sigma * z);
+    if (age < P.retireAge) { bal = bal + P.contrib; } else { bal = bal - P.spend * P.spendScale; }
+    if (bal < 0.0) { bal = 0.0; }
+    out[p * P.years + y] = bal;
+  }
+}`;
+async function runMonteCarloGPU(opts){
+  if(!navigator.gpu) throw new Error('navigator.gpu is not available in this browser');
+  const adapter = await navigator.gpu.requestAdapter();
+  if(!adapter) throw new Error('WebGPU adapter request returned null');
+  const device = await adapter.requestDevice();
+  const t0 = performance.now();
+  const paths = opts.paths, years = PLAN.endAge - PLAN.currentAge;
+  const paramsBuf = device.createBuffer({ size:48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const ab = new ArrayBuffer(48), dv = new DataView(ab);
+  dv.setFloat32(0, PLAN.portfolioValue, true); dv.setFloat32(4, opts.mu, true);
+  dv.setFloat32(8, opts.sigma, true); dv.setFloat32(12, PLAN.annualContribution, true);
+  dv.setFloat32(16, PLAN.annualSpending, true); dv.setUint32(20, opts.retireAge, true);
+  dv.setUint32(24, PLAN.currentAge, true); dv.setUint32(28, years, true);
+  dv.setUint32(32, opts.seed, true); dv.setFloat32(36, opts.spendingScale || 1, true);
+  device.queue.writeBuffer(paramsBuf, 0, ab);
+  const outSize = paths * years * 4;
+  const outBuf = device.createBuffer({ size:outSize, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const readBuf = device.createBuffer({ size:outSize, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const module = device.createShaderModule({ code: WGSL });
+  const pipeline = await device.createComputePipelineAsync({ layout:'auto', compute:{ module, entryPoint:'main' } });
+  const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+    entries:[ {binding:0, resource:{buffer:paramsBuf}}, {binding:1, resource:{buffer:outBuf}} ] });
+  const enc = device.createCommandEncoder();
+  const pass = enc.beginComputePass();
+  pass.setPipeline(pipeline); pass.setBindGroup(0, bind);
+  pass.dispatchWorkgroups(Math.ceil(paths / 64)); pass.end();
+  enc.copyBufferToBuffer(outBuf, 0, readBuf, 0, outSize);
+  device.queue.submit([enc.finish()]);
+  await readBuf.mapAsync(GPUMapMode.READ);
+  const data = new Float32Array(readBuf.getMappedRange().slice(0));
+  readBuf.unmap();
+  const f64 = new Float64Array(data.length);
+  for(let i=0;i<data.length;i++) f64[i] = data[i];
+  const summary = summarisePaths(f64, paths, years, PLAN.currentAge);
+  summary.engine = 'WebGPU (WGSL compute shader)';
+  summary.seed = opts.seed; summary.ms = performance.now() - t0;
+  summary.retireAge = opts.retireAge; summary.risk = opts.risk;
+  return summary;
+}
+async function runMonteCarlo(opts){
+  try { return await runMonteCarloGPU(opts); }
+  catch(e){ const r = runMonteCarloCPU(opts); r.gpuError = e.message; return r; }
+}
+
+/* ============================================================
+   LAYER 2 — WEBMCP TOOLS. Real tool definitions with JSON
+   Schemas and real execute() functions. Registered with the
+   browser via document.modelContext.registerTool() when the
+   API exists; otherwise the page calls the same registry
+   directly and the inspector says so, plainly.
+   ============================================================ */
+const toolLog = [];
+const TOOLS = {
+  'portfolio.get': {
+    description:'Return the Northwind Capital plan snapshot: portfolio value, ages, properties, exit year, allocation.',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => ({ client:PLAN.client, portfolioValue:PLAN.portfolioValue, currentAge:PLAN.currentAge,
+      plannedRetireAge:PLAN.plannedRetireAge, properties:PLAN.properties, businessExitYear:PLAN.businessExitYear,
+      riskProfile:PLAN.riskProfile, allocation:PLAN.allocation, cashOnHand:PLAN.cashOnHand })
+  },
+  'runMonteCarlo': {
+    description:'Run the seeded Monte Carlo (WebGPU shader, CPU fallback). Returns success probability, percentiles and the median outcome at age 95.',
+    inputSchema:{ type:'object', properties:{
+        retireAge:{ type:'integer', minimum:55, maximum:67 },
+        risk:{ type:'string', enum:['Conservative','Balanced','Growth'] },
+        seed:{ type:'integer' }, paths:{ type:'integer', minimum:100, maximum:50000 } },
+      required:['retireAge','risk'] },
+    execute: async (args) => {
+      const rp = RISK_PARAMS[args.risk] || RISK_PARAMS.Balanced;
+      return runMonteCarlo({ retireAge:args.retireAge, risk:args.risk, mu:rp.mu, sigma:rp.sigma,
+        seed:(args.seed==null?MC_SEED:args.seed), paths:(args.paths||MC_PATHS) });
+    }
+  },
+  'cashflow.get': {
+    description:'Return monthly net cash flow, liquidity cover and the owned action list for the quarter.',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => {
+      const jan = PLAN.cashflowMonths.find(m=>m.label==='Jan');
+      return { months:PLAN.cashflowMonths, cashOnHand:PLAN.cashOnHand,
+        daysCover: Math.round(PLAN.cashOnHand / PLAN.monthlyBurn * 30),
+        atRiskJan: Math.abs(jan.net) * 1000, monthlyBurn:PLAN.monthlyBurn,
+        receivablesOverdue:PLAN.receivablesOverdue, overdueConcentration:PLAN.overdueConcentration,
+        actions:[ ['Move tax reserve to Jan 8','Finance','Dec 18'], ['Chase Meridian invoice','AR','Dec 12'], ['Defer capex tranche 2','Ops','Jan 09'] ] };
+    }
+  },
+  'market.rates': {
+    description:'Model portfolio value and income under parallel rate shocks, from bond duration and floating-rate holdings.',
+    inputSchema:{ type:'object', properties:{ shockBps:{ type:'integer', minimum:0, maximum:400 } }, required:['shockBps'] },
+    execute: async (args) => {
+      const rows = [50,100,200].map(bps => {
+        const dy = bps/10000;
+        const dValue = -PLAN.bondDuration * dy * PLAN.bondValue;
+        const dIncome = dy * PLAN.floatingValue;
+        return { shock:'+'+bps+' bps', value:dValue, income:dIncome };
+      });
+      const at = rows.find(r=>r.shock === '+'+args.shockBps+' bps') || rows[2];
+      return { rows, atShock:at, hedgeCost: 4100, refinanceNote:'Refinance window closes in March — fix before the shock.' };
+    }
+  }
+};
+async function callTool(name, args){
+  const t = TOOLS[name];
+  if(!t) throw new Error('Unknown tool: ' + name);
+  const t0 = performance.now();
+  const result = await t.execute(args || {});
+  toolLog.push(name + ' (' + Math.round(performance.now()-t0) + ' ms)');
+  return result;
+}
+const webmcp = { supported:false, registered:[], error:null };
+function initWebMCP(){
+  const mc = (typeof document !== 'undefined' && document.modelContext) || (typeof navigator !== 'undefined' && navigator.modelContext);
+  if(mc && typeof mc.registerTool === 'function'){
+    webmcp.supported = true;
+    for(const name of Object.keys(TOOLS)){
+      try {
+        const def = { name, description:TOOLS[name].description, inputSchema:TOOLS[name].inputSchema,
+                      execute: (args) => callTool(name, args) };
+        const maybe = mc.registerTool(def, { signal: undefined });
+        if(maybe && typeof maybe.catch === 'function') maybe.catch(err => { webmcp.error = String(err && err.message || err); });
+        webmcp.registered.push(name);
+      } catch(e){ webmcp.error = String(e && e.message || e); }
+    }
+  }
+}
+
+/* ============================================================
+   LAYER 1 + 4 — A2UI COMPONENT CATALOG.
+   Each entry declares the prop contract the UI Compiler checks
+   and the render function the renderer calls. The agent may
+   only reference these types; it never supplies markup.
+   ============================================================ */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function money(v){ if(Math.abs(v) >= 1e6) return '$' + (v/1e6).toFixed(2) + 'M'; if(Math.abs(v) >= 1e3) return '$' + Math.round(v/1e3) + 'k'; return '$' + Math.round(v); }
+function fanSvg(f){
+  const W=640,H=240,maxV=Math.max.apply(null, f.p90)*1.08, minAge=f.ages[0], maxAge=f.ages[f.ages.length-1];
+  const X=a=>20+(a-minAge)/(maxAge-minAge)*600, Y=v=>205-(v/maxV)*165;
+  const line=(arr)=>arr.map((v,i)=>(i?'L':'M')+X(f.ages[i]).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const band=line(f.p90)+' '+f.p10.map((v,i)=>'L'+X(f.ages[f.ages.length-1-i]).toFixed(1)+','+Y(f.p10[f.ages.length-1-i]).toFixed(1)).join(' ')+' Z';
+  return '<svg viewBox="0 0 640 240" width="100%" role="img" aria-label="Monte Carlo fan chart drawn from simulated percentiles">'
+    +'<path d="'+band+'" fill="var(--ds-accent)" opacity="0.14"/>'
+    +'<path d="'+line(f.p50)+'" fill="none" stroke="var(--ds-accent)" stroke-width="3"/>'
+    +'<path d="'+line(f.p25)+'" fill="none" stroke="#94a89c" stroke-width="2" stroke-dasharray="5 5"/>'
+    +'<path d="'+line(f.p10)+'" fill="none" stroke="var(--ds-danger)" stroke-width="2" stroke-dasharray="3 5"/>'
+    +'<text x="20" y="228" font-size="11" fill="#5b6b60">Age '+minAge+'</text>'
+    +'<text x="545" y="228" font-size="11" fill="#5b6b60">Age '+maxAge+'</text>'
+    +'<text x="430" y="42" font-size="12" fill="var(--ds-accent)" font-weight="700">Median at 95: '+money(f.p50[f.p50.length-1])+'</text></svg>';
+}
+function barSvg(months){
+  const max = Math.max.apply(null, months.map(m=>Math.abs(m.net)));
+  return '<svg viewBox="0 0 640 210" width="100%" role="img" aria-label="Monthly net cash flow bar chart">'
+    + months.map((m,i)=>{ const h=Math.abs(m.net)/max*110, neg=m.net<0, y=neg?120:120-h;
+      return '<rect x="'+(30+i*98)+'" y="'+y+'" width="52" height="'+h+'" rx="8" fill="'+(neg?'var(--ds-warn)':'var(--ds-accent)')+'"/>'
+        +'<text x="'+(34+i*98)+'" y="'+(neg?y+h+18:y-8)+'" font-size="11" font-weight="700" fill="var(--ink)">'+(neg?'−':'+')+'$'+Math.abs(m.net)+'k</text>'
+        +'<text x="'+(40+i*98)+'" y="200" font-size="11" fill="#5b6b60">'+m.label+'</text>'; }).join('')
+    +'<line x1="20" x2="620" y1="120" y2="120" stroke="#94a89c" stroke-dasharray="4 4"/></svg>';
+}
+function lineSvg(rows){
+  const vals = rows.map(r=>r.value), min=Math.min.apply(null,vals)*1.15, max=0;
+  const Y=v=>30+(max-v)/(max-min)*140, X=i=>70+i*250;
+  const pts = rows.map((r,i)=>X(i)+','+Y(r.value)).join(' ');
+  return '<svg viewBox="0 0 640 210" width="100%" role="img" aria-label="Portfolio value change by rate shock">'
+    +'<polyline points="'+pts+'" fill="none" stroke="var(--ds-danger)" stroke-width="3"/>'
+    + rows.map((r,i)=>'<circle cx="'+X(i)+'" cy="'+Y(r.value)+'" r="5" fill="var(--ds-danger)"/><text x="'+(X(i)-28)+'" y="'+(Y(r.value)+24)+'" font-size="11" font-weight="700" fill="var(--ink)">−'+money(-r.value)+'</text><text x="'+(X(i)-24)+'" y="200" font-size="11" fill="#5b6b60">'+r.shock+'</text>').join('')+'</svg>';
+}
+function donutSvg(a){
+  const segs=[['Equities',a.equities,'var(--ds-accent)'],['Bonds',a.bonds,'#0f2a3d'],['Real assets',a.realAssets,'var(--ds-warn)'],['Alternatives',a.alternatives,'#94a89c'],['Cash',a.cash,'#d5ddd5']];
+  let off=0; const C=2*Math.PI*72;
+  const circles = segs.map(s=>{ const len=s[1]*C; const el='<circle cx="100" cy="100" r="72" fill="none" stroke="'+s[2]+'" stroke-width="26" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 100 100)"/>'; off+=len; return el; }).join('');
+  return '<div class="donutWrap"><svg viewBox="0 0 200 200" width="180" role="img" aria-label="Allocation donut chart"><circle cx="100" cy="100" r="72" fill="none" stroke="#e6ebe6" stroke-width="26"/>'+circles
+    +'<text x="100" y="98" text-anchor="middle" font-weight="800" font-size="17">Balanced</text><text x="100" y="118" text-anchor="middle" font-size="11" fill="#5b6b60">target mix</text></svg>'
+    +'<div>'+segs.map(s=>'<p style="margin:4px 0;font-size:13px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+s[2]+';margin-right:7px"></i>'+s[0]+' — <b>'+Math.round(s[1]*100)+'%</b></p>').join('')+'</div></div>';
+}
+const CATALOG = {
+  KpiCard: { props:{ data:'object' },
+    render(p){ const d=p.data; return '<div class="kpi"><small>'+esc(d.label)+'</small><strong>'+esc(d.value)+'</strong><p>'+d.note+'</p></div>'; } },
+  FanChart: { props:{ title:'string', note:'string', data:'object' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><p>'+esc(p.note)+'</p>'+fanSvg(p.data)
+      +'<div class="legend"><span><i style="background:var(--ds-accent)"></i>Median</span><span><i style="background:#94a89c"></i>25th percentile</span><span><i style="background:var(--ds-danger)"></i>10th percentile</span><span>Shaded band: 10th–90th</span></div></div>'; } },
+  LeverBars: { props:{ title:'string', items:'array' },
+    render(p){ const max=Math.max.apply(null, p.items.map(i=>Math.abs(i.delta)).concat([1]));
+      return '<div class="card"><h3>'+esc(p.title)+'</h3>'+p.items.map(i=>'<div class="barRow"><span>'+esc(i.label)+'</span><div class="bar"><i style="width:'+Math.min(100,Math.abs(i.delta)/max*100)+'%"></i></div><b>'+(i.delta>=0?'+':'')+i.delta.toFixed(1)+' pts</b></div>').join('')
+      +'<p>Each lever is a separate seeded run of the same simulation — measured, not asserted.</p></div>'; } },
+  BarChart: { props:{ title:'string', note:'string', data:'array' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><p>'+esc(p.note)+'</p>'+barSvg(p.data)+'</div>'; } },
+  LineChart: { props:{ title:'string', note:'string', data:'array' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><p>'+esc(p.note)+'</p>'+lineSvg(p.data)+'</div>'; } },
+  DonutChart: { props:{ title:'string', data:'object' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3>'+donutSvg(p.data)+'</div>'; } },
+  MetricBars: { props:{ title:'string', items:'array' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3>'+p.items.map(i=>'<div class="barRow"><span>'+esc(i.label)+'</span><div class="bar"><i style="width:'+Math.min(100,i.pct)+'%"></i></div><b>'+esc(i.value)+'</b></div>').join('')+'</div>'; } },
+  DataTable: { props:{ title:'string', columns:'array', rows:'array' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><table><tr>'+p.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'
+      + p.rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>'; } },
+  Narrative: { props:{ heading:'string', body:'string' },
+    render(p){ return '<div class="card narrative"><h3>'+esc(p.heading)+'</h3><p>'+esc(p.body)+'</p></div>'; } },
+  Timeline: { props:{ title:'string', items:'array' },
+    render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><div class="timeline">'
+      + p.items.map(m=>'<div class="tl"><div class="tlDot"></div><div><b>'+esc(m[0])+' — '+esc(m[1])+'</b><p>'+esc(m[2])+'</p></div></div>').join('')+'</div></div>'; } },
+  Alert: { props:{ text:'string' },
+    render(p){ return '<div class="alert">'+p.text+'</div>'; } }
+};
+
+/* ============================================================
+   LAYER 4 — UI COMPILER. A real validator: it checks the spec
+   envelope, the design-token reference, every component against
+   the catalog contract, every data binding against the data
+   model (existence + type), and the layout. Any failure rejects
+   the whole spec; nothing renders from a rejected spec.
+   ============================================================ */
+function resolvePath(model, path){
+  if(typeof path !== 'string' || path[0] !== '/') return { found:false };
+  const parts = path.split('/').filter(s=>s.length);
+  let cur = model;
+  for(const part of parts){ if(cur == null || !(part in Object(cur))) return { found:false }; cur = cur[part]; }
+  return { found:true, value:cur };
+}
+function typeOf(v){ return Array.isArray(v) ? 'array' : typeof v; }
+function validateSpec(spec){
+  const errors = [];
+  if(!spec || typeof spec !== 'object') return { ok:false, errors:['Spec is not an object'], checks:0 };
+  let checks = 0;
+  checks++; if(spec.version !== '1.0') errors.push('version: expected "1.0", got ' + JSON.stringify(spec.version));
+  const msgs = Array.isArray(spec.messages) ? spec.messages : [];
+  checks++; if(!msgs.length) errors.push('messages: spec has no messages');
+  const create = msgs.find(m=>m.createSurface), upd = msgs.find(m=>m.updateComponents), dm = msgs.find(m=>m.updateDataModel);
+  checks++; if(!create) errors.push('createSurface: missing');
+  checks++; if(!upd || !Array.isArray(upd.updateComponents.components)) errors.push('updateComponents: missing or components is not an array');
+  checks++; if(!dm || typeof dm.updateDataModel.dataModel !== 'object') errors.push('updateDataModel: missing or dataModel is not an object');
+  if(!create || !upd || !dm) return { ok:false, errors, checks };
+  const cs = create.createSurface, model = dm.updateDataModel.dataModel;
+  checks++; if(!cs.surfaceId || typeof cs.surfaceId !== 'string') errors.push('createSurface.surfaceId: missing');
+  checks++; if(!DESIGN_TOKENS[cs.theme]) errors.push('createSurface.theme: unknown design-token set "' + cs.theme + '" (known: ' + Object.keys(DESIGN_TOKENS).join(', ') + ')');
+  checks++; if(cs.intent != null && typeof cs.intent !== 'string') errors.push('createSurface.intent: must be a string');
+  const comps = upd.updateComponents.components, seen = {};
+  for(const c of comps){
+    checks++;
+    if(!c.id || typeof c.id !== 'string') { errors.push('component: missing string id'); continue; }
+    if(seen[c.id]) errors.push('component "' + c.id + '": duplicate id');
+    seen[c.id] = true;
+    const entry = CATALOG[c.component];
+    if(!entry){ errors.push('component "' + c.id + '": unknown component type "' + c.component + '" — not in catalog'); continue; }
+    const contract = entry.props, props = c.props || {};
+    for(const key of Object.keys(contract)){
+      checks++;
+      if(!(key in props)){ errors.push('component "' + c.id + '" (' + c.component + '): missing required prop "' + key + '"'); continue; }
+      const pv = props[key];
+      if(pv && typeof pv === 'object' && typeof pv.$path === 'string'){
+        const r = resolvePath(model, pv.$path);
+        if(!r.found) errors.push('component "' + c.id + '": binding ' + pv.$path + ' does not resolve in the data model');
+        else if(typeOf(r.value) !== contract[key]) errors.push('component "' + c.id + '": binding ' + pv.$path + ' is ' + typeOf(r.value) + ', contract requires ' + contract[key]);
+      } else if(typeOf(pv) !== contract[key]){
+        errors.push('component "' + c.id + '": prop "' + key + '" is ' + typeOf(pv) + ', contract requires ' + contract[key]);
+      }
+    }
+    for(const key of Object.keys(props)){
+      checks++;
+      if(!(key in contract)) errors.push('component "' + c.id + '" (' + c.component + '): prop "' + key + '" is not in the catalog contract');
+    }
+  }
+  const layout = cs.layout;
+  checks++; if(!Array.isArray(layout) || !layout.length) errors.push('createSurface.layout: missing or empty');
+  else for(const row of layout){ for(const id of row){ checks++; if(!seen[id]) errors.push('layout: references unknown component id "' + id + '"'); } }
+  return { ok: errors.length === 0, errors, checks };
+}
+
+/* ============================================================
+   LAYER 1 — A2UI RENDERER. Walks the validated layout, looks
+   each component up in the catalog, resolves its data bindings
+   against the data model, and renders. Throws on anything the
+   validator would have caught, as a second line of defence.
+   ============================================================ */
+function resolveProps(c, model){
+  const out = {};
+  for(const key of Object.keys(c.props || {})){
+    const pv = c.props[key];
+    if(pv && typeof pv === 'object' && typeof pv.$path === 'string'){
+      const r = resolvePath(model, pv.$path);
+      if(!r.found) throw new Error('Unresolvable binding ' + pv.$path);
+      out[key] = r.value;
+    } else out[key] = pv;
+  }
+  return out;
+}
+function renderSurface(spec, mount){
+  const cs = spec.messages.find(m=>m.createSurface).createSurface;
+  const comps = spec.messages.find(m=>m.updateComponents).updateComponents.components;
+  const model = spec.messages.find(m=>m.updateDataModel).updateDataModel.dataModel;
+  const byId = {}; comps.forEach(c=>byId[c.id]=c);
+  applyTokens(mount, cs.theme);
+  let html = '';
+  for(const row of cs.layout){
+    const rendered = row.map(id => {
+      const c = byId[id], entry = CATALOG[c.component];
+      if(!entry) throw new Error('Unknown component "' + c.component + '"');
+      return { type:c.component, html: entry.render(resolveProps(c, model)) };
+    });
+    if(rendered.every(r=>r.type==='KpiCard')) html += '<div class="kpis">' + rendered.map(r=>r.html).join('') + '</div>';
+    else if(rendered.length === 2) html += '<div class="row2' + (rendered.some(r=>r.type==='DonutChart')?' eq':'') + '">' + rendered.map(r=>r.html).join('') + '</div>';
+    else html += rendered.map(r=>r.html).join('');
+  }
+  mount.innerHTML = html;
+  return { surfaceId: cs.surfaceId, theme: cs.theme, componentCount: comps.length };
+}
+/* Fallback surface used when the compiler rejects a spec:
+   KPI cards only, built directly from the data model. */
+function renderFallback(model, mount){
+  applyTokens(mount, 'ds.enterprise/v3');
+  const kpis = Array.isArray(model.kpis) ? model.kpis : [];
+  mount.innerHTML = '<div class="kpis">' + kpis.map(k=>CATALOG.KpiCard.render({data:k})).join('') + '</div>'
+    + '<div class="alert"><b>Fallback view.</b> The UI Compiler rejected the composed spec, so only KPI cards are shown. The full error list is below the canvas.</div>';
+}
+
+/* ============================================================
+   AGENT — composes a real A2UI spec per ask. It calls tools for
+   data, builds a data model, then chooses components, order and
+   layout. It emits data only — never markup.
+   ============================================================ */
+function specFor(intent, theme, layout, components, dataModel){
+  return { version:'1.0', messages:[
+    { createSurface:{ surfaceId:'financial-plan', catalogId:'northwind.catalog/v1', theme, intent, layout } },
+    { updateComponents:{ surfaceId:'financial-plan', components } },
+    { updateDataModel:{ surfaceId:'financial-plan', dataModel } }
+  ]};
+}
+const B = p => ({ $path:p });
+async function composeRetire(age, riskName){
+  await callTool('portfolio.get', {});
+  const mc = await callTool('runMonteCarlo', { retireAge:age, risk:riskName, seed:MC_SEED, paths:MC_PATHS });
+  const rp = RISK_PARAMS[riskName];
+  // Levers: three extra seeded CPU runs of the same model.
+  const leverRuns = [
+    ['Work one year longer', { retireAge: Math.min(67, age+1) }],
+    ['Trim spending 5%', { retireAge: age, spendingScale: 0.95 }],
+    ['Save $20k/yr more (modelled as +1 yr)', { retireAge: Math.min(67, age+1), spendingScale: 0.98 }]
+  ];
+  const levers = leverRuns.map(([label, o]) => {
+    const r = runMonteCarloCPU({ retireAge:o.retireAge, risk:riskName, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:o.spendingScale||1 });
+    return { label, delta: Math.round((r.successPct - mc.successPct)*10)/10 };
+  });
+  const fan = { ages:mc.ages, p10:mc.p10.map(v=>Math.round(v)), p25:mc.p25.map(v=>Math.round(v)), p50:mc.p50.map(v=>Math.round(v)), p75:mc.p75.map(v=>Math.round(v)), p90:mc.p90.map(v=>Math.round(v)) };
+  const model = {
+    kpis:[
+      { label:'Probability of success', value: mc.successPct.toFixed(1)+'%', note: mc.successes.toLocaleString() + ' of ' + mc.paths.toLocaleString() + ' simulated paths never ran out' },
+      { label:'Median at age 95', value: money(mc.medianFinal), note:'Median of the actual simulated paths, after tax-free demo assumptions' },
+      { label:'Worst 10% outcome', value: money(mc.p10Final), note:'10th percentile of the same run — still a real path outcome' },
+      { label:'Safe monthly income', value:'$18,400', note:'<span class="up">Guardrail:</span> cut 8% if portfolio falls 15%' }
+    ],
+    fan, levers,
+    note:'<b>Planner note:</b> Retiring at ' + age + ' succeeds in ' + mc.successPct.toFixed(1) + '% of the paths that just ran on the ' + mc.engine + '. The risk is sequence — a bad first 3 years — not average returns.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'fan', component:'FanChart', props:{ title:'Monte Carlo — ' + mc.paths.toLocaleString() + ' paths, seed ' + mc.seed, note:'The fan is drawn from the percentiles of the paths that actually ran (' + mc.engine + ', ' + Math.round(mc.ms) + ' ms). Drag “Retire age” and it re-runs.', data:B('/fan') } },
+    { id:'levers', component:'LeverBars', props:{ title:'What moves the needle', items:B('/levers') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('retirement_feasibility', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['fan','levers'],['note']], comps, model),
+           meta:{ mc, sub:'Monte Carlo · ' + mc.paths.toLocaleString() + ' paths · seed ' + mc.seed + ' · ' + mc.engine } };
+}
+async function composeCashflow(){
+  const cf = await callTool('cashflow.get', {});
+  const model = {
+    kpis:[
+      { label:'Cash on hand', value: money(cf.cashOnHand), note: cf.daysCover + ' days of cover' },
+      { label:'At-risk in Jan', value: money(cf.atRiskJan), note:'<span class="down">Tax + payroll clash</span>' },
+      { label:'Receivables overdue', value: money(cf.receivablesOverdue), note:'3 invoices, 1 client = ' + Math.round(cf.overdueConcentration*100) + '%' },
+      { label:'Burn (monthly)', value: money(cf.monthlyBurn), note:'Demo figure from the cashflow tool' }
+    ],
+    months: cf.months,
+    actions: cf.actions,
+    note:'No simulation was run for this ask: the intent is liquidity, so the compiler composed a chart and an owned action table instead of a Monte Carlo.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'bars', component:'BarChart', props:{ title:'Monthly net cash flow ($k)', note:'January is the pinch point — not because revenue falls, but because two outflows land in the same week.', data:B('/months') } },
+    { id:'acts', component:'DataTable', props:{ title:'Actions, owned', columns:['Action','Owner','Due'], rows:B('/actions') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('liquidity_risk', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['bars','acts'],['note']], comps, model),
+           meta:{ sub:'Liquidity view · Bar chart + action table · No simulation needed for this ask' } };
+}
+async function composeRates(){
+  const mr = await callTool('market.rates', { shockBps:200 });
+  const model = {
+    kpis:[
+      { label:'Value at +200 bps', value:'−' + money(-mr.atShock.value), note:'<span class="down">' + (mr.atShock.value/PLAN.portfolioValue*100).toFixed(1) + '%</span> from duration ' + PLAN.bondDuration + ' on ' + money(PLAN.bondValue) + ' of bonds' },
+      { label:'Income effect', value:'+' + money(mr.atShock.income) + ' /yr', note:'Floating-rate holdings benefit' },
+      { label:'Refinance window', value:'Closes Mar', note: mr.refinanceNote },
+      { label:'Hedge cost', value: money(mr.hedgeCost), note:'Cap to 5.25% for 2 years' }
+    ],
+    rows: mr.rows,
+    sensRows: mr.rows.map(r=>['+'+ r.shock.replace('+',''), '−'+money(-r.value), '+'+money(r.income)]),
+    note:'<span class="badge">Recommendation</span> Shorten duration before March. These figures are computed by the market.rates tool from bond duration and floating holdings — a model, not a market feed.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'line', component:'LineChart', props:{ title:'Portfolio value change under rate shocks', note:'One decision: how much duration risk do you want to keep?', data:B('/rows') } },
+    { id:'sens', component:'DataTable', props:{ title:'Sensitivity', columns:['Shock','Value','Income'], rows:B('/sensRows') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('rate_sensitivity', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['line','sens'],['note']], comps, model),
+           meta:{ sub:'Sensitivity view · Scenario comparison · Stress, not forecast' } };
+}
+async function composePortfolio(){
+  const pf = await callTool('portfolio.get', {});
+  const a = pf.allocation;
+  const assetRet = { equities:0.085, bonds:0.04, realAssets:0.07, alternatives:0.09, cash:0.02 };
+  const assetVol = { equities:0.16, bonds:0.05, realAssets:0.11, alternatives:0.14, cash:0.005 };
+  const expRet = Object.keys(a).reduce((s,k)=>s + a[k]*assetRet[k], 0);
+  const expVol = Math.sqrt(Object.keys(a).reduce((s,k)=>s + Math.pow(a[k]*assetVol[k],2), 0));
+  const sharpe = (expRet - 0.02) / expVol;
+  const model = {
+    kpis:[
+      { label:'Tax cost of rebalance', value:'$8,400', note:'Split across 2 tax years' },
+      { label:'Tracking error', value:'1.8%', note:'Within policy band' },
+      { label:'Liquidity kept', value:'18 mo', note:'Expenses in cash + short bonds' },
+      { label:'Expected return', value:(expRet*100).toFixed(1)+'%', note:'Weighted from the allocation below' }
+    ],
+    alloc: a,
+    metrics:[ {label:'Expected return', value:(expRet*100).toFixed(1)+'%', pct:expRet*100*8},
+              {label:'Volatility', value:(expVol*100).toFixed(1)+'%', pct:expVol*100*5},
+              {label:'Sharpe', value:sharpe.toFixed(2), pct:sharpe*100} ],
+    moves:[ ['US large cap','38% → 31%'], ['Short duration','9% → 16%'], ['Real assets','12% → 18%'] ],
+    note:'Rebalance in two tranches to limit tax: Dec and Jan, across tax years. Return, volatility and Sharpe above are computed from the allocation weights, not typed in.'
+  };
+  const comps = [
+    { id:'donut', component:'DonutChart', props:{ title:'Proposed allocation', data:B('/alloc') } },
+    { id:'metrics', component:'MetricBars', props:{ title:'Portfolio metrics — computed from weights', items:B('/metrics') } },
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'moves', component:'DataTable', props:{ title:'What changed — and why', columns:['Move','From → To'], rows:B('/moves') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('allocation_optimisation', 'ds.enterprise/v3', [['donut','metrics'],['k1','k2','k3','k4'],['moves'],['note']], comps, model),
+           meta:{ sub:'Portfolio view · Donut + computed metrics · Trade-offs made visible' } };
+}
+async function composeBoard(){
+  const pf = await callTool('portfolio.get', {});
+  const cf = await callTool('cashflow.get', {});
+  const rp = RISK_PARAMS[pf.riskProfile];
+  const mc = runMonteCarloCPU({ retireAge:pf.plannedRetireAge, risk:pf.riskProfile, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
+  const model = {
+    headline:'The plan holds — with one decision needed in December',
+    body:'Northwind ends 2026 with ' + money(cf.cashOnHand) + ' of liquidity, a retirement path at age ' + pf.plannedRetireAge + ' that succeeds in ' + mc.successPct.toFixed(1) + '% of ' + mc.paths.toLocaleString() + ' simulated futures (seed ' + MC_SEED + ', CPU run), and a single concentration risk: one client is ' + Math.round(cf.overdueConcentration*100) + '% of overdue receivables. Everything else in this summary follows from those three facts.',
+    kpis:[
+      { label:'Plan health', value: mc.successPct.toFixed(1)+'%', note:'Monte Carlo success at retire age ' + pf.plannedRetireAge },
+      { label:'Liquidity', value: cf.daysCover + ' days', note:'Above 120-day policy' },
+      { label:'Key risk', value:'1 client', note: Math.round(cf.overdueConcentration*100) + '% of overdue AR' },
+      { label:'Decision needed', value:'Dec 18', note:'Tax reserve timing' }
+    ],
+    milestones:[ ['Dec 18','Tax reserve moved','Finance owns it — removes the January pinch.'], ['Jan 09','Capex tranche decision','Ops — defer if receivables slip.'], ['Mar 15','Refinance window closes','Treasury — fix rate before then.'], ['2028','Business exit','Founder — valuation review in Q2 2027.'] ],
+    decisions:[ ['Tax reserve','Approve move'], ['Duration','Approve shortening'], ['Capex','Note, no vote'] ]
+  };
+  const comps = [
+    { id:'narr', component:'Narrative', props:{ heading:B('/headline'), body:B('/body') } },
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'tl', component:'Timeline', props:{ title:'Milestones', items:B('/milestones') } },
+    { id:'dec', component:'DataTable', props:{ title:'For the minutes', columns:['Decision','Ask'], rows:B('/decisions') } }
+  ];
+  return { spec: specFor('board_narrative', 'ds.board/v2', [['narr'],['k1','k2','k3','k4'],['tl','dec']], comps, model),
+           meta:{ mc, sub:'Narrative view · ds.board/v2 tokens · Decisions, milestones and owners' } };
+}
+
+/* ============================================================
+   PAGE WIRING — composer, trace, inspector, demos.
+   ============================================================ */
+const PRESETS=[
+ {id:'retire',label:'Can I retire at 60?',q:'Can I retire at 60 without running out of money?',title:'Can I retire at 60?'},
+ {id:'cashflow',label:'This quarter’s cash flow risk',q:'Show me this quarter cash flow risk',title:'Cash flow risk — this quarter'},
+ {id:'rates',label:'What if rates rise 200 bps?',q:'What if rates rise 200 bps?',title:'Rate shock: +200 bps'},
+ {id:'portfolio',label:'Optimise my allocation',q:'Optimise my portfolio allocation',title:'Allocation, rebalanced'},
+ {id:'board',label:'Board-ready summary',q:'Build a board-ready plan summary',title:'Board summary — Q4 plan'}
+];
+let current='retire', risk='Balanced', lastSpec=null, lastValidation=null, lastMeta=null;
+const $ = id => document.getElementById(id);
+const chipsEl = $('chips');
+PRESETS.forEach(p=>{ const b=document.createElement('button'); b.className='chip'+(p.id===current?' active':''); b.textContent=p.label; b.dataset.id=p.id;
+  b.onclick=()=>{ $('ask').value=p.q; run(p.id); }; chipsEl.appendChild(b); });
+
+function detect(text){
+  const t=text.toLowerCase();
+  if(t.includes('cash')||t.includes('liquidity')||t.includes('quarter'))return 'cashflow';
+  if(t.includes('rate')||t.includes('bps')||t.includes('interest'))return 'rates';
+  if(t.includes('portfolio')||t.includes('alloc')||t.includes('optim'))return 'portfolio';
+  if(t.includes('board')||t.includes('summary')||t.includes('executive'))return 'board';
+  return 'retire';
+}
+function setTrace(steps){
+  $('trace').innerHTML = steps.map(s=>'<div class="step '+(s.state||'')+'"><span><i class="dot"></i>'+esc(s.k)+'</span><p>'+esc(s.v)+'</p></div>').join('');
+}
+function traceFor(intentLabel, validation, meta){
+  const mc = meta && meta.mc;
+  return [
+    { k:'Step 1 · Intent', v:intentLabel, state:'on' },
+    { k:'Step 2 · Tools', v: toolLog.length ? toolLog.join(' · ') : 'No tools called', state:'on' },
+    { k:'Step 3 · Compute', v: mc ? (mc.engine + ' · ' + mc.paths.toLocaleString() + ' paths · seed ' + mc.seed + ' · ' + Math.round(mc.ms) + ' ms') : 'No simulation for this intent', state:'on' },
+    { k:'Step 4 · Compile', v: validation ? (validation.ok ? 'Spec valid — ' + validation.checks + ' checks passed' : 'SPEC REJECTED — ' + validation.errors.length + ' errors') : '—', state: validation && !validation.ok ? 'bad' : 'on' },
+    { k:'Step 5 · Design', v: lastSpec ? lastSpec.messages[0].createSurface.theme + ' tokens applied by renderer' : '—', state:'on' }
+  ];
+}
+function renderStack(){
+  const mc = lastMeta && lastMeta.mc;
+  const layers = [
+    { icon:'🧩', name:'A2UI 1.0 — Agent to UI', desc:'The agent emits createSurface / updateComponents / updateDataModel with data bindings ($path). The renderer resolves them against the catalog below. No markup ever comes from the agent.',
+      status: lastSpec ? 'Last spec: ' + lastSpec.messages[1].updateComponents.components.length + ' components · intent "' + lastSpec.messages[0].createSurface.intent + '"' : 'Waiting for first ask…', ok:true },
+    { icon:'🔌', name:'WebMCP — Tools in the browser', desc:'portfolio.get, runMonteCarlo, cashflow.get and market.rates are defined with JSON Schemas and real execute() functions, and every ask calls them through the registry.',
+      status: webmcp.supported ? 'document.modelContext found — registerTool() called for: ' + webmcp.registered.join(', ') + (webmcp.error ? '\nRegistration error: ' + webmcp.error : '')
+                               : 'This browser does not expose document.modelContext / navigator.modelContext, so registerTool() could not be called. The same tool registry runs locally instead — calls are real, browser registration is the fallback gap, stated honestly.',
+      ok: webmcp.supported },
+    { icon:'⚡', name:'Monte Carlo — WebGPU shader, seeded CPU fallback', desc:'A WGSL compute shader and a JS loop implement the same LCG + Box–Muller algorithm. Fixed seed ' + MC_SEED + ', ' + MC_PATHS.toLocaleString() + ' paths, success and median computed from the paths themselves.',
+      status: mc ? 'Last run: ' + mc.engine + ' · seed ' + mc.seed + ' · ' + Math.round(mc.ms) + ' ms · success ' + mc.successPct.toFixed(2) + '% · median ' + money(mc.medianFinal) + (mc.gpuError ? '\nWebGPU unavailable here: ' + mc.gpuError : '') : 'Runs when a retirement or board ask needs it.', ok:true,
+      buttons:[['Re-run seed check', reproCheck]] },
+    { icon:'⚙️', name:'UI Compiler — Validator with a rejection path', desc:'Checks the envelope, the token set, every component against the catalog contract, every $path binding’s existence and type, and the layout. A bad spec renders nothing — the fallback is KPI cards only.',
+      status: lastValidation ? (lastValidation.ok ? 'Last spec: VALID — ' + lastValidation.checks + ' checks, 0 errors' : 'Last spec: REJECTED\n' + lastValidation.errors.join('\n')) : 'Waiting for first ask…', ok: !lastValidation || lastValidation.ok,
+      buttons:[['Run rejection test', rejectionDemo]] },
+    { icon:'🎨', name:'Design System(s) — Tokens, not choices', desc:'ds.enterprise/v3 and ds.board/v2 are token objects in code. The renderer maps them to CSS variables; the board ask visibly switches token set (navy accent, wider padding, tighter radius).',
+      status:'Active: ' + (lastSpec ? lastSpec.messages[0].createSurface.theme : 'ds.enterprise/v3'), ok:true }
+  ];
+  $('stack').innerHTML = layers.map((l,i)=>'<div class="layer"><b>'+l.icon+' '+esc(l.name)+'</b><p>'+esc(l.desc)+'</p><div class="status '+(l.ok?'ok':'bad')+'">'+esc(l.status)+'</div>'
+    + (l.buttons ? '<div class="toolBtns">'+l.buttons.map((b,j)=>'<button data-layer="'+i+'" data-btn="'+j+'">'+esc(b[0])+'</button>').join('')+'</div>' : '') + '</div>').join('');
+  $('stack').querySelectorAll('button[data-layer]').forEach(btn=>{
+    btn.onclick = () => layers[+btn.dataset.layer].buttons[+btn.dataset.btn][1]();
+  });
+}
+function showRunInfo(meta){
+  const mc = meta && meta.mc, el = $('runinfo');
+  if(!mc){ el.innerHTML=''; return; }
+  el.innerHTML = ['engine: ' + mc.engine, 'seed: ' + mc.seed, 'paths: ' + mc.paths.toLocaleString(),
+    'time: ' + Math.round(mc.ms) + ' ms', 'success: ' + mc.successPct.toFixed(2) + '%', 'median at 95: ' + money(mc.medianFinal)]
+    .map(s=>'<span>'+esc(s)+'</span>').join('');
+}
+async function run(id){
+  const target = id || detect($('ask').value);
+  current = target;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.id===target));
+  const preset = PRESETS.find(x=>x.id===target);
+  $('canvasTitle').textContent = preset.title;
+  $('rejectSlot').innerHTML = '';
+  toolLog.length = 0;
+  const surface = $('surface');
+  surface.innerHTML = '<div class="composing"><div class="spinner"></div><b>Composing a new experience…</b><p>Intent → tools → compute → UI Compiler validation → catalog render</p></div>';
+  setTrace([{k:'Step 1 · Intent',v:'Routing ask…',state:'on'},{k:'Step 2 · Tools',v:'…',state:''},{k:'Step 3 · Compute',v:'…',state:''},{k:'Step 4 · Compile',v:'…',state:''},{k:'Step 5 · Design',v:'…',state:''}]);
+  const age = +$('age').value;
+  let composed;
+  if(target==='retire') composed = await composeRetire(age, risk);
+  else if(target==='cashflow') composed = await composeCashflow();
+  else if(target==='rates') composed = await composeRates();
+  else if(target==='portfolio') composed = await composePortfolio();
+  else composed = await composeBoard();
+  lastSpec = composed.spec; lastMeta = composed.meta;
+  $('canvasSub').textContent = composed.meta.sub;
+  const validation = validateSpec(lastSpec);
+  lastValidation = validation;
+  $('specPre').textContent = JSON.stringify(lastSpec, null, 2);
+  if(validation.ok){
+    renderSurface(lastSpec, surface);
+  } else {
+    renderFallback(lastSpec.messages[2].updateDataModel.dataModel, surface);
+    $('rejectSlot').innerHTML = '<div class="errbox"><b>UI Compiler rejected this spec.</b><ul>' + validation.errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></div>';
+  }
+  setTrace(traceFor(preset.title, validation, lastMeta));
+  showRunInfo(lastMeta);
+  renderStack();
+}
+/* Demo: feed the compiler a deliberately broken spec. */
+function rejectionDemo(){
+  if(!lastSpec){ return; }
+  const bad = JSON.parse(JSON.stringify(lastSpec));
+  bad.messages[0].createSurface.theme = 'ds.unknown/v9';
+  bad.messages[1].updateComponents.components.push({ id:'evil', component:'RawHtmlInjector', props:{ html:'<img src=x onerror=hijack()>' } });
+  bad.messages[0].createSurface.layout.push(['evil']);
+  const v = validateSpec(bad);
+  lastValidation = v;
+  renderFallback(bad.messages[2].updateDataModel.dataModel, $('surface'));
+  $('canvasTitle').textContent = 'Rejection test — fallback view';
+  $('canvasSub').textContent = 'The spec below was deliberately corrupted: unknown token set + a component that is not in the catalog.';
+  $('specPre').textContent = JSON.stringify(bad, null, 2);
+  $('rejectSlot').innerHTML = '<div class="errbox"><b>UI Compiler rejected the corrupted spec — nothing from it rendered.</b><ul>' + v.errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul><p style="margin:8px 0 0">Shown above is the fallback surface: KPI cards only, built from the data model. Pick any ask chip to compose a valid spec again.</p></div>';
+  setTrace(traceFor('Rejection test', v, lastMeta));
+  renderStack();
+}
+/* Verify determinism: same seed, two CPU runs, identical numbers. */
+function reproCheck(){
+  const rp = RISK_PARAMS[risk], age = +$('age').value;
+  const a = runMonteCarloCPU({ retireAge:age, risk, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
+  const b = runMonteCarloCPU({ retireAge:age, risk, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
+  const same = a.successPct === b.successPct && a.medianFinal === b.medianFinal;
+  $('rejectSlot').innerHTML = '<div class="errbox" style="border-color:var(--teal);background:var(--teal2)"><b style="color:var(--teal)">Seed reproducibility check — ' + (same ? 'PASSED' : 'FAILED') + '</b>'
+    + '<ul><li>Run A: success ' + a.successPct.toFixed(4) + '% · median ' + money(a.medianFinal) + ' (' + a.medianFinal.toFixed(2) + ')</li>'
+    + '<li>Run B: success ' + b.successPct.toFixed(4) + '% · median ' + money(b.medianFinal) + ' (' + b.medianFinal.toFixed(2) + ')</li>'
+    + '<li>Seed ' + MC_SEED + ' · retire age ' + age + ' · risk ' + risk + ' · CPU loop, run twice just now</li></ul></div>';
+}
+$('runBtn').onclick = () => run();
+$('ask').addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+let ageTimer = null;
+$('age').addEventListener('input', e=>{ $('ageVal').textContent = e.target.value;
+  if(current==='retire'){ clearTimeout(ageTimer); ageTimer = setTimeout(()=>run('retire'), 350); } });
+$('riskSeg').addEventListener('click', e=>{ if(e.target.tagName!=='BUTTON') return;
+  risk = e.target.dataset.risk;
+  document.querySelectorAll('#riskSeg button').forEach(b=>b.classList.toggle('active', b===e.target));
+  if(current==='retire') run('retire'); });
+initWebMCP();
+run('retire');
+</script>
+</body>
+</html>
