@@ -1012,41 +1012,66 @@ async function composeRetire(age, riskName, scopeKey){
   return { spec: specFor('retirement_feasibility', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['fan','levers'],['note']], comps, model),
            meta:{ mc, sub:'Retirement view · ' + scope.label + ' · retiring at ' + age + ' · ' + riskName + ' risk' } };
 }
-async function composeCashflow(){
+/* Cash flow follows the selected level. The underlying cash-flow
+   book is the Northwind Capital one (Daniel, $4.82M), so figures for
+   another level are scaled proportionally by that level's total
+   divided by $4.82M. Daniel is the unscaled base (ratio 1.0), so its
+   numbers are unchanged. Days of cover do not change, because cash
+   on hand and burn scale by the same ratio. This is a stated demo
+   scaling, not a separate cash-flow book per client. */
+async function composeCashflow(scopeKey){
+  const scope = scopeFor(scopeKey);
+  const ratio = scope.start / PLAN.portfolioValue;
   const cf = await callTool('cashflow.get', {});
+  const cashOnHand = Math.round(cf.cashOnHand * ratio);
+  const monthlyBurn = Math.round(cf.monthlyBurn * ratio);
+  const atRiskJan = Math.round(cf.atRiskJan * ratio);
+  const receivablesOverdue = Math.round(cf.receivablesOverdue * ratio);
   const model = {
     kpis:[
-      { label:'Cash on hand', value: money(cf.cashOnHand), note: cf.daysCover + ' days of cover' },
-      { label:'At-risk in Jan', value: money(cf.atRiskJan), note:'<span class="down">Tax + payroll clash</span>' },
-      { label:'Receivables overdue', value: money(cf.receivablesOverdue), note:'3 invoices, 1 client = ' + Math.round(cf.overdueConcentration*100) + '%' },
-      { label:'Burn (monthly)', value: money(cf.monthlyBurn), note:'Across payroll, tax and operations' }
+      { label:'Cash on hand', value: money(cashOnHand), note: cf.daysCover + ' days of cover' },
+      { label:'At-risk in Jan', value: money(atRiskJan), note:'<span class="down">Tax + payroll clash</span>' },
+      { label:'Receivables overdue', value: money(receivablesOverdue), note:'3 invoices, 1 client = ' + Math.round(cf.overdueConcentration*100) + '%' },
+      { label:'Burn (monthly)', value: money(monthlyBurn), note:'Across payroll, tax and operations' }
     ],
-    months: cf.months,
+    months: cf.months.map(m=>({ label:m.label, net: Math.round(m.net * ratio) })),
     actions: cf.actions,
-    note:'January is about timing, not trouble: two large outflows land in the same week. The owned actions above clear the pinch.'
+    note:'January is about timing, not trouble: two large outflows land in the same week. The owned actions above clear the pinch. Figures are for ' + scope.label + ', scaled proportionally from the Northwind Capital cash-flow book.'
   };
   const comps = [
     { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
     { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
-    { id:'bars', component:'BarChart', props:{ title:'Monthly net cash flow ($k)', note:'January is the pinch point — not because revenue falls, but because two outflows land in the same week.', data:B('/months') } },
+    { id:'bars', component:'BarChart', props:{ title:'Monthly net cash flow ($k) — ' + scope.label, note:'January is the pinch point — not because revenue falls, but because two outflows land in the same week.', data:B('/months') } },
     { id:'acts', component:'DataTable', props:{ title:'Actions, owned', columns:['Action','Owner','Due'], rows:B('/actions') } },
     { id:'note', component:'Alert', props:{ text:B('/note') } }
   ];
   return { spec: specFor('liquidity_risk', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['bars','acts'],['note']], comps, model),
-           meta:{ sub:'Liquidity view · Bar chart + action table · No simulation needed for this ask' } };
+           meta:{ sub:'Liquidity view · ' + scope.label + ' · Bar chart + action table · No simulation needed for this ask' } };
 }
-async function composeRates(){
+/* Rates follow the selected level, the same way cash flow does:
+   bond value and floating-rate holdings are scaled proportionally
+   by the level total divided by $4.82M, duration stays 6.2, and the
+   hedge cost scales with them. Daniel is the unscaled base, so its
+   numbers are unchanged. A stated demo scaling, not a separate bond
+   book per client. */
+async function composeRates(scopeKey){
+  const scope = scopeFor(scopeKey);
+  const ratio = scope.start / PLAN.portfolioValue;
   const mr = await callTool('market.rates', { shockBps:200 });
+  const bondValue = Math.round(PLAN.bondValue * ratio);
+  const rows = mr.rows.map(r=>({ shock:r.shock, value: Math.round(r.value * ratio), income: Math.round(r.income * ratio) }));
+  const atShock = rows.find(r=>r.shock === '+200 bps') || rows[2];
+  const hedgeCost = Math.round(mr.hedgeCost * ratio);
   const model = {
     kpis:[
-      { label:'Value at +200 bps', value:'−' + money(-mr.atShock.value), note:'<span class="down">' + (mr.atShock.value/PLAN.portfolioValue*100).toFixed(1) + '%</span> from duration ' + PLAN.bondDuration + ' on ' + money(PLAN.bondValue) + ' of bonds' },
-      { label:'Income effect', value:'+' + money(mr.atShock.income) + ' /yr', note:'Floating-rate holdings benefit' },
+      { label:'Value at +200 bps', value:'−' + money(-atShock.value), note:'<span class="down">' + (atShock.value/scope.start*100).toFixed(1) + '%</span> from duration ' + PLAN.bondDuration + ' on ' + money(bondValue) + ' of bonds' },
+      { label:'Income effect', value:'+' + money(atShock.income) + ' /yr', note:'Floating-rate holdings benefit' },
       { label:'Refinance window', value:'Closes Mar', note: mr.refinanceNote },
-      { label:'Hedge cost', value: money(mr.hedgeCost), note:'Cap to 5.25% for 2 years' }
+      { label:'Hedge cost', value: money(hedgeCost), note:'Cap to 5.25% for 2 years' }
     ],
-    rows: mr.rows,
-    sensRows: mr.rows.map(r=>['+'+ r.shock.replace('+',''), '−'+money(-r.value), '+'+money(r.income)]),
-    note:'<span class="badge">Recommendation</span> Shorten duration before March. These figures use the current bond mix and floating-rate holdings — a stress view, not a market forecast.'
+    rows: rows,
+    sensRows: rows.map(r=>['+'+ r.shock.replace('+',''), '−'+money(-r.value), '+'+money(r.income)]),
+    note:'<span class="badge">Recommendation</span> Shorten duration before March. These figures are for ' + scope.label + ', scaled proportionally from the Northwind Capital bond mix — a stress view, not a market forecast.'
   };
   const comps = [
     { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
@@ -1056,7 +1081,7 @@ async function composeRates(){
     { id:'note', component:'Alert', props:{ text:B('/note') } }
   ];
   return { spec: specFor('rate_sensitivity', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['line','sens'],['note']], comps, model),
-           meta:{ sub:'Sensitivity view · Scenario comparison · Stress, not forecast' } };
+           meta:{ sub:'Sensitivity view · ' + scope.label + ' · Scenario comparison · Stress, not forecast' } };
 }
 async function composePortfolio(scopeKey){
   const scope = scopeFor(scopeKey);
@@ -1836,8 +1861,8 @@ async function ask(text, presetId){
   let composed;
   try {
     if(target==='retire') composed = await composeRetire(ws.age, ws.risk, ws.scope);
-    else if(target==='cashflow') composed = await composeCashflow();
-    else if(target==='rates') composed = await composeRates();
+    else if(target==='cashflow') composed = await composeCashflow(ws.scope);
+    else if(target==='rates') composed = await composeRates(ws.scope);
     else if(target==='portfolio') composed = await composePortfolio(ws.scope);
     else if(target==='spending') composed = await composeSpending(ws.scope);
     else if(target==='loans') composed = await composeLoans();
