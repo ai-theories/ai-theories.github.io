@@ -1572,7 +1572,7 @@ function greetingMessage(kind){
   }
   return { role:'assistant', kind:'greeting', ts:Date.now(),
     heading:'Hi Saby — let’s plan.',
-    body:'Welcome to your planning workspace. I hold your context across every ask, so you never have to re-explain it: <b>Northwind Capital</b>, a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, and a <b>Balanced</b> risk profile.<br><br>Start with one of the ten asks — <b>retire at 60</b>, <b>spending</b>, <b>loans</b>, <b>goals</b>, <b>lending</b>, the <b>household UMA</b>, <b>cash flow risk</b>, <b>rates +200 bps</b>, <b>optimise allocation</b>, or a <b>board-ready summary</b> — or just type your own question. Each reply is shaped around that question.' };
+    body:'Welcome to your planning workspace. I hold your context across every ask, so you never have to re-explain it: the <b>Northwind household</b>, <b>$19.45M</b> across six clients, with the <b>$4.82M</b> slice for Daniel as the base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, and a <b>Balanced</b> risk profile.<br><br>Start with one of the ten asks — <b>retire at 60</b>, <b>spending</b>, <b>loans</b>, <b>goals</b>, <b>lending</b>, the <b>household UMA</b>, <b>cash flow risk</b>, <b>rates +200 bps</b>, <b>optimise allocation</b>, or a <b>board-ready summary</b> — or just type your own question. Each reply is shaped around that question.' };
 }
 function makeWorkspace(name, greetKind){
   return { id: uid(), name: name, createdAt: Date.now(), updatedAt: Date.now(),
@@ -1818,7 +1818,7 @@ async function ask(text, presetId){
 
   const thinking = document.createElement('div');
   thinking.className = 'msg assistant';
-  thinking.innerHTML = '<div class="who">Planner</div><div class="surface"><div class="composing"><div class="spinner"></div><b>Putting your view together…</b><p>Checking the numbers for Northwind Capital.</p></div></div>';
+  thinking.innerHTML = '<div class="who">Planner</div><div class="surface"><div class="composing"><div class="spinner"></div><b>Putting your view together…</b><p>Checking the numbers for the Northwind household: $19.45M across six clients.</p></div></div>';
   $('threadInner').appendChild(thinking); scrollThread();
 
   toolLog.length = 0;
