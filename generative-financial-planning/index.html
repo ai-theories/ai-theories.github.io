@@ -59,6 +59,7 @@ a{color:var(--teal)} button,input,textarea{font:inherit}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-left:auto}
 .controls label{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .controls input[type=range]{accent-color:var(--teal)}
+.scopeSel{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:8px 10px;font-weight:700;font-size:12.5px;cursor:pointer;min-height:38px;max-width:220px}
 .seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-weight:700;cursor:pointer;min-height:34px;color:var(--ink);font-size:13px}
 .seg button.active{background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.12)}
@@ -199,7 +200,7 @@ table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;col
     <div class="wsList" id="wsList"></div>
     <div class="sidebarFoot">
       Your workspaces are kept in this browser, ready when you come back.<br><br>
-      Illustrative demo data for Northwind Capital — not financial advice.
+      Illustrative demo data for the Northwind household, not financial advice.
     </div>
   </aside>
 
@@ -208,6 +209,8 @@ table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;col
       <button class="menuBtn" id="menuBtn" aria-label="Open workspaces">☰ Workspaces</button>
       <div class="wsTitle" id="wsTitle">Workspace</div>
       <span class="journeyPill" id="journeyPill">New plan — tap Suggestions to begin</span>
+      <label for="scopeSel" style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)">Level</label>
+      <select id="scopeSel" class="scopeSel" aria-label="Household level"></select>
       <div class="seg" id="viewSeg" role="group" aria-label="View mode"><button data-view="presentational" class="active" type="button">Presentational</button><button data-view="technical" type="button">Technical</button></div>
       <div class="controls">
         <label for="age">Retire age <span id="ageVal">60</span></label>
@@ -315,6 +318,138 @@ const PLAN = {
   ],
   receivablesOverdue: 64000, overdueConcentration: 0.71
 };
+/* ============================================================
+   HOUSEHOLD MODEL: UHNW, one household, three generations.
+   Illustrative demo data. The Parents client slice is the
+   existing PLAN exactly (Daniel Northwind, $4.82M), so every
+   existing retire number stays true. Household totals are
+   computed from the clients below, never typed in.
+   Lending assumption: lending means money the household lends
+   out (a private lending book), not money it borrows.
+   ============================================================ */
+const CLIENTS = [
+  { id:'eleanor', name:'Eleanor Northwind', generation:'Grandparents', age:81, contrib:0, retireSpend:84000,
+    accounts:[
+      { name:'Trust', type:'trust', value:3100000 },
+      { name:'Brokerage', type:'brokerage', value:1400000 },
+      { name:'Retirement (IRA)', type:'retirement', value:620000 } ] },
+  { id:'arthur', name:'Arthur Northwind', generation:'Grandparents', age:83, contrib:0, retireSpend:78000,
+    accounts:[
+      { name:'Trust', type:'trust', value:2850000 },
+      { name:'Brokerage', type:'brokerage', value:1150000 },
+      { name:'Retirement (IRA)', type:'retirement', value:480000 } ] },
+  { id:'daniel', name:'Daniel Northwind', generation:'Parents', age:54, contrib:85000, retireSpend:220800,
+    accounts:[
+      { name:'Brokerage', type:'brokerage', value:2600000 },
+      { name:'Retirement (401k)', type:'retirement', value:1420000 },
+      { name:'Business and cash', type:'business', value:800000 } ] },
+  { id:'sarah', name:'Sarah Northwind', generation:'Parents', age:52, contrib:62000, retireSpend:108000,
+    accounts:[
+      { name:'Brokerage', type:'brokerage', value:1950000 },
+      { name:'Retirement (401k)', type:'retirement', value:1100000 },
+      { name:'Trust', type:'trust', value:850000 } ] },
+  { id:'james', name:'James Northwind', generation:'Children', age:24, contrib:0, retireSpend:48000,
+    accounts:[
+      { name:'Custodial', type:'custodial', value:280000 },
+      { name:'Brokerage', type:'brokerage', value:120000 },
+      { name:'Education (529)', type:'education', value:180000 } ] },
+  { id:'emily', name:'Emily Northwind', generation:'Children', age:21, contrib:0, retireSpend:48000,
+    accounts:[
+      { name:'Custodial', type:'custodial', value:220000 },
+      { name:'Education (529)', type:'education', value:240000 },
+      { name:'Brokerage', type:'brokerage', value:90000 } ] }
+];
+CLIENTS.forEach(c => { c.total = c.accounts.reduce((s,a)=>s+a.value, 0); });
+const HOUSEHOLD = {
+  name:'Northwind household',
+  clients: CLIENTS,
+  total: CLIENTS.reduce((s,c)=>s+c.total, 0),
+  annualContribution: 147000,
+  annualSpending: 486000
+};
+const SPENDING = {
+  householdAnnual: 486000,
+  categories:[
+    { label:'Housing', value:132000 }, { label:'Living', value:96000 },
+    { label:'Education', value:72000 }, { label:'Health', value:48000 },
+    { label:'Travel', value:42000 }, { label:'Tax', value:96000 }
+  ],
+  byGeneration:[
+    ['Grandparents', '$162,000', 'Eleanor and Arthur'],
+    ['Parents', '$228,000', 'Daniel and Sarah'],
+    ['Children', '$96,000', 'James and Emily']
+  ],
+  parentsRetirement:[
+    { label:'Housing', value:66000 }, { label:'Living', value:48000 },
+    { label:'Health', value:28800 }, { label:'Travel', value:24000 },
+    { label:'Tax', value:36000 }, { label:'Other', value:18000 }
+  ]
+};
+const LOANS = [
+  { owner:'Daniel Northwind', name:'Mortgage, main home', balance:620000, rate:0.054, yearsLeft:18, monthly:4494 },
+  { owner:'Daniel Northwind', name:'Business loan', balance:180000, rate:0.061, yearsLeft:4, monthly:4236 },
+  { owner:'Sarah Northwind', name:'Auto loan', balance:42000, rate:0.049, yearsLeft:3, monthly:1257 },
+  { owner:'Arthur Northwind', name:'Mortgage, second home', balance:210000, rate:0.042, yearsLeft:9, monthly:2338 },
+  { owner:'James Northwind', name:'Student loan', balance:28000, rate:0.050, yearsLeft:7, monthly:396 },
+  { owner:'Emily Northwind', name:'Student loan', balance:19000, rate:0.050, yearsLeft:8, monthly:241 }
+];
+const GOALS = [
+  { owner:'James Northwind', generation:'Children', name:'Graduate school', target:180000, funded:52000, targetYear:2028 },
+  { owner:'Emily Northwind', generation:'Children', name:'Undergraduate and graduate study', target:240000, funded:91000, targetYear:2029 },
+  { owner:'Daniel and Sarah Northwind', generation:'Parents', name:'Second home', target:850000, funded:210000, targetYear:2029 },
+  { owner:'Eleanor and Arthur Northwind', generation:'Grandparents', name:'Legacy gift', target:2000000, funded:640000, targetYear:2035 },
+  { owner:'Daniel Northwind', generation:'Parents', name:'Business exit', target:1500000, funded:800000, targetYear:2028 }
+];
+const LENDING_BOOK = [
+  { borrower:'Local business, private loan', principal:250000, rate:0.075, yearsLeft:5, monthly:5009 },
+  { borrower:'James Northwind, trust loan', principal:60000, rate:0.030, yearsLeft:10, monthly:579 },
+  { borrower:'Bridge loan, short term', principal:120000, rate:0.080, yearsLeft:2, monthly:5427 }
+];
+const UMA = {
+  sleeves:[
+    { name:'Core equities', manager:'Northwind Core', value:6820000 },
+    { name:'Fixed income', manager:'Northwind Income', value:4380000 },
+    { name:'Real assets', manager:'Northwind Real Assets', value:3120000 },
+    { name:'Alternatives', manager:'Northwind Alternatives', value:2450000 },
+    { name:'Cash and short duration', manager:'Northwind Cash', value:2680000 }
+  ],
+  overlaps:[
+    ['US large cap', '$410,000', 'Daniel, Brokerage', '$360,000', 'Eleanor, Trust', '$290,000', 'Sarah, Brokerage', '$1.06M'],
+    ['Short duration bonds', '$220,000', 'Arthur, Brokerage', '$180,000', 'Daniel, Retirement', '$140,000', 'Sarah, Trust', '$540,000'],
+    ['Global real estate', '$190,000', 'Eleanor, Trust', '$150,000', 'Arthur, Trust', '$110,000', 'Daniel, Business and cash', '$450,000']
+  ],
+  taxView:[
+    ['Taxable brokerage', '$8.42M', 'Core equities, cash'],
+    ['Tax-deferred retirement', '$3.62M', 'Fixed income, real assets'],
+    ['Trust', '$6.80M', 'Core equities, alternatives'],
+    ['Education and custodial', '$1.61M', 'Core equities, cash']
+  ]
+};
+/* Scope: what the next ask is run on. Household total, one
+   client, or one account. The Parents slice (Daniel) is the
+   default, so the existing $4.82M plan is unchanged. */
+function scopeFor(scopeKey){
+  const k = scopeKey || 'client:daniel';
+  if(k === 'household') return { key:k, label:'Northwind household', start:HOUSEHOLD.total,
+    contrib:HOUSEHOLD.annualContribution, spend:HOUSEHOLD.annualSpending,
+    currentAge:54, endAge:95, allocation:{ equities:0.351, bonds:0.225, realAssets:0.160, alternatives:0.126, cash:0.138 } };
+  const parts = k.split(':');
+  if(parts[0] === 'account'){
+    const client = CLIENTS.find(c=>c.id===parts[1]);
+    const acct = client && client.accounts.find(a=>a.name===parts.slice(2).join(':'));
+    if(client && acct){
+      const share = acct.value / client.total;
+      return { key:k, label:client.name + ' - ' + acct.name, start:acct.value,
+        contrib:Math.round(client.contrib*share), spend:Math.round(client.retireSpend*share),
+        currentAge:client.age, endAge:95, allocation:PLAN.allocation };
+    }
+  }
+  const client = CLIENTS.find(c=>c.id===(parts[1]||'daniel')) || CLIENTS[2];
+  return { key:'client:'+client.id, label:client.name, start:client.total,
+    contrib:client.contrib, spend:client.retireSpend,
+    currentAge:client.age, endAge:95,
+    allocation: client.id==='daniel' ? PLAN.allocation : { equities:0.42, bonds:0.25, realAssets:0.18, alternatives:0.10, cash:0.05 } };
+}
 const RISK_PARAMS = {
   Conservative:{ mu:0.050, sigma:0.090 },
   Balanced:    { mu:0.070, sigma:0.130 },
@@ -369,22 +504,28 @@ function summarisePaths(yearBalances, paths, years, currentAge){
 }
 function runMonteCarloCPU(opts){
   const t0 = performance.now();
-  const paths = opts.paths, years = PLAN.endAge - PLAN.currentAge;
+  const paths = opts.paths;
+  const start = (opts.start != null ? opts.start : PLAN.portfolioValue);
+  const contrib = (opts.contrib != null ? opts.contrib : PLAN.annualContribution);
+  const spend = (opts.spend != null ? opts.spend : PLAN.annualSpending);
+  const curAge = (opts.currentAge != null ? opts.currentAge : PLAN.currentAge);
+  const endAge = (opts.endAge != null ? opts.endAge : PLAN.endAge);
+  const years = endAge - curAge;
   const out = new Float64Array(paths * years);
   for(let p=0; p<paths; p++){
     const rand = makeRng((opts.seed ^ Math.imul(p + 1, 2654435761)) >>> 0);
-    let bal = PLAN.portfolioValue;
+    let bal = start;
     for(let y=0; y<years; y++){
-      const age = PLAN.currentAge + y;
+      const age = curAge + y;
       const u1 = Math.max(rand(), 1e-12), u2 = rand();
       const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
       bal = bal * (1 + opts.mu + opts.sigma * z);
-      bal += (age < opts.retireAge) ? PLAN.annualContribution : -(PLAN.annualSpending * (opts.spendingScale || 1));
+      bal += (age < opts.retireAge) ? contrib : -(spend * (opts.spendingScale || 1));
       if(bal < 0) bal = 0;
       out[p*years + y] = bal;
     }
   }
-  const summary = summarisePaths(out, paths, years, PLAN.currentAge);
+  const summary = summarisePaths(out, paths, years, curAge);
   summary.engine = 'CPU fallback (seeded JS loop)';
   summary.seed = opts.seed; summary.ms = performance.now() - t0;
   summary.retireAge = opts.retireAge; summary.risk = opts.risk;
@@ -431,13 +572,19 @@ async function runMonteCarloGPU(opts){
   if(!adapter) throw new Error('WebGPU adapter request returned null');
   const device = await adapter.requestDevice();
   const t0 = performance.now();
-  const paths = opts.paths, years = PLAN.endAge - PLAN.currentAge;
+  const paths = opts.paths;
+  const start = (opts.start != null ? opts.start : PLAN.portfolioValue);
+  const contrib = (opts.contrib != null ? opts.contrib : PLAN.annualContribution);
+  const spend = (opts.spend != null ? opts.spend : PLAN.annualSpending);
+  const curAge = (opts.currentAge != null ? opts.currentAge : PLAN.currentAge);
+  const endAge = (opts.endAge != null ? opts.endAge : PLAN.endAge);
+  const years = endAge - curAge;
   const paramsBuf = device.createBuffer({ size:48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const ab = new ArrayBuffer(48), dv = new DataView(ab);
-  dv.setFloat32(0, PLAN.portfolioValue, true); dv.setFloat32(4, opts.mu, true);
-  dv.setFloat32(8, opts.sigma, true); dv.setFloat32(12, PLAN.annualContribution, true);
-  dv.setFloat32(16, PLAN.annualSpending, true); dv.setUint32(20, opts.retireAge, true);
-  dv.setUint32(24, PLAN.currentAge, true); dv.setUint32(28, years, true);
+  dv.setFloat32(0, start, true); dv.setFloat32(4, opts.mu, true);
+  dv.setFloat32(8, opts.sigma, true); dv.setFloat32(12, contrib, true);
+  dv.setFloat32(16, spend, true); dv.setUint32(20, opts.retireAge, true);
+  dv.setUint32(24, curAge, true); dv.setUint32(28, years, true);
   dv.setUint32(32, opts.seed, true); dv.setFloat32(36, opts.spendingScale || 1, true);
   device.queue.writeBuffer(paramsBuf, 0, ab);
   const outSize = paths * years * 4;
@@ -458,7 +605,7 @@ async function runMonteCarloGPU(opts){
   readBuf.unmap();
   const f64 = new Float64Array(data.length);
   for(let i=0;i<data.length;i++) f64[i] = data[i];
-  const summary = summarisePaths(f64, paths, years, PLAN.currentAge);
+  const summary = summarisePaths(f64, paths, years, curAge);
   summary.engine = 'WebGPU (WGSL compute shader)';
   summary.seed = opts.seed; summary.ms = performance.now() - t0;
   summary.retireAge = opts.retireAge; summary.risk = opts.risk;
@@ -490,12 +637,16 @@ const TOOLS = {
     inputSchema:{ type:'object', properties:{
         retireAge:{ type:'integer', minimum:55, maximum:67 },
         risk:{ type:'string', enum:['Conservative','Balanced','Growth'] },
-        seed:{ type:'integer' }, paths:{ type:'integer', minimum:100, maximum:50000 } },
+        seed:{ type:'integer' }, paths:{ type:'integer', minimum:100, maximum:50000 },
+        start:{ type:'number' }, contrib:{ type:'number' }, spend:{ type:'number' },
+        currentAge:{ type:'integer' }, endAge:{ type:'integer' }, spendingScale:{ type:'number' } },
       required:['retireAge','risk'] },
     execute: async (args) => {
       const rp = RISK_PARAMS[args.risk] || RISK_PARAMS.Balanced;
       return runMonteCarlo({ retireAge:args.retireAge, risk:args.risk, mu:rp.mu, sigma:rp.sigma,
-        seed:(args.seed==null?MC_SEED:args.seed), paths:(args.paths||MC_PATHS) });
+        seed:(args.seed==null?MC_SEED:args.seed), paths:(args.paths||MC_PATHS),
+        start:args.start, contrib:args.contrib, spend:args.spend,
+        currentAge:args.currentAge, endAge:args.endAge, spendingScale:args.spendingScale });
     }
   },
   'cashflow.get': {
@@ -522,6 +673,67 @@ const TOOLS = {
       });
       const at = rows.find(r=>r.shock === '+'+args.shockBps+' bps') || rows[2];
       return { rows, atShock:at, hedgeCost: 4100, refinanceNote:'Refinance window closes in March — fix before the shock.' };
+    }
+  },
+  'household.get': {
+    description:'Return the Northwind household: clients by generation, each client accounts, and the household total (computed from the accounts).',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => ({ household:HOUSEHOLD.name, total:HOUSEHOLD.total,
+      annualContribution:HOUSEHOLD.annualContribution, annualSpending:HOUSEHOLD.annualSpending,
+      clients: CLIENTS.map(c=>({ id:c.id, name:c.name, generation:c.generation, age:c.age, total:c.total,
+        accounts:c.accounts.map(a=>({ name:a.name, type:a.type, value:a.value })) })) })
+  },
+  'spending.get': {
+    description:'Return household spending by category and by generation, and the Parents retirement spending breakdown ($220,800/yr).',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => ({ householdAnnual:SPENDING.householdAnnual, categories:SPENDING.categories,
+      byGeneration:SPENDING.byGeneration, parentsRetirement:SPENDING.parentsRetirement,
+      parentsRetirementAnnual:PLAN.annualSpending })
+  },
+  'loans.get': {
+    description:'Return every loan in the household with balance, rate, years left and monthly payment, plus the household loan total.',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => {
+      const total = LOANS.reduce((s,l)=>s+l.balance, 0);
+      const monthly = LOANS.reduce((s,l)=>s+l.monthly, 0);
+      return { loans:LOANS, totalBalance:total, totalMonthly:monthly };
+    }
+  },
+  'goals.get': {
+    description:'Return the household goals with owner, target, funded amount, target year and the monthly funding still needed (computed).',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => {
+      const now = 2026;
+      const goals = GOALS.map(g=>{
+        const months = Math.max(1, (g.targetYear - now) * 12);
+        const remaining = Math.max(0, g.target - g.funded);
+        return { name:g.name, owner:g.owner, generation:g.generation, target:g.target, funded:g.funded,
+          targetYear:g.targetYear, remaining, monthlyNeeded: Math.round(remaining / months),
+          fundedPct: Math.round(g.funded / g.target * 100) };
+      });
+      return { goals, totalTarget: goals.reduce((s,g)=>s+g.target,0), totalFunded: goals.reduce((s,g)=>s+g.funded,0),
+        totalMonthlyNeeded: goals.reduce((s,g)=>s+g.monthlyNeeded,0) };
+    }
+  },
+  'lending.get': {
+    description:'Return the household lending book: money the household lends out, with principal, rate, term and income (computed from principal and rate).',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => {
+      const book = LENDING_BOOK.map(l=>({ borrower:l.borrower, principal:l.principal, rate:l.rate,
+        yearsLeft:l.yearsLeft, monthly:l.monthly, annualIncome: Math.round(l.principal * l.rate) }));
+      return { book, totalLent: book.reduce((s,l)=>s+l.principal,0),
+        annualIncome: book.reduce((s,l)=>s+l.annualIncome,0) };
+    }
+  },
+  'uma.get': {
+    description:'Return the household UMA (Unified Managed Account): sleeves by manager, household allocation, overlaps and the tax view.',
+    inputSchema:{ type:'object', properties:{}, additionalProperties:false },
+    execute: async () => {
+      const total = UMA.sleeves.reduce((s,x)=>s+x.value, 0);
+      return { total, sleeves: UMA.sleeves.map(s=>({ name:s.name, manager:s.manager, value:s.value,
+          pct: Math.round(s.value/total*1000)/10 })),
+        allocation:{ equities:0.351, bonds:0.225, realAssets:0.160, alternatives:0.126, cash:0.138 },
+        overlaps:UMA.overlaps, taxView:UMA.taxView };
     }
   }
 };
@@ -762,9 +974,11 @@ function specFor(intent, theme, layout, components, dataModel){
   ]};
 }
 const B = p => ({ $path:p });
-async function composeRetire(age, riskName){
+async function composeRetire(age, riskName, scopeKey){
+  const scope = scopeFor(scopeKey);
   await callTool('portfolio.get', {});
-  const mc = await callTool('runMonteCarlo', { retireAge:age, risk:riskName, seed:MC_SEED, paths:MC_PATHS });
+  const mc = await callTool('runMonteCarlo', { retireAge:age, risk:riskName, seed:MC_SEED, paths:MC_PATHS,
+    start:scope.start, contrib:scope.contrib, spend:scope.spend, currentAge:scope.currentAge, endAge:scope.endAge });
   const rp = RISK_PARAMS[riskName];
   // Levers: three extra seeded CPU runs of the same model.
   const leverRuns = [
@@ -773,7 +987,8 @@ async function composeRetire(age, riskName){
     ['Save $20k/yr more (modelled as +1 yr)', { retireAge: Math.min(67, age+1), spendingScale: 0.98 }]
   ];
   const levers = leverRuns.map(([label, o]) => {
-    const r = runMonteCarloCPU({ retireAge:o.retireAge, risk:riskName, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:o.spendingScale||1 });
+    const r = runMonteCarloCPU({ retireAge:o.retireAge, risk:riskName, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:o.spendingScale||1,
+      start:scope.start, contrib:scope.contrib, spend:scope.spend, currentAge:scope.currentAge, endAge:scope.endAge });
     return { label, delta: Math.round((r.successPct - mc.successPct)*10)/10 };
   });
   const fan = { ages:mc.ages, p10:mc.p10.map(v=>Math.round(v)), p25:mc.p25.map(v=>Math.round(v)), p50:mc.p50.map(v=>Math.round(v)), p75:mc.p75.map(v=>Math.round(v)), p90:mc.p90.map(v=>Math.round(v)) };
@@ -782,7 +997,7 @@ async function composeRetire(age, riskName){
       { label:'Chance the plan lasts', value: mc.successPct.toFixed(1)+'%', note:'Share of the futures we modelled where the money lasted to age 95' },
       { label:'Typical outcome at 95', value: money(mc.medianFinal), note:'The middle outcome across all the futures we modelled' },
       { label:'Difficult-market outcome', value: money(mc.p10Final), note:'What the weakest tenth of futures looked like at age 95' },
-      { label:'Safe monthly income', value:'$18,400', note:'<span class="up">Guardrail:</span> cut 8% if portfolio falls 15%' }
+      { label:'Safe monthly income', value:'$' + Math.round(scope.spend/12).toLocaleString(), note:'<span class="up">Guardrail:</span> cut 8% if portfolio falls 15%' }
     ],
     fan, levers,
     note:'<b>Planner note:</b> Retiring at ' + age + ' holds up in ' + mc.successPct.toFixed(1) + '% of the futures we modelled. The risk is sequence — a bad first three years — not average returns.'
@@ -795,7 +1010,7 @@ async function composeRetire(age, riskName){
     { id:'note', component:'Alert', props:{ text:B('/note') } }
   ];
   return { spec: specFor('retirement_feasibility', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['fan','levers'],['note']], comps, model),
-           meta:{ mc, sub:'Retirement view · retiring at ' + age + ' · ' + riskName + ' risk' } };
+           meta:{ mc, sub:'Retirement view · ' + scope.label + ' · retiring at ' + age + ' · ' + riskName + ' risk' } };
 }
 async function composeCashflow(){
   const cf = await callTool('cashflow.get', {});
@@ -843,9 +1058,10 @@ async function composeRates(){
   return { spec: specFor('rate_sensitivity', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['line','sens'],['note']], comps, model),
            meta:{ sub:'Sensitivity view · Scenario comparison · Stress, not forecast' } };
 }
-async function composePortfolio(){
+async function composePortfolio(scopeKey){
+  const scope = scopeFor(scopeKey);
   const pf = await callTool('portfolio.get', {});
-  const a = pf.allocation;
+  const a = scope.allocation;
   const assetRet = { equities:0.085, bonds:0.04, realAssets:0.07, alternatives:0.09, cash:0.02 };
   const assetVol = { equities:0.16, bonds:0.05, realAssets:0.11, alternatives:0.14, cash:0.005 };
   const expRet = Object.keys(a).reduce((s,k)=>s + a[k]*assetRet[k], 0);
@@ -874,16 +1090,18 @@ async function composePortfolio(){
     { id:'note', component:'Alert', props:{ text:B('/note') } }
   ];
   return { spec: specFor('allocation_optimisation', 'ds.enterprise/v3', [['donut','metrics'],['k1','k2','k3','k4'],['moves'],['note']], comps, model),
-           meta:{ sub:'Portfolio view · Donut + computed metrics · Trade-offs made visible' } };
+           meta:{ sub:'Portfolio view · ' + scope.label + ' · Donut + computed metrics · Trade-offs made visible' } };
 }
-async function composeBoard(){
+async function composeBoard(scopeKey){
+  const scope = scopeFor(scopeKey);
   const pf = await callTool('portfolio.get', {});
   const cf = await callTool('cashflow.get', {});
   const rp = RISK_PARAMS[pf.riskProfile];
-  const mc = runMonteCarloCPU({ retireAge:pf.plannedRetireAge, risk:pf.riskProfile, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
+  const mc = runMonteCarloCPU({ retireAge:pf.plannedRetireAge, risk:pf.riskProfile, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS,
+    start:scope.start, contrib:scope.contrib, spend:scope.spend, currentAge:scope.currentAge, endAge:scope.endAge });
   const model = {
     headline:'The plan holds — with one decision needed in December',
-    body:'Northwind ends 2026 with ' + money(cf.cashOnHand) + ' of liquidity, a retirement path at age ' + pf.plannedRetireAge + ' that holds up in ' + mc.successPct.toFixed(1) + '% of the futures we modelled, and a single concentration risk: one client is ' + Math.round(cf.overdueConcentration*100) + '% of overdue receivables. Everything else in this summary follows from those three facts.',
+    body:'The ' + scope.label + ' view: Northwind ends 2026 with ' + money(cf.cashOnHand) + ' of liquidity, a retirement path at age ' + pf.plannedRetireAge + ' that holds up in ' + mc.successPct.toFixed(1) + '% of the futures we modelled, and a single concentration risk: one client is ' + Math.round(cf.overdueConcentration*100) + '% of overdue receivables. Everything else in this summary follows from those three facts.',
     kpis:[
       { label:'Plan health', value: mc.successPct.toFixed(1)+'%', note:'Chance the plan lasts to 95, retiring at ' + pf.plannedRetireAge },
       { label:'Liquidity', value: cf.daysCover + ' days', note:'Above 120-day policy' },
@@ -904,6 +1122,178 @@ async function composeBoard(){
            meta:{ mc, sub:'Board summary · decisions, milestones and owners' } };
 }
 
+
+/* --- New asks: spending, loans, goals, lending, UMA. Each one
+   follows the same pattern as the five above: tools for data,
+   a computed model, a validated A2UI spec, the existing catalog. --- */
+function monthlyPayment(principal, annualRate, yearsLeft){
+  const r = annualRate / 12, n = Math.max(1, Math.round(yearsLeft * 12));
+  if(r === 0) return principal / n;
+  return principal * r / (1 - Math.pow(1 + r, -n));
+}
+function interestSavedExtra(principal, annualRate, yearsLeft, extraMonthly){
+  // Deterministic amortisation loop: same payment, plus extra each month.
+  const r = annualRate / 12;
+  const basePay = monthlyPayment(principal, annualRate, yearsLeft);
+  const run = (extra) => {
+    let bal = principal, months = 0, interest = 0;
+    while(bal > 0.01 && months < 600){
+      const i = bal * r;
+      interest += i;
+      bal = bal + i - (basePay + extra);
+      months++;
+    }
+    return { months, interest: Math.round(interest) };
+  };
+  const base = run(0), fast = run(extraMonthly);
+  return { monthsSaved: base.months - fast.months, interestSaved: base.interest - fast.interest,
+           baseMonths: base.months, fastMonths: fast.months };
+}
+async function composeSpending(scopeKey){
+  const scope = scopeFor(scopeKey);
+  const sp = await callTool('spending.get', {});
+  const rp = RISK_PARAMS['Balanced'];
+  const base = runMonteCarloCPU({ retireAge:60, risk:'Balanced', mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS,
+    start:PLAN.portfolioValue, contrib:PLAN.annualContribution, spend:PLAN.annualSpending, currentAge:PLAN.currentAge, endAge:PLAN.endAge });
+  const trim5 = runMonteCarloCPU({ retireAge:60, risk:'Balanced', mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:0.95,
+    start:PLAN.portfolioValue, contrib:PLAN.annualContribution, spend:PLAN.annualSpending, currentAge:PLAN.currentAge, endAge:PLAN.endAge });
+  const trim10 = runMonteCarloCPU({ retireAge:60, risk:'Balanced', mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:0.90,
+    start:PLAN.portfolioValue, contrib:PLAN.annualContribution, spend:PLAN.annualSpending, currentAge:PLAN.currentAge, endAge:PLAN.endAge });
+  const hh = runMonteCarloCPU({ retireAge:60, risk:'Balanced', mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS,
+    start:HOUSEHOLD.total, contrib:HOUSEHOLD.annualContribution, spend:HOUSEHOLD.annualSpending, currentAge:54, endAge:95 });
+  const cats = sp.categories.map(c=>({ label:c.label, value:money(c.value), pct:Math.round(c.value/sp.householdAnnual*100) }));
+  const model = {
+    kpis:[
+      { label:'Household spending', value: money(sp.householdAnnual) + '/yr', note:'$' + Math.round(sp.householdAnnual/12).toLocaleString() + ' a month, across the household' },
+      { label:'Parents retirement spending', value: money(sp.parentsRetirementAnnual) + '/yr', note:'$18,400 a month from age 62, Daniel' },
+      { label:'Trim 10% does this', value:'+' + (trim10.successPct - base.successPct).toFixed(1) + ' pts', note:'Retire at 60, success ' + base.successPct.toFixed(1) + '% to ' + trim10.successPct.toFixed(1) + '%' },
+      { label:'Household plan lasts', value: hh.successPct.toFixed(1) + '%', note:'Household total, retiring at 60, same seed' }
+    ],
+    cats,
+    byGen: sp.byGeneration,
+    parents: sp.parentsRetirement.map(c=>({ label:c.label, value:money(c.value), pct:Math.round(c.value/sp.parentsRetirementAnnual*100) })),
+    note:'Spending is the lever you control most directly. Trimming retirement spending by 10% moves the Parents success rate from ' + base.successPct.toFixed(1) + '% to ' + trim10.successPct.toFixed(1) + '%. The household view uses household spending of $486,000 a year on the $19.45M household total.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'cats', component:'MetricBars', props:{ title:'Household spending by category', items:B('/cats') } },
+    { id:'gen', component:'DataTable', props:{ title:'Spending by generation', columns:['Generation','Per year','Who'], rows:B('/byGen') } },
+    { id:'par', component:'MetricBars', props:{ title:'Parents retirement spending, $220,800 a year', items:B('/parents') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('spending_breakdown', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['cats','gen'],['par'],['note']], comps, model),
+           meta:{ mc: hh, sub:'Spending view · ' + scope.label + ' · household $486,000 a year' } };
+}
+async function composeLoans(){
+  const ln = await callTool('loans.get', {});
+  const biggest = LOANS.slice().sort((a,b)=>b.balance-a.balance)[0];
+  const extra = interestSavedExtra(biggest.balance, biggest.rate, biggest.yearsLeft, 1000);
+  const rp = RISK_PARAMS['Balanced'];
+  const freed = runMonteCarloCPU({ retireAge:60, risk:'Balanced', mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS, spendingScale:0.95,
+    start:PLAN.portfolioValue, contrib:PLAN.annualContribution, spend:PLAN.annualSpending, currentAge:PLAN.currentAge, endAge:PLAN.endAge });
+  const model = {
+    kpis:[
+      { label:'Loans outstanding', value: money(ln.totalBalance), note: LOANS.length + ' loans across the household' },
+      { label:'Monthly payments', value: money(ln.totalMonthly) + '/mo', note:'Across all six loans' },
+      { label:'Pay $1,000 extra / mo', value:'Saves ' + money(extra.interestSaved), note:'On the ' + biggest.name + ', ' + extra.monthsSaved + ' months sooner' },
+      { label:'If spending falls 5%', value: freed.successPct.toFixed(1) + '%', note:'Modelled as spending at 95% once the loan is gone' }
+    ],
+    rows: ln.loans.map(l=>[l.owner, l.name, money(l.balance), (l.rate*100).toFixed(1) + '%', l.yearsLeft + ' yrs', money(l.monthly) + '/mo']),
+    balances: ln.loans.map(l=>({ label:l.name, value:money(l.balance), pct:Math.round(l.balance/ln.totalBalance*100) })),
+    note:'Paying $1,000 a month extra on the largest loan, the ' + biggest.name + ' at ' + (biggest.rate*100).toFixed(1) + '%, clears it ' + extra.monthsSaved + ' months sooner and saves ' + money(extra.interestSaved) + ' of interest, by the amortisation loop in the code. The Monte Carlo line above models the freed cash as spending at 95%, not as a precise payoff date.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'tbl', component:'DataTable', props:{ title:'Every loan in the household', columns:['Owner','Loan','Balance','Rate','Left','Payment'], rows:B('/rows') } },
+    { id:'bal', component:'MetricBars', props:{ title:'Where the loan balance sits', items:B('/balances') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('loans_overview', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['tbl','bal'],['note']], comps, model),
+           meta:{ sub:'Loans view · ' + LOANS.length + ' loans · ' + money(ln.totalBalance) + ' outstanding' } };
+}
+async function composeGoals(){
+  const gg = await callTool('goals.get', {});
+  const model = {
+    kpis:[
+      { label:'Goals, total target', value: money(gg.totalTarget), note: gg.goals.length + ' named goals across the household' },
+      { label:'Funded so far', value: money(gg.totalFunded), note: Math.round(gg.totalFunded/gg.totalTarget*100) + '% of the total target' },
+      { label:'Still to fund', value: money(gg.totalTarget - gg.totalFunded), note:'Across all five goals' },
+      { label:'Monthly funding needed', value: money(gg.totalMonthlyNeeded) + '/mo', note:'At today funding, to hit every target date' }
+    ],
+    rows: gg.goals.map(g=>[g.name, g.owner, money(g.target), money(g.funded), g.fundedPct + '%', String(g.targetYear), money(g.monthlyNeeded) + '/mo']),
+    funding: gg.goals.map(g=>({ label:g.name, value:g.fundedPct + '% funded', pct:g.fundedPct })),
+    earlier: gg.goals.map(g=>{
+      const monthsNow = Math.max(1, (g.targetYear - 2026) * 12);
+      const monthsEarly = Math.max(1, monthsNow - 12);
+      return [g.name, money(Math.round((g.target - g.funded) / monthsNow)) + '/mo', money(Math.round((g.target - g.funded) / monthsEarly)) + '/mo'];
+    }),
+    note:'Moving a goal one year earlier raises its monthly funding need, because the same remaining amount is spread over fewer months. The table below shows that trade-off for every goal.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'tbl', component:'DataTable', props:{ title:'The five goals', columns:['Goal','Owner','Target','Funded','Funded','By','Monthly needed'], rows:B('/rows') } },
+    { id:'fund', component:'MetricBars', props:{ title:'How funded is each goal?', items:B('/funding') } },
+    { id:'early', component:'DataTable', props:{ title:'If a goal moves one year earlier', columns:['Goal','Monthly now','Monthly one year earlier'], rows:B('/earlier') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('goal_planning', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['tbl','fund'],['early'],['note']], comps, model),
+           meta:{ sub:'Goals view · ' + gg.goals.length + ' goals · ' + money(gg.totalTarget) + ' target' } };
+}
+async function composeLending(){
+  const ld = await callTool('lending.get', {});
+  const model = {
+    kpis:[
+      { label:'Lent out, total', value: money(ld.totalLent), note: ld.book.length + ' loans in the lending book' },
+      { label:'Income from lending', value: money(ld.annualIncome) + '/yr', note:'Interest, computed from principal and rate' },
+      { label:'Monthly income', value: money(Math.round(ld.annualIncome/12)) + '/mo', note:'Before tax and before any default' },
+      { label:'Largest loan', value: money(Math.max.apply(null, ld.book.map(b=>b.principal))), note:'The local business loan, at 7.5%' }
+    ],
+    rows: ld.book.map(b=>[b.borrower, money(b.principal), (b.rate*100).toFixed(1) + '%', b.yearsLeft + ' yrs', money(b.monthly) + '/mo', money(b.annualIncome) + '/yr']),
+    income: ld.book.map(b=>({ label:b.borrower, value:money(b.annualIncome) + '/yr', pct:Math.round(b.annualIncome/ld.annualIncome*100) })),
+    note:'Lending here means money the household lends out, not money it borrows. The book is concentrated: one borrower is more than half of what is lent out, and lending income stops if that borrower stops paying. That concentration is the risk in this view.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'tbl', component:'DataTable', props:{ title:'The lending book', columns:['Borrower','Principal','Rate','Left','Payment','Income / yr'], rows:B('/rows') } },
+    { id:'inc', component:'MetricBars', props:{ title:'Where the lending income comes from', items:B('/income') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  return { spec: specFor('lending_book', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['tbl','inc'],['note']], comps, model),
+           meta:{ sub:'Lending view · ' + money(ld.totalLent) + ' lent out · ' + money(ld.annualIncome) + ' a year' } };
+}
+async function composeUma(){
+  const um = await callTool('uma.get', {});
+  const model = {
+    kpis:[
+      { label:'Household total in the UMA', value: money(um.total), note:'One unified view across all accounts' },
+      { label:'Sleeves', value: String(um.sleeves.length), note:'By manager and strategy' },
+      { label:'Largest sleeve', value: um.sleeves.slice().sort((a,b)=>b.value-a.value)[0].name, note: money(Math.max.apply(null, um.sleeves.map(s=>s.value))) + ' · ' + Math.max.apply(null, um.sleeves.map(s=>s.pct)) + '%' },
+      { label:'Overlaps found', value: String(um.overlaps.length), note:'Holdings in more than one account, counted once' }
+    ],
+    alloc: um.allocation,
+    sleeves: um.sleeves.map(s=>[s.name, s.manager, money(s.value), s.pct + '%']),
+    overlaps: um.overlaps,
+    tax: um.taxView,
+    note:'A UMA is a view, not a separate account. The same holding can sit in two accounts, and the household view counts it once. The tax table shows which sleeve sits in which account type, so rebalancing can move the trade to the account where it costs least in tax.'
+  };
+  const comps = [
+    { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
+    { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
+    { id:'donut', component:'DonutChart', props:{ title:'Household allocation', data:B('/alloc') } },
+    { id:'slv', component:'DataTable', props:{ title:'Sleeves by manager', columns:['Sleeve','Manager','Value','Share'], rows:B('/sleeves') } },
+    { id:'ov', component:'DataTable', props:{ title:'Overlaps: counted once at household level', columns:['Holding','In account 1','In account 2','In account 3','Household total'], rows:B('/overlaps') } },
+    { id:'tax', component:'DataTable', props:{ title:'Tax view: sleeve by account type', columns:['Account type','Value','Sleeves held there'], rows:B('/tax') } },
+    { id:'note', component:'Alert', props:{ text:B('/note') } }
+  ];
+  // DonutChart renders "Balanced" in its centre; the UMA allocation is the household mix.
+  return { spec: specFor('household_uma', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['donut','slv'],['ov'],['tax'],['note']], comps, model),
+           meta:{ sub:'UMA view · Northwind household · ' + money(um.total) } };
+}
+
 /* ============================================================
    CONVERSATIONAL SHELL — workspaces, greeting, thread, composer.
    Workspaces persist in this browser's localStorage only.
@@ -918,10 +1308,20 @@ const PRESETS=[
  {id:'cashflow',label:'This quarter’s cash flow risk',q:'Show me this quarter cash flow risk',title:'Cash flow risk'},
  {id:'rates',label:'What if rates rise 200 bps?',q:'What if rates rise 200 bps?',title:'Rates +200 bps'},
  {id:'portfolio',label:'Optimise my allocation',q:'Optimise my portfolio allocation',title:'Allocation'},
- {id:'board',label:'Board-ready summary',q:'Build a board-ready plan summary',title:'Board summary'}
+ {id:'board',label:'Board-ready summary',q:'Build a board-ready plan summary',title:'Board summary'},
+ {id:'spending',label:'Where does our spending go?',q:'Where does our household spending go?',title:'Spending'},
+ {id:'loans',label:'What loans do we have?',q:'What loans do we have in the household?',title:'Loans'},
+ {id:'goals',label:'Are our goals on track?',q:'Are our household goals on track?',title:'Goals'},
+ {id:'lending',label:'What do we lend out?',q:'What does the household lend out?',title:'Lending'},
+ {id:'uma',label:'Show me the household UMA',q:'Show me the household UMA',title:'Household UMA'}
 ];
 function detect(text){
   const t=(text||'').toLowerCase();
+  if(t.includes('uma')||t.includes('unified managed'))return 'uma';
+  if(t.includes('spend')||t.includes('budget'))return 'spending';
+  if(t.includes('lend')||t.includes('lending'))return 'lending';
+  if(t.includes('loan')||t.includes('mortgage')||t.includes('debt')||t.includes('payoff'))return 'loans';
+  if(t.includes('goal')||t.includes('education')||t.includes('second home')||t.includes('legacy'))return 'goals';
   if(t.includes('cash')||t.includes('liquidity')||t.includes('quarter'))return 'cashflow';
   if(t.includes('rate')||t.includes('bps')||t.includes('interest'))return 'rates';
   if(t.includes('portfolio')||t.includes('alloc')||t.includes('optim'))return 'portfolio';
@@ -997,6 +1397,66 @@ const JOURNEYS = {
     {label:'Rate risk for the minutes', hint:'A +100 bps view to minute alongside', q:'What if rates rise 100 bps?'},
     {label:'Final allocation check', hint:'Last look at the mix before the summary', q:'Optimise my allocation'},
     {label:'Final board summary', hint:'The closing version, with everything above in it', q:'Build a board-ready plan summary — final version'}
+  ]},
+  spending:{ title:'Spending journey', levels:[
+    {label:'Where does our spending go?', hint:'The household total, by category', q:'Where does our household spending go?'},
+    {label:'Spending by generation', hint:'Grandparents, parents and children, side by side', q:'Where does our household spending go by generation?'},
+    {label:'Parents retirement spending', hint:'The $220,800 a year, broken down', q:'Where does our household spending go in retirement?'},
+    {label:'Trim spending 10%', hint:'What a 10% trim does to the success rate', q:'Where does our household spending go if we trim 10%?'},
+    {label:'Loans after the trim', hint:'The freed cash, seen against the loans', q:'What loans do we have in the household?'},
+    {label:'Goals after the trim', hint:'What the freed cash does for the goals', q:'Are our household goals on track?'},
+    {label:'Retire on trimmed spending', hint:'Retiring at 60 with spending at 90%', q:'Can I retire at 60 without running out of money?'},
+    {label:'The household UMA', hint:'Spending against the unified view', q:'Show me the household UMA'},
+    {label:'Cash flow check', hint:'The quarter, with spending in view', q:'Show me this quarter cash flow risk'},
+    {label:'Final spending check', hint:'Close with the spending breakdown again', q:'Where does our household spending go?'}
+  ]},
+  loans:{ title:'Loans journey', levels:[
+    {label:'What loans do we have?', hint:'Every loan, with balance, rate and payment', q:'What loans do we have in the household?'},
+    {label:'The mortgage in detail', hint:'The largest loan, and the extra-payment maths', q:'What loans do we have, the mortgage in detail?'},
+    {label:'Pay off early, or invest?', hint:'The extra $1,000 a month, worked through', q:'What loans do we have if we pay $1,000 extra a month?'},
+    {label:'Spending once the loan is gone', hint:'The freed cash, in the spending view', q:'Where does our household spending go?'},
+    {label:'Goals once the loan is gone', hint:'The freed cash, against the goals', q:'Are our household goals on track?'},
+    {label:'Retire with the loan paid off', hint:'Retiring at 60, spending at 95%', q:'Can I retire at 60 without running out of money?'},
+    {label:'The household UMA', hint:'Loans against the unified view', q:'Show me the household UMA'},
+    {label:'Cash flow check', hint:'Monthly payments in the quarterly view', q:'Show me this quarter cash flow risk'},
+    {label:'Lending, the other side', hint:'What the household lends out, for contrast', q:'What does the household lend out?'},
+    {label:'Final loans check', hint:'Close with the loan list again', q:'What loans do we have in the household?'}
+  ]},
+  goals:{ title:'Goals journey', levels:[
+    {label:'Are our goals on track?', hint:'All five goals, funded and monthly needed', q:'Are our household goals on track?'},
+    {label:'Education goals', hint:'James and Emily, and what is still needed', q:'Are our household goals on track for education?'},
+    {label:'The second home', hint:'The $850,000 goal, and moving it earlier', q:'Are our household goals on track for the second home?'},
+    {label:'The legacy goal', hint:'The $2M legacy gift, by generation', q:'Are our household goals on track for the legacy gift?'},
+    {label:'The business exit', hint:'The 2028 exit, as a goal', q:'Are our household goals on track for the business exit?'},
+    {label:'Spending for the goals', hint:'What funding the goals means for spending', q:'Where does our household spending go?'},
+    {label:'Loans against the goals', hint:'Debt, seen next to the goals', q:'What loans do we have in the household?'},
+    {label:'Retire and fund the goals', hint:'Retiring at 60 with the goals funded', q:'Can I retire at 60 without running out of money?'},
+    {label:'The household UMA', hint:'Goals against the unified view', q:'Show me the household UMA'},
+    {label:'Final goals check', hint:'Close with the goals table again', q:'Are our household goals on track?'}
+  ]},
+  lending:{ title:'Lending journey', levels:[
+    {label:'What do we lend out?', hint:'The lending book, and its income', q:'What does the household lend out?'},
+    {label:'The local business loan', hint:'The largest loan out, up close', q:'What does the household lend out to the local business?'},
+    {label:'Lending income', hint:'$30,150 a year, and where it comes from', q:'What does the household lend out for income?'},
+    {label:'Loans we owe, for contrast', hint:'Borrowing, next to lending', q:'What loans do we have in the household?'},
+    {label:'Goals funded by lending', hint:'Lending income against the goals', q:'Are our household goals on track?'},
+    {label:'Spending and lending income', hint:'What the income covers, month by month', q:'Where does our household spending go?'},
+    {label:'The household UMA', hint:'Lending against the unified view', q:'Show me the household UMA'},
+    {label:'Retire with lending income', hint:'Retiring at 60, with lending income counted', q:'Can I retire at 60 without running out of money?'},
+    {label:'Cash flow check', hint:'Lending income in the quarterly view', q:'Show me this quarter cash flow risk'},
+    {label:'Final lending check', hint:'Close with the lending book again', q:'What does the household lend out?'}
+  ]},
+  uma:{ title:'UMA journey', levels:[
+    {label:'Show me the household UMA', hint:'One unified view across all accounts', q:'Show me the household UMA'},
+    {label:'Sleeves by manager', hint:'Who manages each sleeve, and how much', q:'Show me the household UMA sleeves by manager'},
+    {label:'Overlaps, counted once', hint:'The same holding in two accounts', q:'Show me the household UMA overlaps'},
+    {label:'Tax view', hint:'Which sleeve sits in which account type', q:'Show me the household UMA tax view'},
+    {label:'Allocation for the household', hint:'The household mix, as a portfolio view', q:'Optimise my portfolio allocation'},
+    {label:'Spending against the UMA', hint:'Spending, seen against $19.45M', q:'Where does our household spending go?'},
+    {label:'Goals against the UMA', hint:'Goals, funded from the unified view', q:'Are our household goals on track?'},
+    {label:'Loans against the UMA', hint:'Debt, next to the unified view', q:'What loans do we have in the household?'},
+    {label:'Retire on the UMA total', hint:'Retiring at 60 on the household total', q:'Can I retire at 60 without running out of money?'},
+    {label:'Final UMA check', hint:'Close with the household UMA again', q:'Show me the household UMA'}
   ]}
 };
 /* Contextual follow-ups per view, in relevance order — used to fill
@@ -1019,6 +1479,26 @@ function contextualNext(ws, intent){
     {label:'The moves in detail', hint:'Each change, and why', q:'Optimise my allocation — show the moves'},
     item(byId('cashflow')), item(byId('rates')),
     {label:'Can I retire at 60?', hint:'The new mix, tested at 60', q:byId('retire').q}, item(byId('board')) ];
+  if(intent==='spending') return [
+    {label:'Trim spending 10%', hint:'What a 10% trim does to the success rate', q:'Where does our household spending go if we trim 10%?'},
+    item(byId('loans')), item(byId('goals')),
+    {label:'Can I retire at 60?', hint:'Retiring on trimmed spending', q:byId('retire').q}, item(byId('uma')) ];
+  if(intent==='loans') return [
+    {label:'Pay $1,000 extra a month', hint:'The largest loan, cleared sooner', q:'What loans do we have if we pay $1,000 extra a month?'},
+    item(byId('spending')), item(byId('goals')),
+    {label:'Can I retire at 60?', hint:'Retiring with the loan paid off', q:byId('retire').q}, item(byId('uma')) ];
+  if(intent==='goals') return [
+    {label:'The second home, one year earlier', hint:'What moving it does to monthly funding', q:'Are our household goals on track for the second home?'},
+    item(byId('spending')), item(byId('loans')),
+    {label:'Can I retire at 60?', hint:'Retiring with the goals funded', q:byId('retire').q}, item(byId('uma')) ];
+  if(intent==='lending') return [
+    {label:'The local business loan', hint:'The largest loan out, up close', q:'What does the household lend out to the local business?'},
+    item(byId('loans')), item(byId('goals')),
+    item(byId('spending')), item(byId('uma')) ];
+  if(intent==='uma') return [
+    {label:'Overlaps, counted once', hint:'The same holding in two accounts', q:'Show me the household UMA overlaps'},
+    item(byId('portfolio')), item(byId('spending')),
+    item(byId('goals')), item(byId('loans')) ];
   return [ item(byId('cashflow')), item(byId('rates')), item(byId('portfolio')), item(byId('retire')),
     {label:'Final board summary', hint:'Refresh the summary with the latest view', q:'Build a board-ready plan summary — final version'} ];
 }
@@ -1027,7 +1507,7 @@ function contextualNext(ws, intent){
    follow-ups for the last view shown. */
 function computeSuggestions(ws){
   const replies = ws.messages.filter(m=>m.kind==='reply');
-  if(!replies.length) return PRESETS.map(p=>({ label:p.label, hint:'Start the ' + (JOURNEYS[p.id] ? JOURNEYS[p.id].title.toLowerCase() : 'journey'), q:p.q }));
+  if(!replies.length) return ['retire','spending','uma','goals','loans'].map(id=>{ const p=PRESETS.find(x=>x.id===id); return { label:p.label, hint:'Start the ' + (JOURNEYS[p.id] ? JOURNEYS[p.id].title.toLowerCase() : 'journey'), q:p.q }; });
   const last = replies[replies.length-1];
   const out = [], seen = new Set();
   const push = it => { if(it && !seen.has(it.q) && out.length < 5){ seen.add(it.q); out.push(it); } };
@@ -1083,20 +1563,21 @@ function greetingMessage(kind){
     const lastBit = meta.lastAsk ? ' Last time you were working on <b>' + esc(meta.lastAsk) + '</b>' + (meta.lastWorkspaceName ? ' in “' + esc(meta.lastWorkspaceName) + '”' : '') + ' — your thread and numbers are right where you left them below.' : ' Your saved workspaces are in the sidebar, right where you left them.';
     return { role:'assistant', kind:'greeting', ts:Date.now(),
       heading:'Welcome back, Saby.',
-      body:'Good to see you again.' + lastBit + '<br><br>Pick up there, or start something new — ask about <b>retiring at 60</b>, <b>this quarter’s cash flow risk</b>, <b>rates rising 200 bps</b>, <b>optimising the allocation</b>, or a <b>board-ready summary</b>. Every answer is composed live for Northwind Capital ($4.82M portfolio · retire at 62 in the base plan · 2 properties · business exit in 2028 · Balanced risk).' };
+      body:'Good to see you again.' + lastBit + '<br><br>Pick up there, or start something new — ask about <b>retiring at 60</b>, <b>spending</b>, <b>loans</b>, <b>goals</b>, <b>lending</b>, or the <b>household UMA</b>, as well as <b>cash flow risk</b>, <b>rates rising 200 bps</b>, <b>optimising the allocation</b>, or a <b>board-ready summary</b>. Every answer is composed live for the Northwind household ($19.45M across six clients · Daniel, $4.82M, retire at 62 in the base plan · 2 properties · business exit in 2028 · Balanced risk).' };
   }
   if(kind === 'newws'){
     return { role:'assistant', kind:'greeting', ts:Date.now(),
       heading:'A fresh workspace.',
-      body:'This thread starts empty and stays yours — its questions, views and results are kept separate from your other workspaces, and everything is kept here in this browser as you go.<br><br>We’re planning for <b>Northwind Capital</b>: a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, <b>Balanced</b> risk. Try one of the five asks below, or type your own question.' };
+      body:'This thread starts empty and stays yours — its questions, views and results are kept separate from your other workspaces, and everything is kept here in this browser as you go.<br><br>We’re planning for the <b>Northwind household</b>: <b>$19.45M</b> across six clients in three generations, base plan for Daniel to retire at <b>62</b> on a <b>$4.82M</b> slice, <b>2 properties</b>, a <b>business exit in 2028</b>, <b>Balanced</b> risk. Try one of the ten asks below, or type your own question.' };
   }
   return { role:'assistant', kind:'greeting', ts:Date.now(),
     heading:'Hi Saby — let’s plan.',
-    body:'Welcome to your planning workspace. I hold your context across every ask, so you never have to re-explain it: <b>Northwind Capital</b>, a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, and a <b>Balanced</b> risk profile.<br><br>Start with one of the five asks — <b>retire at 60</b>, <b>cash flow risk</b>, <b>rates +200 bps</b>, <b>optimise allocation</b>, or a <b>board-ready summary</b> — or just type your own question. Each reply is shaped around that question — a retirement outlook, a cash flow view, a rates stress test, an allocation review, or a board summary.' };
+    body:'Welcome to your planning workspace. I hold your context across every ask, so you never have to re-explain it: <b>Northwind Capital</b>, a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, and a <b>Balanced</b> risk profile.<br><br>Start with one of the ten asks — <b>retire at 60</b>, <b>spending</b>, <b>loans</b>, <b>goals</b>, <b>lending</b>, the <b>household UMA</b>, <b>cash flow risk</b>, <b>rates +200 bps</b>, <b>optimise allocation</b>, or a <b>board-ready summary</b> — or just type your own question. Each reply is shaped around that question.' };
 }
 function makeWorkspace(name, greetKind){
   return { id: uid(), name: name, createdAt: Date.now(), updatedAt: Date.now(),
            age: 60, risk: 'Balanced', journeyId: null, journeyLevel: 0, lastIntent: null,
+           scope: 'client:daniel',
            messages: [ greetingMessage(greetKind) ] };
 }
 /* The greeting belongs to the workspace, created exactly once with it.
@@ -1112,6 +1593,7 @@ function dedupeGreeting(ws){
   if(ws.journeyId === undefined) ws.journeyId = null;
   if(ws.journeyLevel === undefined) ws.journeyLevel = 0;
   if(ws.lastIntent === undefined) ws.lastIntent = null;
+  if(ws.scope === undefined) ws.scope = 'client:daniel';
 }
 store.workspaces.forEach(dedupeGreeting);
 if(!store.workspaces.length){
@@ -1158,8 +1640,21 @@ function renderSidebar(){
     list.appendChild(item);
   }
 }
+function renderScopeOptions(){
+  const sel = $('scopeSel'); if(!sel || sel.options.length) return;
+  const add = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); };
+  add('household', 'Household total: $19.45M');
+  CLIENTS.forEach(c=>{
+    const g = document.createElement('optgroup'); g.label = c.generation + ': ' + c.name;
+    const oc = document.createElement('option'); oc.value = 'client:' + c.id; oc.textContent = c.name + ': ' + money(c.total); g.appendChild(oc);
+    c.accounts.forEach(a=>{ const oa = document.createElement('option'); oa.value = 'account:' + c.id + ':' + a.name; oa.textContent = a.name + ': ' + money(a.value); g.appendChild(oa); });
+    sel.appendChild(g);
+  });
+}
 function renderHead(){
   const ws = activeWs();
+  renderScopeOptions();
+  $('scopeSel').value = ws.scope || 'client:daniel';
   $('wsTitle').textContent = ws.name;
   $('journeyPill').textContent = journeyStepLabel(ws);
   $('age').value = ws.age; $('ageVal').textContent = ws.age;
@@ -1180,6 +1675,11 @@ function replyIntro(m){
   if(m.intentId === 'rates') return 'Here’s what a parallel rate rise does to the portfolio, based on the current bond mix and floating-rate holdings — a stress view, not a forecast.';
   if(m.intentId === 'portfolio') return 'Here’s the allocation view — the proposed mix, what it could return, and the moves to get there, with their tax timing.';
   if(m.intentId === 'board') return 'Here’s the board-ready summary — the story first, then the numbers, milestones and the decisions needed.';
+  if(m.intentId === 'spending') return 'Here’s where the household spending goes: by category, by generation, and what trimming it does to the plan.';
+  if(m.intentId === 'loans') return 'Here’s every loan in the household: balances, rates, payments, and what paying the largest one off early saves.';
+  if(m.intentId === 'goals') return 'Here’s the five household goals: what each one needs, what is funded, and what moving one earlier costs per month.';
+  if(m.intentId === 'lending') return 'Here’s what the household lends out: the lending book, its income, and the concentration in it.';
+  if(m.intentId === 'uma') return 'Here’s the household UMA: one unified view across all accounts, with sleeves, overlaps counted once, and the tax view.';
   return m.sub || '';
 }
 let viewMode = 'presentational';
@@ -1196,7 +1696,7 @@ function renderTechView(){
   inner.appendChild(head);
   if(!m){
     const c = document.createElement('div'); c.className = 'techCard';
-    c.innerHTML = '<h3>No reply yet in this workspace</h3><p>Ask one of the five starting questions in the Presentational view, then flip back here to see its spec, tools, compute run and validation.</p>';
+    c.innerHTML = '<h3>No reply yet in this workspace</h3><p>Ask one of the ten starting questions in the Presentational view, then flip back here to see its spec, tools, compute run and validation.</p>';
     inner.appendChild(c);
   } else {
     const mc = m.mc;
@@ -1216,7 +1716,7 @@ function renderTechView(){
     inner.appendChild(c);
   }
   const jc = document.createElement('div'); jc.className = 'techCard';
-  jc.innerHTML = '<h3>Draft journeys — JOURNEYS data</h3><p>Five journeys, ten levels each. Every level is a runnable ask that routes through detect() and composes a real view.</p><pre>' + esc(JSON.stringify(JOURNEYS, null, 2)) + '</pre>';
+  jc.innerHTML = '<h3>Draft journeys — JOURNEYS data</h3><p>Ten journeys, ten levels each. Every level is a runnable ask that routes through detect() and composes a real view.</p><pre>' + esc(JSON.stringify(JOURNEYS, null, 2)) + '</pre>';
   inner.appendChild(jc);
 }
 function setViewMode(mode){
@@ -1324,11 +1824,16 @@ async function ask(text, presetId){
   toolLog.length = 0;
   let composed;
   try {
-    if(target==='retire') composed = await composeRetire(ws.age, ws.risk);
+    if(target==='retire') composed = await composeRetire(ws.age, ws.risk, ws.scope);
     else if(target==='cashflow') composed = await composeCashflow();
     else if(target==='rates') composed = await composeRates();
-    else if(target==='portfolio') composed = await composePortfolio();
-    else composed = await composeBoard();
+    else if(target==='portfolio') composed = await composePortfolio(ws.scope);
+    else if(target==='spending') composed = await composeSpending(ws.scope);
+    else if(target==='loans') composed = await composeLoans();
+    else if(target==='goals') composed = await composeGoals();
+    else if(target==='lending') composed = await composeLending();
+    else if(target==='uma') composed = await composeUma();
+    else composed = await composeBoard(ws.scope);
   } catch(err){
     thinking.remove();
     ws.messages.push({ role:'assistant', kind:'note', ts:Date.now(), body:'That ask could not be put together just now. Nothing was added from it — please try the ask again.' });
@@ -1407,6 +1912,10 @@ $('age').addEventListener('input', e=>{
   const ws = activeWs(); ws.age = +e.target.value; $('ageVal').textContent = ws.age;
   clearTimeout(ageTimer);
   ageTimer = setTimeout(()=>{ ws.updatedAt = Date.now(); saveAll(); renderSidebar(); renderSuggestions(); }, 300);
+});
+$('scopeSel').addEventListener('change', e=>{
+  const ws = activeWs(); ws.scope = e.target.value; ws.updatedAt = Date.now();
+  saveAll(); renderHead(); renderSuggestions();
 });
 $('riskSeg').addEventListener('click', e=>{
   if(e.target.tagName !== 'BUTTON') return;
