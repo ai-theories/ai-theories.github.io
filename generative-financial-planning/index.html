@@ -1589,6 +1589,17 @@ function dedupeGreeting(ws){
     if(m.kind === 'greeting'){ if(seen) return false; seen = true; }
     return true;
   });
+  // Migrate greetings saved before the household model: the old greeting
+  // said "Northwind Capital, a $4.82M portfolio". Saved workspaces keep
+  // their greeting in localStorage, so a code push alone does not change
+  // it. Rewrite any such saved greeting to the household greeting.
+  ws.messages.forEach(m => {
+    if(m.kind === 'greeting' && m.body && m.body.indexOf('Northwind Capital') !== -1){
+      const fresh = greetingMessage('first');
+      m.heading = fresh.heading;
+      m.body = fresh.body;
+    }
+  });
   if(!ws.messages.length) ws.messages = [ greetingMessage('newws') ];
   if(ws.journeyId === undefined) ws.journeyId = null;
   if(ws.journeyLevel === undefined) ws.journeyLevel = 0;
