@@ -10,71 +10,91 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef1ee; --ink:#132018; --muted:#5b6b60; --line:#dde3dd;
-  --navy:#0f2a3d; --teal:#0e7a5f; --teal2:#e6f3ef; --amber:#b7791f; --amber-bg:#fdf3d7; --red:#b42318;
+  --bg:#f7f7f4; --surface:#ffffff; --surface2:#f0f2ef; --ink:#1a2420; --muted:#66766c; --line:#e4e9e4;
+  --navy:#14342b; --teal:#0e7a5f; --teal2:#e9f4f0; --amber:#b7791f; --amber-bg:#fdf3d7; --red:#b42318;
+  --shadow-sm:0 1px 2px rgba(20,40,30,.05),0 4px 14px rgba(20,40,30,.05);
+  --shadow-md:0 2px 6px rgba(20,40,30,.06),0 16px 40px rgba(20,40,30,.08);
+  --shadow-pop:0 8px 16px rgba(20,40,30,.08),0 24px 56px rgba(20,40,30,.16);
   --font:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0d1512; --surface:#16211c; --surface2:#1c2b24; --ink:#e8efe9; --muted:#9db0a4; --line:#26362e; --navy:#dbeafe; --teal:#3ecfaa; --teal2:#17382e; --amber-bg:#2e2612; }
+  :root{ --bg:#101613; --surface:#1a221e; --surface2:#232e29; --ink:#edf2ee; --muted:#a3b3a9; --line:#2c3831; --navy:#dbeafe; --teal:#3ecfaa; --teal2:#17382e; --amber-bg:#2e2612;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25); --shadow-md:0 2px 6px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.35); --shadow-pop:0 8px 16px rgba(0,0,0,.4),0 24px 56px rgba(0,0,0,.5); }
 }
-*{box-sizing:border-box} body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55}
-a{color:var(--teal)} button,input{font:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
-.top{ display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
-.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--teal)}
-h1{font-family:var(--serif);font-size:clamp(36px,6vw,62px);line-height:.95;letter-spacing:-.02em;margin:10px 0 12px;max-width:720px}
-h1 em{font-style:italic;color:var(--teal)}
-.lede{font-size:18px;color:var(--muted);max-width:680px;margin:0}
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.pill{font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:999px}
-.context{ background:var(--navy);color:#fff;border-radius:20px;padding:18px 20px;min-width:260px;max-width:340px}
-@media(prefers-color-scheme:dark){.context{background:#1a2e42}}
-.context b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.context p{margin:8px 0 0;font-size:14px;line-height:1.5;opacity:.92}
-.context strong{font-size:22px;display:block;margin-top:10px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)} button,input,textarea{font:inherit}
+.app{display:flex;height:100dvh;overflow:hidden}
 
-.composer{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.06)}
-.composer label{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
-.askrow{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-.askrow input{flex:1;min-width:220px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
-.btn{background:var(--teal);color:#fff;border:0;padding:14px 20px;border-radius:14px;font-weight:800;cursor:pointer;min-height:48px}
-.btn:active{transform:scale(.98)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{border:1px solid var(--line);background:var(--surface2);padding:10px 13px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;min-height:40px}
-.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hint{font-size:13px;color:var(--muted);margin-top:10px}
+/* ---------- Sidebar: workspaces ---------- */
+.sidebar{width:300px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:30}
+.sidebarHead{padding:22px 20px 12px}
+.sidebarHead h2{font-family:var(--serif);font-size:21px;margin:0;line-height:1.15;letter-spacing:-.01em}
+.sidebarHead p{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.newWsBtn{margin:8px 16px 12px;background:var(--ink);color:var(--bg);border:0;padding:13px 14px;border-radius:14px;font-weight:800;cursor:pointer;min-height:48px;width:calc(100% - 32px);transition:transform .15s ease,opacity .15s ease}
+.newWsBtn:hover{opacity:.88}
+.newWsBtn:active{transform:scale(.98)}
+.wsList{flex:1;overflow-y:auto;padding:2px 12px 12px;display:flex;flex-direction:column;gap:5px}
+.wsItem{display:flex;align-items:center;gap:6px;padding:12px 12px;border-radius:14px;border:1px solid transparent;cursor:pointer;transition:background .15s ease}
+.wsItem:hover{background:var(--surface2)}
+.wsItem.active{background:var(--teal2);border-color:var(--line);box-shadow:var(--shadow-sm)}
+.wsItem .wsMain{flex:1;min-width:0;background:none;border:0;text-align:left;color:inherit;cursor:pointer;padding:0;font:inherit}
+.wsItem .wsName{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsItem .wsSub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsItem button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;font-size:13px;line-height:1;min-width:30px;min-height:30px}
+.wsItem button:hover{background:var(--surface);color:var(--ink)}
+.wsItem button.confirmDel{background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:6px 8px}
+.wsRename{flex:1;padding:7px 9px;border-radius:8px;border:1px solid var(--teal);background:var(--bg);color:var(--ink);font-size:14px;min-width:0}
+.sidebarFoot{border-top:1px solid var(--line);padding:12px 16px;font-size:12px;color:var(--muted);line-height:1.5}
+.sidebarFoot b{color:var(--ink)}
+.scrim{display:none}
 
-.trace{margin-top:16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-@media(max-width:760px){.trace{grid-template-columns:1fr 1fr}}
-.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
-.step span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
-.step p{margin:4px 0 0;font-size:13px;font-weight:700;line-height:1.35}
-.step.on{border-color:var(--teal);background:var(--teal2)}
-.step.bad{border-color:var(--red)}
-.dot{width:8px;height:8px;border-radius:50%;background:#cbd5c1;display:inline-block;margin-right:6px}
-.step.on .dot{background:var(--teal);box-shadow:0 0 0 5px rgba(14,122,95,.15)}
-.step.bad .dot{background:var(--red)}
-
-.canvasHead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:28px 0 12px}
-.canvasHead h2{font-family:var(--serif);font-size:30px;margin:0;line-height:1}
-.canvasHead p{margin:6px 0 0;color:var(--muted);font-size:14px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);padding:10px;border-radius:14px}
-.controls label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+/* ---------- Chat column ---------- */
+.chatCol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.chatHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(8px)}
+.chatHead .wsTitle{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.journeyPill{font-family:var(--mono);font-size:11.5px;font-weight:600;background:var(--teal2);color:var(--teal);border:1px solid var(--line);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.menuBtn{display:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;min-height:40px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.controls label{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .controls input[type=range]{accent-color:var(--teal)}
 .seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px}
-.seg button{border:0;background:transparent;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;min-height:36px;color:var(--ink)}
+.seg button{border:0;background:transparent;padding:7px 11px;border-radius:999px;font-weight:700;cursor:pointer;min-height:34px;color:var(--ink);font-size:13px}
 .seg button.active{background:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.headTools{display:flex;gap:8px;flex-wrap:wrap}
+.headTools button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:8px 11px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;min-height:38px}
 
-/* The rendered A2UI surface. --ds-* properties are set by the renderer from the
-   active design-token object; catalog components never hardcode brand values. */
-.surface{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-height:420px;
+.thread{flex:1;overflow-y:auto;padding:30px 20px 16px;scroll-behavior:smooth}
+.threadInner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.msg{max-width:100%;animation:msgIn .32s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;max-width:82%}
+.msg.user .bubble{background:var(--surface2);color:var(--ink);padding:13px 18px;border-radius:22px 22px 6px 22px;font-size:15px;box-shadow:var(--shadow-sm);line-height:1.55}
+.msg.assistant{align-self:stretch}
+.msg .who{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--teal);margin-bottom:7px}
+.msg .prose{font-size:15.5px;max-width:740px;line-height:1.65}
+.msg .prose p{margin:0 0 8px}
+.greetCard{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px 30px;box-shadow:var(--shadow-md)}
+.greetCard h2{font-family:var(--serif);font-size:clamp(27px,3.6vw,36px);line-height:1.08;margin:0 0 10px;letter-spacing:-.015em;font-weight:600}
+.greetCard h2 em{font-style:italic;color:var(--teal)}
+.greetCard p{color:var(--muted);font-size:15.5px;margin:0 0 8px;max-width:660px;line-height:1.65}
+.greetCard p b{color:var(--ink)}
+
+/* The rendered A2UI surface, inline in an assistant message. --ds-* properties
+   are set by the renderer from the active design-token object. */
+.surface{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;margin-top:12px;box-shadow:var(--shadow-md);
   --ds-accent:#0e7a5f; --ds-accent-soft:#e6f3ef; --ds-warn:#b7791f; --ds-warn-bg:#fdf3d7; --ds-danger:#b42318;
   --ds-card-radius:16px; --ds-card-pad:16px; --ds-gap:12px; --ds-heading-font:var(--serif)}
+.surface.chromeSurface{background:transparent;border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
+.surface.chromeSurface .greetCard{margin:0}
+.msg.user .surface.chromeSurface{display:inline-block}
+.userBubble{background:var(--surface2);color:var(--ink);padding:13px 18px;border-radius:22px 22px 6px 22px;font-size:15px;box-shadow:var(--shadow-sm);line-height:1.55;display:inline-block;text-align:left}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--ds-gap)}
 @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}}
 .kpi{border:1px solid var(--line);border-radius:var(--ds-card-radius);padding:var(--ds-card-pad);background:linear-gradient(180deg,var(--surface),var(--surface2))}
 .kpi small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
-.kpi strong{font-size:30px;display:block;line-height:1;margin:8px 0 4px;letter-spacing:-.03em;color:var(--ds-accent)}
+.kpi strong{font-size:28px;display:block;line-height:1;margin:8px 0 4px;letter-spacing:-.03em;color:var(--ds-accent)}
 .kpi p{margin:0;font-size:13px;color:var(--muted)} .up{color:var(--ds-accent);font-weight:800}.down{color:var(--ds-danger);font-weight:800}
 .row2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
 .row2.eq{grid-template-columns:1fr 1fr}
@@ -94,91 +114,141 @@ table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;col
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:5px}
 .donutWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-
 .runinfo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .runinfo span{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
-.errbox{border:1px solid var(--red);background:rgba(180,35,24,.06);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13px}
+.errbox{border:1px solid var(--red);background:rgba(180,35,24,.06);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:13px}
 .errbox b{color:var(--red)} .errbox ul{margin:8px 0 0;padding-left:18px;font-family:var(--mono);font-size:12px;line-height:1.7}
+.errbox.okbox{border-color:var(--teal);background:var(--teal2)} .errbox.okbox b{color:var(--teal)}
 
-.inspector{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
-@media(max-width:820px){.inspector{grid-template-columns:1fr}}
-.spec{background:#0f1f2e;color:#d6e8dd;border-radius:18px;padding:18px;overflow:hidden}
-.spec h3{color:#fff;margin:0 0 4px} .spec p{color:#9fb8ab;font-size:13px}
-pre{font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:12px 0 0;color:#a7f3d0;max-height:430px;overflow:auto}
-.stack{display:grid;gap:10px;align-content:start}
-.layer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.layer b{font-size:14px}.layer p{margin:3px 0 0;font-size:13px;color:var(--muted)}
-.layer .status{font-family:var(--mono);font-size:12px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);white-space:pre-wrap;word-break:break-word}
-.layer .status.ok{background:var(--teal2)}
-.layer .status.bad{background:rgba(180,35,24,.08)}
-.toolBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.toolBtns button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:9px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
-
-.section{margin-top:36px}
-.section h2{font-family:var(--serif);font-size:32px;margin:0 0 8px}
-.section>p{color:var(--muted);max-width:720px}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-@media(max-width:700px){.compare{grid-template-columns:1fr}}
-.compareCard{border-radius:18px;padding:20px;border:1px solid var(--line);background:var(--surface)}
-.compareCard.gen{background:var(--navy);color:#fff;border-color:transparent}
-@media(prefers-color-scheme:dark){.compareCard.gen{background:#17382e}}
-.compareCard ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
-.foot{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.composing{padding:40px 20px;text-align:center;color:var(--muted)} .spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--teal);margin:0 auto 14px;animation:spin 0.8s linear infinite}
+/* Per-reply inspectable layers + hidden thinking trace */
+.inspect{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.inspect details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px}
+.inspect summary{cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.04em;padding:10px 0;color:var(--muted);list-style:none}
+.inspect summary::-webkit-details-marker{display:none}
+.inspect summary:hover{color:var(--ink)}
+.inspect .body{padding:0 0 12px;font-size:13px}
+.inspect .statusline{font-family:var(--mono);font-size:12px;padding:8px 10px;border-radius:10px;background:var(--surface2);white-space:pre-wrap;word-break:break-word;margin-top:6px}
+.inspect .statusline.ok{background:var(--teal2)}
+.inspect .statusline.bad{background:rgba(180,35,24,.08)}
+.inspect pre{font-family:var(--mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:340px;overflow:auto;background:#0f1f2e;color:#a7f3d0;border-radius:12px;padding:14px}
+.thinkSteps{margin:0;padding:0 0 4px 18px;font-size:13px;color:var(--muted);line-height:1.7}
+.composing{padding:26px 20px;text-align:center;color:var(--muted)} .spinner{width:32px;height:32px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--teal);margin:0 auto 12px;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}.thread{scroll-behavior:auto}}
+
+/* ---------- Composer + floating next-best-action list ---------- */
+.composerWrap{border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+.composerInner{max-width:880px;margin:0 auto;position:relative}
+.composerCard{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-md);padding:10px 10px 10px 6px;transition:box-shadow .2s ease,border-color .2s ease}
+.composerCard:focus-within{border-color:var(--teal);box-shadow:var(--shadow-md),0 0 0 3px var(--teal2)}
+.suggestBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.suggestBtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:800;font-size:13.5px;min-height:42px;box-shadow:var(--shadow-sm);transition:transform .15s ease,opacity .15s ease}
+.suggestBtn:hover{opacity:.9}.suggestBtn:active{transform:scale(.97)}
+.suggestBtn .chev{transition:transform .2s ease;font-size:11px}
+.suggestBtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.suggestHint{font-size:12.5px;color:var(--muted)}
+.suggestPop{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-pop);padding:10px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.99);pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;max-height:min(62dvh,520px);overflow-y:auto}
+.suggestPop.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.suggestPopHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 10px 6px}
+.suggestPopHead b{font-family:var(--serif);font-size:17px}
+.suggestPopHead span{font-size:12px;color:var(--muted);text-align:right}
+.suggestItem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:13px 12px;border-radius:14px;cursor:pointer;transition:background .13s ease}
+.suggestItem:hover,.suggestItem:focus-visible{background:var(--surface2)}
+.suggestItem .sNum{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--teal2);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-family:var(--mono)}
+.suggestItem .sMain{flex:1;min-width:0}
+.suggestItem .sLabel{display:block;font-weight:700;font-size:14.5px;line-height:1.35}
+.suggestItem .sHint{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;line-height:1.4}
+.suggestItem .sArrow{color:var(--muted);font-size:15px;flex-shrink:0}
+.suggestFoot{padding:8px 12px 6px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px;font-family:var(--mono)}
+.askrow{display:flex;gap:10px;align-items:flex-end}
+.askrow textarea{flex:1;padding:13px 16px;border-radius:16px;border:0;background:transparent;color:var(--ink);font-size:16px;resize:none;min-height:50px;max-height:130px;line-height:1.45;outline:none}
+.btn{background:var(--teal);color:#fff;border:0;padding:13px 22px;border-radius:999px;font-weight:800;cursor:pointer;min-height:50px;white-space:nowrap;transition:transform .15s ease,opacity .15s ease}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.97)}
+.fineprint{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.techView{flex:1;overflow-y:auto;padding:26px 20px}
+.techInner{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.techCard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:var(--shadow-sm)}
+.techCard h3{margin:0 0 8px;font-family:var(--serif);font-size:19px}
+.techCard p{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.techCard .statusline{font-family:var(--mono);font-size:12px;padding:8px 10px;border-radius:10px;background:var(--surface2);white-space:pre-wrap;word-break:break-word;margin:6px 0 10px}
+.techCard .statusline.ok{background:var(--teal2)}
+.techCard pre{font-family:var(--mono);font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:380px;overflow:auto;background:#0f1f2e;color:#a7f3d0;border-radius:12px;padding:14px}
+.techCard ol{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.7}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}.suggestPop,.suggestBtn .chev{transition:none}}
+
+@media(max-width:860px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;display:none;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .sidebar.open{display:flex}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .menuBtn{display:block}
+  .msg.user{max-width:92%}
+  .controls{margin-left:0}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div>
-      <div class="eyebrow">Agentic Experience Mesh · Enterprise Use Case</div>
-      <h1>The plan is the same. <em>The interface never is.</em></h1>
-      <p class="lede">Ask a different question, get a different experience — composed at runtime as a real A2UI spec, validated by a real UI Compiler, rendered from a component catalog, and powered by a Monte Carlo that actually runs: a WebGPU compute shader when available, a seeded CPU loop otherwise. Same seed, same result.</p>
-      <div class="pills"><span class="pill">✦ Generative, not deterministic</span><span class="pill">Northwind Capital — illustrative plan</span><span class="pill">Q4 2026 planning cycle</span></div>
+<div class="app">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Workspaces">
+    <div class="sidebarHead">
+      <h2>Planning workspaces</h2>
+      <p>Each workspace is its own conversation — its own thread, settings and results.</p>
     </div>
-    <aside class="context"><b>Client context in memory</b><p>Held across every ask, so you never re-explain it.</p><strong>$4.82M portfolio · Retire at 62</strong><p>2 properties · 1 business exit in 2028 · Risk: Balanced · Goals: income, legacy, liquidity</p></aside>
+    <button class="newWsBtn" id="newWsBtn">+ New workspace</button>
+    <div class="wsList" id="wsList"></div>
+    <div class="sidebarFoot">
+      Your workspaces are kept in this browser, ready when you come back.<br><br>
+      Illustrative demo data for Northwind Capital — not financial advice.
+    </div>
+  </aside>
+
+  <div class="chatCol">
+    <header class="chatHead">
+      <button class="menuBtn" id="menuBtn" aria-label="Open workspaces">☰ Workspaces</button>
+      <div class="wsTitle" id="wsTitle">Workspace</div>
+      <span class="journeyPill" id="journeyPill">New plan — tap Suggestions to begin</span>
+      <div class="seg" id="viewSeg" role="group" aria-label="View mode"><button data-view="presentational" class="active" type="button">Presentational</button><button data-view="technical" type="button">Technical</button></div>
+      <div class="controls">
+        <label for="age">Retire age <span id="ageVal">60</span></label>
+        <input type="range" id="age" min="55" max="67" value="60"/>
+        <div class="seg" id="riskSeg" role="group" aria-label="Risk profile">
+          <button data-risk="Conservative">Conservative</button>
+          <button data-risk="Balanced">Balanced</button>
+          <button data-risk="Growth">Growth</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="thread" id="thread" aria-live="polite">
+      <div class="threadInner" id="threadInner"></div>
+    </main>
+
+    <section class="techView" id="techView" hidden aria-label="Technical details">
+      <div class="techInner" id="techInner"></div>
+    </section>
+
+    <div class="composerWrap" id="composerWrap">
+      <div class="composerInner" id="composerInner">
+        <div class="suggestPop" id="suggestPop" role="listbox" aria-label="Next best actions">
+          <div class="suggestPopHead"><b>Next best actions</b><span id="suggestCtx">For this moment in your plan</span></div>
+          <div id="suggestList"></div>
+          <div class="suggestFoot" id="suggestFoot">Journey: — · Level 0 of 10</div>
+        </div>
+        <div class="suggestBar">
+          <button class="suggestBtn" id="suggestBtn" type="button" aria-expanded="false" aria-controls="suggestPop">✦ Suggestions <span class="chev" aria-hidden="true">▾</span></button>
+          <span class="suggestHint" id="suggestHint">Contextual next steps — they change after every reply.</span>
+        </div>
+        <div class="composerCard">
+          <div class="askrow">
+            <textarea id="ask" rows="1" placeholder="Ask your planner anything — tap for suggestions, e.g. What if rates rise 200 bps?"></textarea>
+            <button class="btn" id="sendBtn">Send →</button>
+          </div>
+        </div>
+        <p class="fineprint">Demo data only, for Northwind Capital — not financial advice.</p>
+      </div>
+    </div>
   </div>
-
-  <section class="composer" aria-label="Ask">
-    <label for="ask">Ask your planner anything</label>
-    <div class="askrow">
-      <input id="ask" value="Can I retire at 60 without running out of money?" placeholder="e.g. What if rates rise 200 bps?"/>
-      <button class="btn" id="runBtn">Compose experience →</button>
-    </div>
-    <div class="chips" id="chips"></div>
-    <p class="hint">Try each chip — each ask calls real tools, builds a different A2UI spec, and renders a different layout. Or type your own: include words like <b>retire, cash flow, rates, portfolio,</b> or <b>board</b>.</p>
-  </section>
-
-  <div class="trace" id="trace" aria-live="polite"></div>
-
-  <div class="canvasHead">
-    <div><h2 id="canvasTitle">Can I retire at 60?</h2><p id="canvasSub">Composing…</p></div>
-    <div class="controls">
-      <label>Retire age <span id="ageVal">60</span></label><input type="range" id="age" min="55" max="67" value="60"/>
-      <div class="seg" id="riskSeg"><button data-risk="Conservative">Conservative</button><button class="active" data-risk="Balanced">Balanced</button><button data-risk="Growth">Growth</button></div>
-    </div>
-  </div>
-  <main class="surface" id="surface"></main>
-  <div class="runinfo" id="runinfo" aria-live="polite"></div>
-  <div id="rejectSlot"></div>
-
-  <div class="inspector">
-    <div class="spec"><h3>A2UI 1.0 spec — emitted for this ask</h3><p>createSurface / updateComponents / updateDataModel. The renderer only renders component types found in the catalog; anything else is rejected by the UI Compiler before a pixel is drawn.</p><pre id="specPre"></pre></div>
-    <div class="stack" id="stack"></div>
-  </div>
-
-  <section class="section">
-    <h2>Why this matters for the enterprise web</h2>
-    <p>Deterministic software forces every question through the same screens. A generative experience mesh lets intent choose the interface — and lets the system explain, recover, and remember across asks.</p>
-    <div class="compare">
-      <div class="compareCard"><b>Deterministic dashboard</b><ul><li>Same KPIs for the CFO and the founder</li><li>New question = new page, new ticket, new release</li><li>Charts exist whether you need them or not</li><li>Context resets when you change tabs</li></ul></div>
-      <div class="compareCard gen"><b>Generative experience — this page</b><ul><li>Layout is compiled per ask from an A2UI spec, per person, per moment</li><li>Monte Carlo appears only when uncertainty is the question — and it really runs, 10,000 seeded paths</li><li>Tools, compute and UI are separate, inspectable layers with a validator between agent and screen</li><li>Memory and obligations survive across asks</li></ul></div>
-    </div>
-  </section>
-
-  <div class="foot"><span>Prototype for the Agentic Experience Mesh article · All figures are illustrative demo data for Northwind Capital, not financial advice.</span><span>Continuity · Memory · Accountability · Recovery · Consent</span></div>
 </div>
 
 <script>
@@ -536,7 +606,7 @@ const CATALOG = {
   LeverBars: { props:{ title:'string', items:'array' },
     render(p){ const max=Math.max.apply(null, p.items.map(i=>Math.abs(i.delta)).concat([1]));
       return '<div class="card"><h3>'+esc(p.title)+'</h3>'+p.items.map(i=>'<div class="barRow"><span>'+esc(i.label)+'</span><div class="bar"><i style="width:'+Math.min(100,Math.abs(i.delta)/max*100)+'%"></i></div><b>'+(i.delta>=0?'+':'')+i.delta.toFixed(1)+' pts</b></div>').join('')
-      +'<p>Each lever is a separate seeded run of the same simulation — measured, not asserted.</p></div>'; } },
+      +'<p>Each lever shows the change from trying that one move on its own.</p></div>'; } },
   BarChart: { props:{ title:'string', note:'string', data:'array' },
     render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><p>'+esc(p.note)+'</p>'+barSvg(p.data)+'</div>'; } },
   LineChart: { props:{ title:'string', note:'string', data:'array' },
@@ -554,7 +624,19 @@ const CATALOG = {
     render(p){ return '<div class="card"><h3>'+esc(p.title)+'</h3><div class="timeline">'
       + p.items.map(m=>'<div class="tl"><div class="tlDot"></div><div><b>'+esc(m[0])+' — '+esc(m[1])+'</b><p>'+esc(m[2])+'</p></div></div>').join('')+'</div></div>'; } },
   Alert: { props:{ text:'string' },
-    render(p){ return '<div class="alert">'+p.text+'</div>'; } }
+    render(p){ return '<div class="alert">'+p.text+'</div>'; } },
+  /* --- Chat chrome components: the conversational shell itself is
+     composed from the same catalog, with the same tokens. --- */
+  ChatGreeting: { props:{ heading:'string', body:'string' },
+    render(p){ return '<div class="greetCard"><div class="who">Planner</div><h2>'+esc(p.heading)+'</h2><p>'+p.body+'</p><p style="margin-top:12px;font-size:13px">Tip: tap <b>Suggestions</b> above the composer any time — the next best actions change after every reply and follow your journey.</p></div>'; } },
+  UserBubble: { props:{ text:'string' },
+    render(p){ return '<div class="userBubble">'+esc(p.text)+'</div>'; } },
+  AssistantLead: { props:{ text:'string' },
+    render(p){ return '<div class="who">Planner</div><div class="prose"><p>'+esc(p.text)+'</p></div>'; } },
+  SuggestionItem: { props:{ label:'string', hint:'string', q:'string' },
+    render(p){ return '<button type="button" class="suggestItem" data-q="'+esc(p.q)+'" role="option"><span class="sNum">›</span><span class="sMain"><span class="sLabel">'+esc(p.label)+'</span><span class="sHint">'+esc(p.hint)+'</span></span><span class="sArrow" aria-hidden="true">→</span></button>'; } },
+  JourneyPill: { props:{ label:'string' },
+    render(p){ return '<span class="journeyPill">'+esc(p.label)+'</span>'; } }
 };
 
 /* ============================================================
@@ -664,7 +746,7 @@ function renderFallback(model, mount){
   applyTokens(mount, 'ds.enterprise/v3');
   const kpis = Array.isArray(model.kpis) ? model.kpis : [];
   mount.innerHTML = '<div class="kpis">' + kpis.map(k=>CATALOG.KpiCard.render({data:k})).join('') + '</div>'
-    + '<div class="alert"><b>Fallback view.</b> The UI Compiler rejected the composed spec, so only KPI cards are shown. The full error list is below the canvas.</div>';
+    + '<div class="alert"><b>A simpler view.</b> Only the headline numbers are shown for this reply.</div>';
 }
 
 /* ============================================================
@@ -697,23 +779,23 @@ async function composeRetire(age, riskName){
   const fan = { ages:mc.ages, p10:mc.p10.map(v=>Math.round(v)), p25:mc.p25.map(v=>Math.round(v)), p50:mc.p50.map(v=>Math.round(v)), p75:mc.p75.map(v=>Math.round(v)), p90:mc.p90.map(v=>Math.round(v)) };
   const model = {
     kpis:[
-      { label:'Probability of success', value: mc.successPct.toFixed(1)+'%', note: mc.successes.toLocaleString() + ' of ' + mc.paths.toLocaleString() + ' simulated paths never ran out' },
-      { label:'Median at age 95', value: money(mc.medianFinal), note:'Median of the actual simulated paths, after tax-free demo assumptions' },
-      { label:'Worst 10% outcome', value: money(mc.p10Final), note:'10th percentile of the same run — still a real path outcome' },
+      { label:'Chance the plan lasts', value: mc.successPct.toFixed(1)+'%', note:'Share of the futures we modelled where the money lasted to age 95' },
+      { label:'Typical outcome at 95', value: money(mc.medianFinal), note:'The middle outcome across all the futures we modelled' },
+      { label:'Difficult-market outcome', value: money(mc.p10Final), note:'What the weakest tenth of futures looked like at age 95' },
       { label:'Safe monthly income', value:'$18,400', note:'<span class="up">Guardrail:</span> cut 8% if portfolio falls 15%' }
     ],
     fan, levers,
-    note:'<b>Planner note:</b> Retiring at ' + age + ' succeeds in ' + mc.successPct.toFixed(1) + '% of the paths that just ran on the ' + mc.engine + '. The risk is sequence — a bad first 3 years — not average returns.'
+    note:'<b>Planner note:</b> Retiring at ' + age + ' holds up in ' + mc.successPct.toFixed(1) + '% of the futures we modelled. The risk is sequence — a bad first three years — not average returns.'
   };
   const comps = [
     { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
     { id:'k3', component:'KpiCard', props:{ data:B('/kpis/2') } }, { id:'k4', component:'KpiCard', props:{ data:B('/kpis/3') } },
-    { id:'fan', component:'FanChart', props:{ title:'Monte Carlo — ' + mc.paths.toLocaleString() + ' paths, seed ' + mc.seed, note:'The fan is drawn from the percentiles of the paths that actually ran (' + mc.engine + ', ' + Math.round(mc.ms) + ' ms). Drag “Retire age” and it re-runs.', data:B('/fan') } },
+    { id:'fan', component:'FanChart', props:{ title:'How the money could grow — retiring at ' + age, note:'The middle line is the typical outcome; the shaded band runs from difficult to strong markets. Change “Retire age” above and ask again to compare.', data:B('/fan') } },
     { id:'levers', component:'LeverBars', props:{ title:'What moves the needle', items:B('/levers') } },
     { id:'note', component:'Alert', props:{ text:B('/note') } }
   ];
   return { spec: specFor('retirement_feasibility', 'ds.enterprise/v3', [['k1','k2','k3','k4'],['fan','levers'],['note']], comps, model),
-           meta:{ mc, sub:'Monte Carlo · ' + mc.paths.toLocaleString() + ' paths · seed ' + mc.seed + ' · ' + mc.engine } };
+           meta:{ mc, sub:'Retirement view · retiring at ' + age + ' · ' + riskName + ' risk' } };
 }
 async function composeCashflow(){
   const cf = await callTool('cashflow.get', {});
@@ -722,11 +804,11 @@ async function composeCashflow(){
       { label:'Cash on hand', value: money(cf.cashOnHand), note: cf.daysCover + ' days of cover' },
       { label:'At-risk in Jan', value: money(cf.atRiskJan), note:'<span class="down">Tax + payroll clash</span>' },
       { label:'Receivables overdue', value: money(cf.receivablesOverdue), note:'3 invoices, 1 client = ' + Math.round(cf.overdueConcentration*100) + '%' },
-      { label:'Burn (monthly)', value: money(cf.monthlyBurn), note:'Demo figure from the cashflow tool' }
+      { label:'Burn (monthly)', value: money(cf.monthlyBurn), note:'Across payroll, tax and operations' }
     ],
     months: cf.months,
     actions: cf.actions,
-    note:'No simulation was run for this ask: the intent is liquidity, so the compiler composed a chart and an owned action table instead of a Monte Carlo.'
+    note:'January is about timing, not trouble: two large outflows land in the same week. The owned actions above clear the pinch.'
   };
   const comps = [
     { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
@@ -749,7 +831,7 @@ async function composeRates(){
     ],
     rows: mr.rows,
     sensRows: mr.rows.map(r=>['+'+ r.shock.replace('+',''), '−'+money(-r.value), '+'+money(r.income)]),
-    note:'<span class="badge">Recommendation</span> Shorten duration before March. These figures are computed by the market.rates tool from bond duration and floating holdings — a model, not a market feed.'
+    note:'<span class="badge">Recommendation</span> Shorten duration before March. These figures use the current bond mix and floating-rate holdings — a stress view, not a market forecast.'
   };
   const comps = [
     { id:'k1', component:'KpiCard', props:{ data:B('/kpis/0') } }, { id:'k2', component:'KpiCard', props:{ data:B('/kpis/1') } },
@@ -801,9 +883,9 @@ async function composeBoard(){
   const mc = runMonteCarloCPU({ retireAge:pf.plannedRetireAge, risk:pf.riskProfile, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
   const model = {
     headline:'The plan holds — with one decision needed in December',
-    body:'Northwind ends 2026 with ' + money(cf.cashOnHand) + ' of liquidity, a retirement path at age ' + pf.plannedRetireAge + ' that succeeds in ' + mc.successPct.toFixed(1) + '% of ' + mc.paths.toLocaleString() + ' simulated futures (seed ' + MC_SEED + ', CPU run), and a single concentration risk: one client is ' + Math.round(cf.overdueConcentration*100) + '% of overdue receivables. Everything else in this summary follows from those three facts.',
+    body:'Northwind ends 2026 with ' + money(cf.cashOnHand) + ' of liquidity, a retirement path at age ' + pf.plannedRetireAge + ' that holds up in ' + mc.successPct.toFixed(1) + '% of the futures we modelled, and a single concentration risk: one client is ' + Math.round(cf.overdueConcentration*100) + '% of overdue receivables. Everything else in this summary follows from those three facts.',
     kpis:[
-      { label:'Plan health', value: mc.successPct.toFixed(1)+'%', note:'Monte Carlo success at retire age ' + pf.plannedRetireAge },
+      { label:'Plan health', value: mc.successPct.toFixed(1)+'%', note:'Chance the plan lasts to 95, retiring at ' + pf.plannedRetireAge },
       { label:'Liquidity', value: cf.daysCover + ' days', note:'Above 120-day policy' },
       { label:'Key risk', value:'1 client', note: Math.round(cf.overdueConcentration*100) + '% of overdue AR' },
       { label:'Decision needed', value:'Dec 18', note:'Tax reserve timing' }
@@ -819,149 +901,528 @@ async function composeBoard(){
     { id:'dec', component:'DataTable', props:{ title:'For the minutes', columns:['Decision','Ask'], rows:B('/decisions') } }
   ];
   return { spec: specFor('board_narrative', 'ds.board/v2', [['narr'],['k1','k2','k3','k4'],['tl','dec']], comps, model),
-           meta:{ mc, sub:'Narrative view · ds.board/v2 tokens · Decisions, milestones and owners' } };
+           meta:{ mc, sub:'Board summary · decisions, milestones and owners' } };
 }
 
 /* ============================================================
-   PAGE WIRING — composer, trace, inspector, demos.
+   CONVERSATIONAL SHELL — workspaces, greeting, thread, composer.
+   Workspaces persist in this browser's localStorage only.
+   Each workspace owns its thread, its A2UI specs, its Monte
+   Carlo results and its own retire-age / risk settings.
+   The five pipeline steps (Intent → Tools → Compute → Compile →
+   Design) are internal: they are recorded per reply and shown
+   only in the Technical view, never in the chat itself.
    ============================================================ */
 const PRESETS=[
- {id:'retire',label:'Can I retire at 60?',q:'Can I retire at 60 without running out of money?',title:'Can I retire at 60?'},
- {id:'cashflow',label:'This quarter’s cash flow risk',q:'Show me this quarter cash flow risk',title:'Cash flow risk — this quarter'},
- {id:'rates',label:'What if rates rise 200 bps?',q:'What if rates rise 200 bps?',title:'Rate shock: +200 bps'},
- {id:'portfolio',label:'Optimise my allocation',q:'Optimise my portfolio allocation',title:'Allocation, rebalanced'},
- {id:'board',label:'Board-ready summary',q:'Build a board-ready plan summary',title:'Board summary — Q4 plan'}
+ {id:'retire',label:'Can I retire at 60?',q:'Can I retire at 60 without running out of money?',title:'Retire at 60'},
+ {id:'cashflow',label:'This quarter’s cash flow risk',q:'Show me this quarter cash flow risk',title:'Cash flow risk'},
+ {id:'rates',label:'What if rates rise 200 bps?',q:'What if rates rise 200 bps?',title:'Rates +200 bps'},
+ {id:'portfolio',label:'Optimise my allocation',q:'Optimise my portfolio allocation',title:'Allocation'},
+ {id:'board',label:'Board-ready summary',q:'Build a board-ready plan summary',title:'Board summary'}
 ];
-let current='retire', risk='Balanced', lastSpec=null, lastValidation=null, lastMeta=null;
-const $ = id => document.getElementById(id);
-const chipsEl = $('chips');
-PRESETS.forEach(p=>{ const b=document.createElement('button'); b.className='chip'+(p.id===current?' active':''); b.textContent=p.label; b.dataset.id=p.id;
-  b.onclick=()=>{ $('ask').value=p.q; run(p.id); }; chipsEl.appendChild(b); });
-
 function detect(text){
-  const t=text.toLowerCase();
+  const t=(text||'').toLowerCase();
   if(t.includes('cash')||t.includes('liquidity')||t.includes('quarter'))return 'cashflow';
   if(t.includes('rate')||t.includes('bps')||t.includes('interest'))return 'rates';
   if(t.includes('portfolio')||t.includes('alloc')||t.includes('optim'))return 'portfolio';
   if(t.includes('board')||t.includes('summary')||t.includes('executive'))return 'board';
   return 'retire';
 }
-function setTrace(steps){
-  $('trace').innerHTML = steps.map(s=>'<div class="step '+(s.state||'')+'"><span><i class="dot"></i>'+esc(s.k)+'</span><p>'+esc(s.v)+'</p></div>').join('');
+/* ============================================================
+   DRAFT JOURNEYS — 10 levels deep for each starting ask.
+   Every level is a real, runnable ask: its q routes through
+   detect() above and composes a real view. The floating
+   suggestion list follows the workspace's current journey and
+   level; combinations of age / risk are covered because the
+   retire levels set the workspace retire age as they run, and
+   every journey branches across all five views.
+   ============================================================ */
+const JOURNEYS = {
+  retire:{ title:'Retirement journey', levels:[
+    {label:'Can I retire at 60?', hint:'The full retirement outlook at 60', q:'Can I retire at 60 without running out of money?'},
+    {label:'What if I retire at 61?', hint:'One more working year — see how much it helps', q:'What if I retire at 61 without running out of money?'},
+    {label:'What if I retire at 62?', hint:'The base-plan age, compared with 60 and 61', q:'What if I retire at 62 without running out of money?'},
+    {label:'Cash flow in retirement', hint:'The quarterly pinch points once work stops', q:'Show me this quarter cash flow risk in retirement'},
+    {label:'Rates in retirement', hint:'What a rate rise does once you are retired', q:'What if rates rise 200 bps in retirement?'},
+    {label:'Allocation for retirement', hint:'A mix built for drawing income, not growth alone', q:'Optimise my portfolio allocation for retirement'},
+    {label:'Board-ready retirement plan', hint:'The retirement story, ready to share', q:'Build a board-ready plan summary'},
+    {label:'Spending a little more', hint:'Cash flow if retirement spending rises', q:'Show me this quarter cash flow risk if spending rises'},
+    {label:'What if I retire at 63?', hint:'One more year again — the strongest lever', q:'What if I retire at 63 without running out of money?'},
+    {label:'Final retirement check', hint:'Close the journey with a board-ready summary', q:'Build a board-ready plan summary for the final retirement check'}
+  ]},
+  cashflow:{ title:'Cash flow journey', levels:[
+    {label:'This quarter’s cash flow risk', hint:'Where the quarter gets tight, and why', q:'Show me this quarter cash flow risk'},
+    {label:'January in detail', hint:'The pinch month, week by week in effect', q:'Show January cash flow risk in detail'},
+    {label:'If receivables slip a month', hint:'The quarter if the big invoice lands late', q:'Show cash flow risk if receivables slip a month'},
+    {label:'Rates and cash timing', hint:'Higher rates against the same cash calendar', q:'What if rates rise 200 bps?'},
+    {label:'Allocation that protects cash', hint:'A mix that keeps 18 months of cover liquid', q:'Optimise my portfolio allocation'},
+    {label:'Retire on this cash flow', hint:'Does the cash picture support retiring at 60?', q:'Can I retire at 60 without running out of money?'},
+    {label:'Board view of the quarter', hint:'Liquidity story, ready for the board', q:'Build a board-ready plan summary'},
+    {label:'Next quarter’s outlook', hint:'Roll the cash view one quarter forward', q:'Show me next quarter cash flow risk'},
+    {label:'A smaller rate rise', hint:'The stress at +100 bps instead of +200', q:'What if rates rise 100 bps?'},
+    {label:'Final allocation check', hint:'Close with the allocation that guards liquidity', q:'Optimise my allocation'}
+  ]},
+  rates:{ title:'Rates journey', levels:[
+    {label:'What if rates rise 200 bps?', hint:'The full stress on value and income', q:'What if rates rise 200 bps?'},
+    {label:'What if rates rise 100 bps?', hint:'Half the shock — how much softer is it?', q:'What if rates rise 100 bps?'},
+    {label:'What if rates rise 50 bps?', hint:'A gentle rise, for scale', q:'What if rates rise 50 bps?'},
+    {label:'Cash flow under higher rates', hint:'The same shock, seen through the quarter', q:'Show me this quarter cash flow risk'},
+    {label:'Shorten duration in the mix', hint:'Allocation moves that cut rate sensitivity', q:'Optimise my portfolio allocation'},
+    {label:'Retire if rates stay high', hint:'Retiring at 60 in a higher-rate world', q:'Can I retire at 60 without running out of money?'},
+    {label:'Board view on rates', hint:'The rate story, ready for the board', q:'Build a board-ready plan summary'},
+    {label:'Cash check at +200 bps', hint:'Liquidity under the full shock', q:'Show me this quarter cash flow risk under higher rates'},
+    {label:'Retire a year later', hint:'Does waiting to 61 offset the rate hit?', q:'What if I retire at 61 without running out of money?'},
+    {label:'Final rate-proofing check', hint:'Close with the allocation review', q:'Optimise my allocation'}
+  ]},
+  portfolio:{ title:'Allocation journey', levels:[
+    {label:'Optimise my allocation', hint:'The proposed mix and what it could return', q:'Optimise my portfolio allocation'},
+    {label:'The moves in detail', hint:'Each change, and the reason behind it', q:'Optimise my allocation — show the moves'},
+    {label:'Tax timing of the rebalance', hint:'Splitting the moves across two tax years', q:'Optimise my portfolio allocation across two tax years'},
+    {label:'Cash flow after rebalancing', hint:'The quarter, once the moves are made', q:'Show me this quarter cash flow risk'},
+    {label:'Rate-proofing the mix', hint:'The new mix under a +200 bps shock', q:'What if rates rise 200 bps?'},
+    {label:'Retire on the new mix', hint:'Retiring at 60 with the proposed allocation', q:'Can I retire at 60 without running out of money?'},
+    {label:'Board view of the mix', hint:'The allocation story, ready for the board', q:'Build a board-ready plan summary'},
+    {label:'Retire at 61 on the new mix', hint:'The new mix plus one more working year', q:'What if I retire at 61 without running out of money?'},
+    {label:'Cash check on the new mix', hint:'Liquidity after the rebalance settles', q:'Show me this quarter cash flow risk'},
+    {label:'Final board summary', hint:'Close the journey, board-ready', q:'Build a board-ready plan summary'}
+  ]},
+  board:{ title:'Board summary journey', levels:[
+    {label:'Board-ready summary', hint:'The whole plan on one narrative page', q:'Build a board-ready plan summary'},
+    {label:'The liquidity story', hint:'The quarter behind the summary', q:'Show me this quarter cash flow risk'},
+    {label:'The rates story', hint:'The risk the board will ask about first', q:'What if rates rise 200 bps?'},
+    {label:'The allocation story', hint:'The mix behind the plan health number', q:'Optimise my portfolio allocation'},
+    {label:'The retirement story', hint:'Retiring at 60, in full', q:'Can I retire at 60 without running out of money?'},
+    {label:'Retire at 62 — the base plan', hint:'The age the current plan assumes', q:'What if I retire at 62 without running out of money?'},
+    {label:'Milestones and cash', hint:'Cash flow against the decision dates', q:'Show me this quarter cash flow risk for the milestones'},
+    {label:'Rate risk for the minutes', hint:'A +100 bps view to minute alongside', q:'What if rates rise 100 bps?'},
+    {label:'Final allocation check', hint:'Last look at the mix before the summary', q:'Optimise my allocation'},
+    {label:'Final board summary', hint:'The closing version, with everything above in it', q:'Build a board-ready plan summary — final version'}
+  ]}
+};
+/* Contextual follow-ups per view, in relevance order — used to fill
+   the suggestion list around the next journey step. */
+function contextualNext(ws, intent){
+  const a = ws.age;
+  const byId = id => PRESETS.find(p=>p.id===id);
+  const item = p => ({ label:p.label, hint:'', q:p.q });
+  const retireNext = { label:'What if I retire at ' + Math.min(67, a+1) + '?', hint:'One more working year, compared', q:'What if I retire at ' + Math.min(67, a+1) + ' without running out of money?' };
+  if(intent==='retire') return [ retireNext, item(byId('cashflow')), item(byId('rates')), item(byId('portfolio')), item(byId('board')) ];
+  if(intent==='cashflow') return [
+    {label:'January in detail', hint:'The pinch month, up close', q:'Show January cash flow risk in detail'},
+    item(byId('rates')), item(byId('portfolio')),
+    {label:'Can I retire at 60?', hint:'Does this cash picture support it?', q:byId('retire').q}, item(byId('board')) ];
+  if(intent==='rates') return [
+    {label:'What if rates rise 100 bps?', hint:'Half the shock, for scale', q:'What if rates rise 100 bps?'},
+    item(byId('cashflow')), item(byId('portfolio')),
+    {label:'Can I retire at 60?', hint:'Retiring into higher rates', q:byId('retire').q}, item(byId('board')) ];
+  if(intent==='portfolio') return [
+    {label:'The moves in detail', hint:'Each change, and why', q:'Optimise my allocation — show the moves'},
+    item(byId('cashflow')), item(byId('rates')),
+    {label:'Can I retire at 60?', hint:'The new mix, tested at 60', q:byId('retire').q}, item(byId('board')) ];
+  return [ item(byId('cashflow')), item(byId('rates')), item(byId('portfolio')), item(byId('retire')),
+    {label:'Final board summary', hint:'Refresh the summary with the latest view', q:'Build a board-ready plan summary — final version'} ];
 }
-function traceFor(intentLabel, validation, meta){
-  const mc = meta && meta.mc;
-  return [
-    { k:'Step 1 · Intent', v:intentLabel, state:'on' },
-    { k:'Step 2 · Tools', v: toolLog.length ? toolLog.join(' · ') : 'No tools called', state:'on' },
-    { k:'Step 3 · Compute', v: mc ? (mc.engine + ' · ' + mc.paths.toLocaleString() + ' paths · seed ' + mc.seed + ' · ' + Math.round(mc.ms) + ' ms') : 'No simulation for this intent', state:'on' },
-    { k:'Step 4 · Compile', v: validation ? (validation.ok ? 'Spec valid — ' + validation.checks + ' checks passed' : 'SPEC REJECTED — ' + validation.errors.length + ' errors') : '—', state: validation && !validation.ok ? 'bad' : 'on' },
-    { k:'Step 5 · Design', v: lastSpec ? lastSpec.messages[0].createSurface.theme + ' tokens applied by renderer' : '—', state:'on' }
-  ];
+/* The next-best-action list for the exact current screen: the next
+   step of the workspace's journey first, then the most relevant
+   follow-ups for the last view shown. */
+function computeSuggestions(ws){
+  const replies = ws.messages.filter(m=>m.kind==='reply');
+  if(!replies.length) return PRESETS.map(p=>({ label:p.label, hint:'Start the ' + (JOURNEYS[p.id] ? JOURNEYS[p.id].title.toLowerCase() : 'journey'), q:p.q }));
+  const last = replies[replies.length-1];
+  const out = [], seen = new Set();
+  const push = it => { if(it && !seen.has(it.q) && out.length < 5){ seen.add(it.q); out.push(it); } };
+  const j = ws.journeyId && JOURNEYS[ws.journeyId];
+  if(j && (ws.journeyLevel||0) < j.levels.length) push(j.levels[ws.journeyLevel]);
+  contextualNext(ws, last.intentId).forEach(push);
+  if(j) j.levels.slice((ws.journeyLevel||0)+1).forEach(push);
+  PRESETS.forEach(p=>push({ label:p.label, hint:'', q:p.q }));
+  return out;
 }
-function renderStack(){
-  const mc = lastMeta && lastMeta.mc;
-  const layers = [
-    { icon:'🧩', name:'A2UI 1.0 — Agent to UI', desc:'The agent emits createSurface / updateComponents / updateDataModel with data bindings ($path). The renderer resolves them against the catalog below. No markup ever comes from the agent.',
-      status: lastSpec ? 'Last spec: ' + lastSpec.messages[1].updateComponents.components.length + ' components · intent "' + lastSpec.messages[0].createSurface.intent + '"' : 'Waiting for first ask…', ok:true },
-    { icon:'🔌', name:'WebMCP — Tools in the browser', desc:'portfolio.get, runMonteCarlo, cashflow.get and market.rates are defined with JSON Schemas and real execute() functions, and every ask calls them through the registry.',
-      status: webmcp.supported ? 'document.modelContext found — registerTool() called for: ' + webmcp.registered.join(', ') + (webmcp.error ? '\nRegistration error: ' + webmcp.error : '')
-                               : 'This browser does not expose document.modelContext / navigator.modelContext, so registerTool() could not be called. The same tool registry runs locally instead — calls are real, browser registration is the fallback gap, stated honestly.',
-      ok: webmcp.supported },
-    { icon:'⚡', name:'Monte Carlo — WebGPU shader, seeded CPU fallback', desc:'A WGSL compute shader and a JS loop implement the same LCG + Box–Muller algorithm. Fixed seed ' + MC_SEED + ', ' + MC_PATHS.toLocaleString() + ' paths, success and median computed from the paths themselves.',
-      status: mc ? 'Last run: ' + mc.engine + ' · seed ' + mc.seed + ' · ' + Math.round(mc.ms) + ' ms · success ' + mc.successPct.toFixed(2) + '% · median ' + money(mc.medianFinal) + (mc.gpuError ? '\nWebGPU unavailable here: ' + mc.gpuError : '') : 'Runs when a retirement or board ask needs it.', ok:true,
-      buttons:[['Re-run seed check', reproCheck]] },
-    { icon:'⚙️', name:'UI Compiler — Validator with a rejection path', desc:'Checks the envelope, the token set, every component against the catalog contract, every $path binding’s existence and type, and the layout. A bad spec renders nothing — the fallback is KPI cards only.',
-      status: lastValidation ? (lastValidation.ok ? 'Last spec: VALID — ' + lastValidation.checks + ' checks, 0 errors' : 'Last spec: REJECTED\n' + lastValidation.errors.join('\n')) : 'Waiting for first ask…', ok: !lastValidation || lastValidation.ok,
-      buttons:[['Run rejection test', rejectionDemo]] },
-    { icon:'🎨', name:'Design System(s) — Tokens, not choices', desc:'ds.enterprise/v3 and ds.board/v2 are token objects in code. The renderer maps them to CSS variables; the board ask visibly switches token set (navy accent, wider padding, tighter radius).',
-      status:'Active: ' + (lastSpec ? lastSpec.messages[0].createSurface.theme : 'ds.enterprise/v3'), ok:true }
-  ];
-  $('stack').innerHTML = layers.map((l,i)=>'<div class="layer"><b>'+l.icon+' '+esc(l.name)+'</b><p>'+esc(l.desc)+'</p><div class="status '+(l.ok?'ok':'bad')+'">'+esc(l.status)+'</div>'
-    + (l.buttons ? '<div class="toolBtns">'+l.buttons.map((b,j)=>'<button data-layer="'+i+'" data-btn="'+j+'">'+esc(b[0])+'</button>').join('')+'</div>' : '') + '</div>').join('');
-  $('stack').querySelectorAll('button[data-layer]').forEach(btn=>{
-    btn.onclick = () => layers[+btn.dataset.layer].buttons[+btn.dataset.btn][1]();
-  });
+function journeyStepLabel(ws){
+  const j = ws.journeyId && JOURNEYS[ws.journeyId];
+  if(!j) return 'New plan — tap Suggestions to begin';
+  return j.title + ' · Step ' + Math.min(10, ws.journeyLevel||1) + ' of 10';
 }
-function showRunInfo(meta){
-  const mc = meta && meta.mc, el = $('runinfo');
-  if(!mc){ el.innerHTML=''; return; }
-  el.innerHTML = ['engine: ' + mc.engine, 'seed: ' + mc.seed, 'paths: ' + mc.paths.toLocaleString(),
-    'time: ' + Math.round(mc.ms) + ' ms', 'success: ' + mc.successPct.toFixed(2) + '%', 'median at 95: ' + money(mc.medianFinal)]
-    .map(s=>'<span>'+esc(s)+'</span>').join('');
-}
-async function run(id){
-  const target = id || detect($('ask').value);
-  current = target;
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.id===target));
-  const preset = PRESETS.find(x=>x.id===target);
-  $('canvasTitle').textContent = preset.title;
-  $('rejectSlot').innerHTML = '';
-  toolLog.length = 0;
-  const surface = $('surface');
-  surface.innerHTML = '<div class="composing"><div class="spinner"></div><b>Composing a new experience…</b><p>Intent → tools → compute → UI Compiler validation → catalog render</p></div>';
-  setTrace([{k:'Step 1 · Intent',v:'Routing ask…',state:'on'},{k:'Step 2 · Tools',v:'…',state:''},{k:'Step 3 · Compute',v:'…',state:''},{k:'Step 4 · Compile',v:'…',state:''},{k:'Step 5 · Design',v:'…',state:''}]);
-  const age = +$('age').value;
-  let composed;
-  if(target==='retire') composed = await composeRetire(age, risk);
-  else if(target==='cashflow') composed = await composeCashflow();
-  else if(target==='rates') composed = await composeRates();
-  else if(target==='portfolio') composed = await composePortfolio();
-  else composed = await composeBoard();
-  lastSpec = composed.spec; lastMeta = composed.meta;
-  $('canvasSub').textContent = composed.meta.sub;
-  const validation = validateSpec(lastSpec);
-  lastValidation = validation;
-  $('specPre').textContent = JSON.stringify(lastSpec, null, 2);
-  if(validation.ok){
-    renderSurface(lastSpec, surface);
-  } else {
-    renderFallback(lastSpec.messages[2].updateDataModel.dataModel, surface);
-    $('rejectSlot').innerHTML = '<div class="errbox"><b>UI Compiler rejected this spec.</b><ul>' + validation.errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></div>';
+function advanceJourney(ws, q, target){
+  for(const jid of Object.keys(JOURNEYS)){
+    const idx = JOURNEYS[jid].levels.findIndex(l=>l.q===q);
+    if(idx >= 0){ ws.journeyId = jid; ws.journeyLevel = idx + 1; ws.lastIntent = target; return; }
   }
-  setTrace(traceFor(preset.title, validation, lastMeta));
-  showRunInfo(lastMeta);
-  renderStack();
+  if(!ws.journeyId || ws.lastIntent !== target){ ws.journeyId = target; ws.journeyLevel = 1; }
+  else ws.journeyLevel = Math.min(10, (ws.journeyLevel||1) + 1);
+  ws.lastIntent = target;
 }
-/* Demo: feed the compiler a deliberately broken spec. */
-function rejectionDemo(){
-  if(!lastSpec){ return; }
-  const bad = JSON.parse(JSON.stringify(lastSpec));
-  bad.messages[0].createSurface.theme = 'ds.unknown/v9';
-  bad.messages[1].updateComponents.components.push({ id:'evil', component:'RawHtmlInjector', props:{ html:'<img src=x onerror=hijack()>' } });
-  bad.messages[0].createSurface.layout.push(['evil']);
-  const v = validateSpec(bad);
-  lastValidation = v;
-  renderFallback(bad.messages[2].updateDataModel.dataModel, $('surface'));
-  $('canvasTitle').textContent = 'Rejection test — fallback view';
-  $('canvasSub').textContent = 'The spec below was deliberately corrupted: unknown token set + a component that is not in the catalog.';
-  $('specPre').textContent = JSON.stringify(bad, null, 2);
-  $('rejectSlot').innerHTML = '<div class="errbox"><b>UI Compiler rejected the corrupted spec — nothing from it rendered.</b><ul>' + v.errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul><p style="margin:8px 0 0">Shown above is the fallback surface: KPI cards only, built from the data model. Pick any ask chip to compose a valid spec again.</p></div>';
-  setTrace(traceFor('Rejection test', v, lastMeta));
-  renderStack();
+/* Render one chat-chrome component (greeting, bubble, suggestion…)
+   through the same A2UI renderer and design tokens as the views. */
+function renderChrome(mount, compType, props){
+  mount.classList.add('chromeSurface');
+  const spec = { version:'1.0', messages:[
+    { createSurface:{ surfaceId:'chrome', catalogId:'northwind.catalog/v1', theme:'ds.enterprise/v3', intent:'chat_chrome', layout:[['c1']] } },
+    { updateComponents:{ surfaceId:'chrome', components:[{ id:'c1', component:compType, props:props }] } },
+    { updateDataModel:{ surfaceId:'chrome', dataModel:{} } }
+  ]};
+  renderSurface(spec, mount);
 }
-/* Verify determinism: same seed, two CPU runs, identical numbers. */
-function reproCheck(){
-  const rp = RISK_PARAMS[risk], age = +$('age').value;
-  const a = runMonteCarloCPU({ retireAge:age, risk, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
-  const b = runMonteCarloCPU({ retireAge:age, risk, mu:rp.mu, sigma:rp.sigma, seed:MC_SEED, paths:MC_PATHS });
-  const same = a.successPct === b.successPct && a.medianFinal === b.medianFinal;
-  $('rejectSlot').innerHTML = '<div class="errbox" style="border-color:var(--teal);background:var(--teal2)"><b style="color:var(--teal)">Seed reproducibility check — ' + (same ? 'PASSED' : 'FAILED') + '</b>'
-    + '<ul><li>Run A: success ' + a.successPct.toFixed(4) + '% · median ' + money(a.medianFinal) + ' (' + a.medianFinal.toFixed(2) + ')</li>'
-    + '<li>Run B: success ' + b.successPct.toFixed(4) + '% · median ' + money(b.medianFinal) + ' (' + b.medianFinal.toFixed(2) + ')</li>'
-    + '<li>Seed ' + MC_SEED + ' · retire age ' + age + ' · risk ' + risk + ' · CPU loop, run twice just now</li></ul></div>';
+const $ = id => document.getElementById(id);
+const LS_WS = 'gfp.workspaces.v1', LS_META = 'gfp.meta.v1';
+function uid(){ return 'ws-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8); }
+function loadJSON(key, fallback){ try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } }
+function saveAll(){
+  try {
+    localStorage.setItem(LS_WS, JSON.stringify({ workspaces: store.workspaces, activeId: store.activeId }));
+    localStorage.setItem(LS_META, JSON.stringify(meta));
+  } catch(e){ /* storage full or blocked — the in-memory thread still works for this session */ }
 }
-$('runBtn').onclick = () => run();
-$('ask').addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+let meta = loadJSON(LS_META, { visits:0, lastAsk:null, lastWorkspaceName:null });
+let store = loadJSON(LS_WS, { workspaces:[], activeId:null });
+const returning = meta.visits > 0 && store.workspaces.length > 0;
+meta.visits = (meta.visits || 0) + 1;
+
+function greetingMessage(kind){
+  if(kind === 'return'){
+    const lastBit = meta.lastAsk ? ' Last time you were working on <b>' + esc(meta.lastAsk) + '</b>' + (meta.lastWorkspaceName ? ' in “' + esc(meta.lastWorkspaceName) + '”' : '') + ' — your thread and numbers are right where you left them below.' : ' Your saved workspaces are in the sidebar, right where you left them.';
+    return { role:'assistant', kind:'greeting', ts:Date.now(),
+      heading:'Welcome back, Saby.',
+      body:'Good to see you again.' + lastBit + '<br><br>Pick up there, or start something new — ask about <b>retiring at 60</b>, <b>this quarter’s cash flow risk</b>, <b>rates rising 200 bps</b>, <b>optimising the allocation</b>, or a <b>board-ready summary</b>. Every answer is composed live for Northwind Capital ($4.82M portfolio · retire at 62 in the base plan · 2 properties · business exit in 2028 · Balanced risk).' };
+  }
+  if(kind === 'newws'){
+    return { role:'assistant', kind:'greeting', ts:Date.now(),
+      heading:'A fresh workspace.',
+      body:'This thread starts empty and stays yours — its questions, views and results are kept separate from your other workspaces, and everything is kept here in this browser as you go.<br><br>We’re planning for <b>Northwind Capital</b>: a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, <b>Balanced</b> risk. Try one of the five asks below, or type your own question.' };
+  }
+  return { role:'assistant', kind:'greeting', ts:Date.now(),
+    heading:'Hi Saby — let’s plan.',
+    body:'Welcome to your planning workspace. I hold your context across every ask, so you never have to re-explain it: <b>Northwind Capital</b>, a <b>$4.82M</b> portfolio, base plan to retire at <b>62</b>, <b>2 properties</b>, a <b>business exit in 2028</b>, and a <b>Balanced</b> risk profile.<br><br>Start with one of the five asks — <b>retire at 60</b>, <b>cash flow risk</b>, <b>rates +200 bps</b>, <b>optimise allocation</b>, or a <b>board-ready summary</b> — or just type your own question. Each reply is shaped around that question — a retirement outlook, a cash flow view, a rates stress test, an allocation review, or a board summary.' };
+}
+function makeWorkspace(name, greetKind){
+  return { id: uid(), name: name, createdAt: Date.now(), updatedAt: Date.now(),
+           age: 60, risk: 'Balanced', journeyId: null, journeyLevel: 0, lastIntent: null,
+           messages: [ greetingMessage(greetKind) ] };
+}
+/* The greeting belongs to the workspace, created exactly once with it.
+   This collapses any duplicates saved by older versions and never adds
+   a greeting to a thread that already has conversation in it. */
+function dedupeGreeting(ws){
+  let seen = false;
+  ws.messages = (ws.messages || []).filter(m => {
+    if(m.kind === 'greeting'){ if(seen) return false; seen = true; }
+    return true;
+  });
+  if(!ws.messages.length) ws.messages = [ greetingMessage('newws') ];
+  if(ws.journeyId === undefined) ws.journeyId = null;
+  if(ws.journeyLevel === undefined) ws.journeyLevel = 0;
+  if(ws.lastIntent === undefined) ws.lastIntent = null;
+}
+store.workspaces.forEach(dedupeGreeting);
+if(!store.workspaces.length){
+  const ws = makeWorkspace('Getting started', 'first');
+  store.workspaces = [ws]; store.activeId = ws.id;
+}
+if(!store.workspaces.some(w=>w.id===store.activeId)) store.activeId = store.workspaces[0].id;
+function activeWs(){ return store.workspaces.find(w=>w.id===store.activeId) || store.workspaces[0]; }
+
+/* ---------- Sidebar rendering ---------- */
+function renderSidebar(){
+  const list = $('wsList'); list.innerHTML = '';
+  const sorted = store.workspaces.slice().sort((a,b)=>b.updatedAt-a.updatedAt);
+  for(const ws of sorted){
+    const item = document.createElement('div');
+    item.className = 'wsItem' + (ws.id===store.activeId ? ' active' : '');
+    const asks = ws.messages.filter(m=>m.role==='user').length;
+    item.innerHTML = '<button type="button" class="wsMain" aria-label="Open workspace ' + esc(ws.name) + '"><div class="wsName">' + esc(ws.name) + '</div>'
+      + '<div class="wsSub">' + (asks ? asks + (asks===1?' ask':' asks') + ' · retire ' + ws.age + ' · ' + esc(ws.risk) : 'New thread') + '</div></button>'
+      + '<button title="Rename workspace" aria-label="Rename workspace">✎</button>'
+      + '<button title="Delete workspace" aria-label="Delete workspace">🗑</button>';
+    const mainBtn = item.querySelector('.wsMain');
+    const renameBtn = item.querySelector('button[aria-label="Rename workspace"]');
+    const delBtn = item.querySelector('button[aria-label="Delete workspace"]');
+    mainBtn.addEventListener('click', e=>{ e.stopPropagation(); switchWs(ws.id); });
+    item.addEventListener('click', e=>{ if(e.target.closest('button') || e.target.closest('input')) return; switchWs(ws.id); });
+    renameBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const main = item.querySelector('.wsMain');
+      const input = document.createElement('input');
+      input.className = 'wsRename'; input.value = ws.name; input.setAttribute('aria-label','Workspace name');
+      main.replaceWith(input); input.focus(); input.select();
+      const commit = ()=>{ const v = input.value.trim(); if(v) ws.name = v; ws.updatedAt = Date.now(); saveAll(); renderSidebar(); renderHead(); };
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', ev=>{ if(ev.key==='Enter') input.blur(); if(ev.key==='Escape'){ input.value = ws.name; input.blur(); } });
+      input.addEventListener('click', ev=>ev.stopPropagation());
+    });
+    delBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      if(delBtn.dataset.confirm){ deleteWs(ws.id); return; }
+      delBtn.dataset.confirm = '1'; delBtn.textContent = 'Delete?'; delBtn.classList.add('confirmDel');
+      setTimeout(()=>{ if(delBtn.isConnected){ delete delBtn.dataset.confirm; delBtn.textContent = '🗑'; delBtn.classList.remove('confirmDel'); } }, 3000);
+    });
+    list.appendChild(item);
+  }
+}
+function renderHead(){
+  const ws = activeWs();
+  $('wsTitle').textContent = ws.name;
+  $('journeyPill').textContent = journeyStepLabel(ws);
+  $('age').value = ws.age; $('ageVal').textContent = ws.age;
+  document.querySelectorAll('#riskSeg button').forEach(b=>b.classList.toggle('active', b.dataset.risk===ws.risk));
+}
+
+/* ---------- Thread rendering ---------- */
+function mcSummary(mc){
+  if(!mc) return null;
+  return { engine: mc.engine, seed: mc.seed, paths: mc.paths, ms: mc.ms,
+           successPct: mc.successPct, medianFinal: mc.medianFinal, successes: mc.successes,
+           gpuError: mc.gpuError || null, retireAge: mc.retireAge, risk: mc.risk };
+}
+function replyIntro(m){
+  const mc = m.mc;
+  if(m.intentId === 'retire' && mc) return 'Here’s the retirement picture at age ' + (mc.retireAge || '') + ' — in ' + mc.successPct.toFixed(1) + '% of the futures we modelled, the money lasted to age 95. The outlook, the levers that help most, and a planner note are below.';
+  if(m.intentId === 'cashflow') return 'Here’s this quarter’s cash flow picture — January is the pinch point, so alongside the monthly view there is an owned action list to clear it.';
+  if(m.intentId === 'rates') return 'Here’s what a parallel rate rise does to the portfolio, based on the current bond mix and floating-rate holdings — a stress view, not a forecast.';
+  if(m.intentId === 'portfolio') return 'Here’s the allocation view — the proposed mix, what it could return, and the moves to get there, with their tax timing.';
+  if(m.intentId === 'board') return 'Here’s the board-ready summary — the story first, then the numbers, milestones and the decisions needed.';
+  return m.sub || '';
+}
+let viewMode = 'presentational';
+function renderTechView(){
+  const ws = activeWs();
+  const inner = $('techInner'); inner.innerHTML = '';
+  const j = ws.journeyId && JOURNEYS[ws.journeyId];
+  const replies = ws.messages.filter(m=>m.kind==='reply');
+  const m = replies[replies.length-1];
+  const head = document.createElement('div'); head.className = 'techCard';
+  head.innerHTML = '<h3>Technical view — ' + esc(ws.name) + '</h3>'
+    + '<div class="statusline">Journey: ' + esc(j ? j.title.replace(' journey','') : '—') + ' · Level ' + (ws.journeyLevel||0) + ' of 10 · retire age ' + ws.age + ' · risk ' + esc(ws.risk) + ' · ' + replies.length + ' repl' + (replies.length===1?'y':'ies') + ' in this workspace</div>'
+    + '<p>This view replaces the chat while it is on. Flip back to Presentational and the same thread, with the same numbers, is restored — nothing is recomputed or lost.</p>';
+  inner.appendChild(head);
+  if(!m){
+    const c = document.createElement('div'); c.className = 'techCard';
+    c.innerHTML = '<h3>No reply yet in this workspace</h3><p>Ask one of the five starting questions in the Presentational view, then flip back here to see its spec, tools, compute run and validation.</p>';
+    inner.appendChild(c);
+  } else {
+    const mc = m.mc;
+    const compStatus = m.validation ? (m.validation.ok ? 'VALID — ' + m.validation.checks + ' checks, 0 errors' : 'REJECTED — ' + m.validation.errors.length + ' error(s):\n' + m.validation.errors.join('\n')) : '—';
+    const computeStatus = mc ? mc.engine + ' · seed ' + mc.seed + ' · ' + mc.paths.toLocaleString() + ' paths · ' + Math.round(mc.ms) + ' ms · success ' + mc.successPct.toFixed(2) + '% · median at 95 ' + money(mc.medianFinal) + (mc.gpuError ? '\nWebGPU unavailable here: ' + mc.gpuError : '') : 'No simulation run for this reply.';
+    const webmcpStatus = webmcp.supported ? 'document.modelContext found — registerTool() called for: ' + webmcp.registered.join(', ') + (webmcp.error ? '\nRegistration error: ' + webmcp.error : '') : 'This browser does not expose document.modelContext / navigator.modelContext, so registerTool() could not be called. The same tool registry ran locally instead.';
+    const c = document.createElement('div'); c.className = 'techCard';
+    c.innerHTML = '<h3>Latest reply — ' + esc(m.sub || m.intentId || '') + '</h3>'
+      + '<b>Thinking — chain of thought</b><ol>' + (m.thinkSteps||[]).map(x=>'<li><b>' + esc(x.k) + ':</b> ' + esc(x.v) + '</li>').join('') + '</ol>'
+      + '<b style="display:block;margin-top:12px">WebMCP tools called</b><div class="statusline ok">' + esc((m.tools && m.tools.length) ? m.tools.join(' · ') : 'No tools called') + '</div>'
+      + '<div class="statusline">' + esc(webmcpStatus) + '</div>'
+      + '<b>Compute run</b><div class="statusline ok">' + esc(computeStatus) + '</div>'
+      + '<b>UI Compiler</b><div class="statusline ' + (m.validation && m.validation.ok ? 'ok' : 'bad') + '">' + esc(compStatus) + '</div>'
+      + '<b>Design tokens</b><div class="statusline">' + esc(m.theme || 'ds.enterprise/v3') + '</div>'
+      + '<b>Journey at this reply</b><div class="statusline">Journey: ' + esc(m.journeyId && JOURNEYS[m.journeyId] ? JOURNEYS[m.journeyId].title.replace(' journey','') : '—') + ' · Level ' + (m.journeyLevel||0) + ' of 10</div>'
+      + '<b>A2UI 1.0 spec emitted for this reply</b><pre>' + esc(JSON.stringify(m.spec, null, 2)) + '</pre>';
+    inner.appendChild(c);
+  }
+  const jc = document.createElement('div'); jc.className = 'techCard';
+  jc.innerHTML = '<h3>Draft journeys — JOURNEYS data</h3><p>Five journeys, ten levels each. Every level is a runnable ask that routes through detect() and composes a real view.</p><pre>' + esc(JSON.stringify(JOURNEYS, null, 2)) + '</pre>';
+  inner.appendChild(jc);
+}
+function setViewMode(mode){
+  viewMode = mode;
+  const tech = mode === 'technical';
+  $('techView').hidden = !tech;
+  $('thread').style.display = tech ? 'none' : '';
+  $('composerWrap').style.display = tech ? 'none' : '';
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('active', b.dataset.view===mode));
+  if(tech) renderTechView();
+}
+function renderThread(){
+  const inner = $('threadInner'); inner.innerHTML = '';
+  const ws = activeWs();
+  let greetingShown = false;
+  for(const m of ws.messages){
+    if(m.kind === 'greeting'){
+      if(greetingShown) continue; /* exactly one greeting per workspace, at the top */
+      greetingShown = true;
+    }
+    const el = document.createElement('div');
+    if(m.role === 'user'){
+      el.className = 'msg user';
+      const mount = document.createElement('div'); mount.className = 'surface';
+      el.appendChild(mount);
+      try { renderChrome(mount, 'UserBubble', { text: m.text }); }
+      catch(err){ mount.textContent = m.text; }
+    } else if(m.kind === 'greeting'){
+      el.className = 'msg assistant';
+      const mount = document.createElement('div'); mount.className = 'surface';
+      el.appendChild(mount);
+      try { renderChrome(mount, 'ChatGreeting', { heading: m.heading, body: m.body }); }
+      catch(err){ mount.innerHTML = '<div class="greetCard"><h2>' + esc(m.heading) + '</h2><p>' + m.body + '</p></div>'; }
+    } else if(m.kind === 'note'){
+      el.className = 'msg assistant';
+      el.innerHTML = '<div class="who">Planner</div><div class="prose"><p>' + m.body + '</p></div>' + (m.html || '');
+    } else {
+      el.className = 'msg assistant';
+      const lead = document.createElement('div');
+      try { renderChrome(lead, 'AssistantLead', { text: replyIntro(m) }); } catch(err){ lead.innerHTML = '<div class="who">Planner</div><div class="prose"><p>' + esc(replyIntro(m)) + '</p></div>'; }
+      el.appendChild(lead);
+      const surface = document.createElement('div'); surface.className = 'surface';
+      el.appendChild(surface);
+      try {
+        if(m.validation && m.validation.ok) renderSurface(m.spec, surface);
+        else if(m.spec) renderFallback(m.spec.messages[2].updateDataModel.dataModel, surface);
+      } catch(err){
+        surface.innerHTML = '<div class="composing">This saved view could not be shown again: ' + esc(err.message) + '</div>';
+      }
+    }
+    inner.appendChild(el);
+  }
+  scrollThread();
+  renderSuggestions();
+}
+function scrollThread(){ const t = $('thread'); t.scrollTop = t.scrollHeight; }
+
+/* ---------- Workspace operations ---------- */
+function switchWs(id){
+  store.activeId = id; saveAll();
+  renderSidebar(); renderHead(); renderThread();
+  if(viewMode === 'technical') renderTechView();
+  closeSidebarMobile();
+}
+function newWorkspace(){
+  const n = store.workspaces.length + 1;
+  const ws = makeWorkspace('New workspace ' + n, 'newws');
+  store.workspaces.push(ws); store.activeId = ws.id;
+  saveAll(); renderSidebar(); renderHead(); renderThread();
+  closeSidebarMobile();
+  $('ask').focus();
+}
+function deleteWs(id){
+  store.workspaces = store.workspaces.filter(w=>w.id!==id);
+  if(!store.workspaces.length) store.workspaces.push(makeWorkspace('Getting started', 'first'));
+  if(store.activeId === id) store.activeId = store.workspaces[0].id;
+  dedupeGreeting(activeWs());
+  saveAll(); renderSidebar(); renderHead(); renderThread();
+}
+function closeSidebarMobile(){ $('sidebar').classList.remove('open'); $('scrim').classList.remove('on'); }
+
+/* ---------- Asking ---------- */
+let busy = false;
+async function ask(text, presetId){
+  const q = (text || '').trim();
+  if(!q || busy) return;
+  busy = true;
+  const ws = activeWs();
+  const target = presetId || detect(q);
+  const preset = PRESETS.find(x=>x.id===target);
+  const ageMatch = q.match(/retire at (\d+)/i);
+  if(ageMatch) ws.age = Math.max(55, Math.min(67, parseInt(ageMatch[1], 10)));
+  advanceJourney(ws, q, target);
+  ws.messages.push({ role:'user', text:q, ts:Date.now() });
+  if(/^New workspace/.test(ws.name) || ws.name === 'Getting started') ws.name = preset.title;
+  ws.updatedAt = Date.now();
+  meta.lastAsk = preset.title; meta.lastWorkspaceName = ws.name;
+  saveAll(); renderSidebar(); renderHead(); renderThread();
+
+  const thinking = document.createElement('div');
+  thinking.className = 'msg assistant';
+  thinking.innerHTML = '<div class="who">Planner</div><div class="surface"><div class="composing"><div class="spinner"></div><b>Putting your view together…</b><p>Checking the numbers for Northwind Capital.</p></div></div>';
+  $('threadInner').appendChild(thinking); scrollThread();
+
+  toolLog.length = 0;
+  let composed;
+  try {
+    if(target==='retire') composed = await composeRetire(ws.age, ws.risk);
+    else if(target==='cashflow') composed = await composeCashflow();
+    else if(target==='rates') composed = await composeRates();
+    else if(target==='portfolio') composed = await composePortfolio();
+    else composed = await composeBoard();
+  } catch(err){
+    thinking.remove();
+    ws.messages.push({ role:'assistant', kind:'note', ts:Date.now(), body:'That ask could not be put together just now. Nothing was added from it — please try the ask again.' });
+    saveAll(); renderThread(); busy = false; return;
+  }
+  thinking.remove();
+  const spec = composed.spec;
+  const validation = validateSpec(spec);
+  const mc = mcSummary(composed.meta && composed.meta.mc);
+  const theme = spec.messages[0].createSurface.theme;
+  const thinkSteps = [
+    { k:'Intent', v: preset.title + ' (routed by keyword match on your question)' },
+    { k:'Tools', v: toolLog.length ? toolLog.join(' · ') : 'No tools called' },
+    { k:'Compute', v: mc ? mc.engine + ' · ' + mc.paths.toLocaleString() + ' paths · seed ' + mc.seed + ' · ' + Math.round(mc.ms) + ' ms' : 'No simulation needed for this intent' },
+    { k:'Compile', v: validation.ok ? 'Spec valid — ' + validation.checks + ' checks passed' : 'SPEC REJECTED — ' + validation.errors.length + ' errors' },
+    { k:'Design', v: theme + ' tokens applied by the renderer' }
+  ];
+  ws.messages.push({ role:'assistant', kind:'reply', ts:Date.now(), intentId:target, sub:composed.meta.sub,
+                     spec:spec, validation:validation, mc:mc, tools:toolLog.slice(), theme:theme, thinkSteps:thinkSteps,
+                     journeyId:ws.journeyId, journeyLevel:ws.journeyLevel });
+  ws.updatedAt = Date.now();
+  saveAll(); renderSidebar(); renderHead(); renderThread();
+  busy = false;
+}
+
+/* ---------- Floating next-best-action list ---------- */
+let suggestOpen = false;
+function renderSuggestions(){
+  const list = $('suggestList'); if(!list) return;
+  const ws = activeWs();
+  const items = computeSuggestions(ws);
+  const replies = ws.messages.filter(m=>m.kind==='reply');
+  const last = replies[replies.length-1];
+  let ctx = 'Five ways to start — pick one, or type your own question';
+  if(last && last.intentId==='retire' && last.mc) ctx = 'After retiring at ' + (last.mc.retireAge||ws.age) + ' — the plan lasts in ' + last.mc.successPct.toFixed(1) + '% of futures modelled';
+  else if(last && last.intentId==='cashflow') ctx = 'After the cash flow view — January is the pinch point';
+  else if(last && last.intentId==='rates') ctx = 'After the rates view — the stress, and what softens it';
+  else if(last && last.intentId==='portfolio') ctx = 'After the allocation view — the moves and their timing';
+  else if(last && last.intentId==='board') ctx = 'After the board summary — the stories behind it';
+  $('suggestCtx').textContent = ctx;
+  $('suggestFoot').textContent = journeyStepLabel(ws) + ' · ' + ws.risk + ' risk · retire at ' + ws.age;
+  $('suggestHint').textContent = items.length ? 'Next: ' + items[0].label : 'Contextual next steps — they change after every reply.';
+  if(!suggestOpen){ list.innerHTML = ''; return; }
+  const spec = { version:'1.0', messages:[
+    { createSurface:{ surfaceId:'suggestions', catalogId:'northwind.catalog/v1', theme:'ds.enterprise/v3', intent:'next_best_actions', layout: items.map((_,i)=>['s'+i]) } },
+    { updateComponents:{ surfaceId:'suggestions', components: items.map((it,i)=>({ id:'s'+i, component:'SuggestionItem', props:{ label:it.label, hint:it.hint||'', q:it.q } })) } },
+    { updateDataModel:{ surfaceId:'suggestions', dataModel:{} } }
+  ]};
+  list.innerHTML = '';
+  const mount = document.createElement('div');
+  list.appendChild(mount);
+  try { renderSurface(spec, mount); } catch(e){ mount.innerHTML = items.map(it=>'<button type="button" class="suggestItem" data-q="' + esc(it.q) + '"><span class="sMain"><span class="sLabel">' + esc(it.label) + '</span></span></button>').join(''); }
+  mount.querySelectorAll('.suggestItem').forEach((b,i)=>{ const n = b.querySelector('.sNum'); if(n) n.textContent = i+1; });
+}
+function openSuggest(){ suggestOpen = true; $('suggestPop').classList.add('open'); $('suggestBtn').setAttribute('aria-expanded','true'); renderSuggestions(); }
+function closeSuggest(){ suggestOpen = false; $('suggestPop').classList.remove('open'); $('suggestBtn').setAttribute('aria-expanded','false'); $('suggestList').innerHTML = ''; }
+function toggleSuggest(){ suggestOpen ? closeSuggest() : openSuggest(); }
+
+/* ---------- Wiring ---------- */
+$('suggestBtn').addEventListener('click', e=>{ e.stopPropagation(); toggleSuggest(); });
+$('suggestList').addEventListener('click', e=>{
+  const b = e.target.closest('.suggestItem'); if(!b) return;
+  const q = b.dataset.q; closeSuggest(); $('ask').value = ''; ask(q);
+});
+$('ask').addEventListener('click', ()=>{ if(!suggestOpen) openSuggest(); });
+document.addEventListener('click', e=>{ if(suggestOpen && !e.target.closest('#composerInner')) closeSuggest(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeSuggest(); });
+$('viewSeg').addEventListener('click', e=>{ if(e.target.tagName !== 'BUTTON') return; setViewMode(e.target.dataset.view); });
+$('sendBtn').addEventListener('click', ()=>{ const v = $('ask').value; $('ask').value=''; closeSuggest(); ask(v); });
+$('ask').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); const v = $('ask').value; $('ask').value=''; closeSuggest(); ask(v); } });
+$('newWsBtn').addEventListener('click', newWorkspace);
+$('menuBtn').addEventListener('click', ()=>{ $('sidebar').classList.add('open'); $('scrim').classList.add('on'); });
+$('scrim').addEventListener('click', closeSidebarMobile);
 let ageTimer = null;
-$('age').addEventListener('input', e=>{ $('ageVal').textContent = e.target.value;
-  if(current==='retire'){ clearTimeout(ageTimer); ageTimer = setTimeout(()=>run('retire'), 350); } });
-$('riskSeg').addEventListener('click', e=>{ if(e.target.tagName!=='BUTTON') return;
-  risk = e.target.dataset.risk;
-  document.querySelectorAll('#riskSeg button').forEach(b=>b.classList.toggle('active', b===e.target));
-  if(current==='retire') run('retire'); });
+$('age').addEventListener('input', e=>{
+  const ws = activeWs(); ws.age = +e.target.value; $('ageVal').textContent = ws.age;
+  clearTimeout(ageTimer);
+  ageTimer = setTimeout(()=>{ ws.updatedAt = Date.now(); saveAll(); renderSidebar(); renderSuggestions(); }, 300);
+});
+$('riskSeg').addEventListener('click', e=>{
+  if(e.target.tagName !== 'BUTTON') return;
+  const ws = activeWs(); ws.risk = e.target.dataset.risk; ws.updatedAt = Date.now();
+  saveAll(); renderHead(); renderSidebar(); renderSuggestions();
+});
+
+/* Greeting rule: a workspace's greeting is created once, with the
+   workspace, and stored with it. Loading, returning, switching,
+   asking or reloading never adds another one — dedupeGreeting()
+   above collapses any duplicates saved by older versions. */
+store.workspaces.forEach(dedupeGreeting);
+
 initWebMCP();
-run('retire');
+saveAll();
+renderSidebar(); renderHead(); renderThread(); renderSuggestions();
 </script>
 </body>
 </html>
