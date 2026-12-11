@@ -18,6 +18,12 @@
          panel quiet dark; every number traceable to feed, simulator, or log;
          canvases resize to container (DPR aware); tables scroll inside their
          own container, never the page.
+   POLISH PASS 2026-12-11 (impeccable critique + ui-ux-pro-max searches): detector found
+   side-tab borders x4, low-contrast text on blue x2 plus white on red, flat type hierarchy.
+   Fixed: full tinted borders, white small text on blue, Buy Down red #dc2626,
+   h2 16px / h3 14px, 12px label floor, 8/16 spacing rhythm, hover/active states,
+   skip link, live regions, hollow down candles, volume 40%, price gridlines,
+   graph bull nodes blue, order-book depth bars. Brief (Kujira Blue) unchanged.
    Review vs brief: the skill's generic anti-defaults (no all-caps labels, no
          monospace data labels, no identical rounded cards) do NOT apply here;
          the brief pins the Kujira look, and the skill says the brief wins.
@@ -35,79 +41,80 @@
   .brand-text { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; overflow-wrap: anywhere; }
   .navpill { background: #161d33; border: 1px solid #1e2740; color: #c6cede; padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
   .navpill.active { background: #f2f5ff; color: #0a0e1a; border-color: #f2f5ff; font-weight: 600; }
-  .badge { margin-left: auto; border: 1px solid #2563eb; color: #7db3ff; font-size: 11px; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+  .badge { margin-left: auto; border: 1px solid #2563eb; color: #7db3ff; font-size: 12px; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
   .clockbox { font-size: 12px; letter-spacing: 0.06em; color: #8a94a8; white-space: nowrap; }
   .ticker { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; background: #0d1322; border-bottom: 1px solid #1e2740; padding: 8px 16px; font-size: 13px; }
   .ticker .cell { flex: 0 0 auto; padding: 0 16px 0 0; margin-right: 16px; border-right: 1px solid #1e2740; }
   .ticker .cell:last-child { border-right: none; padding-right: 0; margin-right: 0; }
-  .ticker .k { color: #8a94a8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+  .ticker .k { color: #8a94a8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
   .ticker b { font-size: 15px; color: #f2f5ff; white-space: nowrap; }
   .ticker b.up { color: #22c55e; }
   .ticker b.down { color: #ef4444; }
   main { width: 100%; max-width: 1320px; margin: 0 auto; padding: 12px 16px 48px 16px; }
   .banner { background: #16244d; border: 1px solid #2563eb; color: #cfe0ff; padding: 10px 14px; border-radius: 12px; margin: 12px 0; font-size: 13px; }
   .panel { background: #121829; border: 1px solid #1e2740; border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); min-width: 0; }
+  .panel.primary { border-color: #2f3f66; }
   .panel.blue { background: linear-gradient(160deg, #2563eb, #1d4fd7); border-color: #2f6df0; color: #fff; }
-  .panel.blue h2, .panel.blue .label { color: #cfe0ff; }
-  .panel.blue .muted { color: #cfe0ff; }
-  .panel h2 { margin: 0 0 4px 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #c6cede; overflow-wrap: anywhere; }
+  .panel.blue h2, .panel.blue .label { color: #ffffff; }
+  .panel.blue .muted { color: #ffffff; }
+  .panel h2 { margin: 0 0 6px 0; font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; color: #f2f5ff; font-weight: 700; overflow-wrap: anywhere; }
   .panel h2 .dot { color: #22c55e; }
-  .panel h3 { margin: 14px 0 6px 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #c6cede; }
-  .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 12px 0; }
+  .panel h3 { margin: 14px 0 6px 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: #f2f5ff; font-weight: 700; }
+  .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 12px 0; }
   .dash > *, .row > *, .row3 > *, .row2 > *, .split > *, .grid > *, .colstack > *, .ministats > * { min-width: 0; }
-  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 12px 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 12px 0; }
   .row3 { grid-template-columns: minmax(0, 1fr); }
   .row2 { grid-template-columns: minmax(0, 1fr); }
-  .colstack { display: grid; gap: 14px; align-content: start; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .stat { background: #0d1322; border: 1px solid #1e2740; border-radius: 12px; padding: 8px 10px; min-width: 0; }
-  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
+  .colstack { display: grid; gap: 16px; align-content: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .stat { background: #0d1322; border: 1px solid #1e2740; border-radius: 12px; padding: 12px; min-width: 0; }
+  .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
   .stat .value { font-size: clamp(1rem, 4.5vw, 1.25rem); font-weight: 700; color: #f2f5ff; overflow-wrap: anywhere; }
   .stat .sub { font-size: 12px; color: #8a94a8; overflow-wrap: anywhere; }
   .big { font-size: clamp(2rem, 8.5vw, 2.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: #fff; overflow-wrap: anywhere; }
-  .bigsub { font-size: 12px; color: #cfe0ff; margin-top: 4px; }
+  .bigsub { font-size: 12px; color: #ffffff; margin-top: 4px; }
   .herorow { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.25); font-size: 13px; }
   .herorow:last-of-type { border-bottom: none; }
-  .herorow .k { color: #cfe0ff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .herorow .k { color: #ffffff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
   .herorow .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 16px; white-space: nowrap; }
   .ministats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .ministats .stat { background: rgba(13,19,34,0.45); border-color: rgba(255,255,255,0.2); }
   .ministats .stat .value { font-size: clamp(0.95rem, 4vw, 1rem); }
-  .ministats .stat .label, .ministats .stat .sub { color: #cfe0ff; }
+  .ministats .stat .label, .ministats .stat .sub { color: #ffffff; }
   .watchrow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 0; border-bottom: 1px solid #1e2740; font-size: 13px; }
   .watchrow:last-child { border-bottom: none; }
   .watchrow .sym { font-weight: 700; }
   .watchrow .px { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; white-space: nowrap; }
-  .watchrow .note { display: block; font-size: 11px; color: #8a94a8; }
+  .watchrow .note { display: block; font-size: 12px; color: #8a94a8; }
   .watchrow .note.ok { color: #22c55e; }
   .watchrow .note.bad { color: #ef4444; }
   .mkt { background: #0d1322; border: 1px solid #1e2740; border-radius: 14px; padding: 12px 14px; min-width: 0; }
-  .mkt.up { border-left: 4px solid #22c55e; }
-  .mkt.down { border-left: 4px solid #ef4444; }
-  .mkt .t { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #8a94a8; }
+  .mkt.up { border: 1px solid #22c55e; background: rgba(34,197,94,0.07); }
+  .mkt.down { border: 1px solid #ef4444; background: rgba(239,68,68,0.07); }
+  .mkt .t { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #8a94a8; }
   .mkt .v { font-size: clamp(1.25rem, 6vw, 1.625rem); font-weight: 700; overflow-wrap: anywhere; }
   .mkt.up .v { color: #22c55e; }
   .mkt.down .v { color: #ef4444; }
   .mkt .s { font-size: 12px; color: #8a94a8; overflow-wrap: anywhere; }
   .poscard { background: linear-gradient(160deg, #2563eb, #1d4fd7); border: 1px solid #2f6df0; border-radius: 14px; padding: 12px 14px; color: #fff; min-width: 0; }
-  .poscard .t { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #cfe0ff; }
+  .poscard .t { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #ffffff; }
   .poscard .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1.1rem, 5vw, 1.25rem); font-weight: 700; overflow-wrap: anywhere; }
-  .poscard .s { font-size: 12px; color: #cfe0ff; }
+  .poscard .s { font-size: 12px; color: #ffffff; }
   .chartbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .pair { font-weight: 700; font-size: 14px; }
-  .livepill { background: #2563eb; color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11px; letter-spacing: 0.08em; white-space: nowrap; }
-  .tfpill { background: #161d33; color: #c6cede; border: 1px solid #1e2740; border-radius: 999px; padding: 4px 9px; font-size: 11px; min-height: 28px; white-space: nowrap; flex: 0 0 auto; }
+  .livepill { background: #2563eb; color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; letter-spacing: 0.08em; white-space: nowrap; }
+  .tfpill { background: #161d33; color: #c6cede; border: 1px solid #1e2740; border-radius: 999px; padding: 4px 9px; font-size: 12px; min-height: 28px; white-space: nowrap; flex: 0 0 auto; }
   .tfgroup { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; min-width: 0; }
   .tfgroup::-webkit-scrollbar { display: none; }
   .tfpill.active { background: #2563eb; border-color: #2563eb; color: #fff; }
   .tfpill:disabled { opacity: 0.45; cursor: default; }
   .ohlc { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #8a94a8; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .ohlc b { color: #f2f5ff; white-space: nowrap; }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
   .split > div:first-child { display: flex; flex-direction: column; min-width: 0; }
   .sidestats { display: flex; flex-direction: column; justify-content: space-between; }
   .sidestats .rowline { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dotted #1e2740; font-size: 13px; }
-  .sidestats .rowline .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
+  .sidestats .rowline .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
   .sidestats .rowline .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; }
   canvas { width: 100%; border: 1px solid #1e2740; background: #0d1322; border-radius: 12px; display: block; }
   #patternCanvas { height: 240px; }
@@ -119,8 +126,8 @@
   .signalbox.down { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.12); }
   .signalbox.hold { color: #8a94a8; }
   .upbox, .downbox { border: 1px solid #1e2740; background: #0d1322; border-radius: 12px; padding: 10px 12px; min-width: 0; }
-  .upbox { border-left: 4px solid #22c55e; }
-  .downbox { border-left: 4px solid #ef4444; }
+  .upbox { border: 1px solid #22c55e; background: rgba(34,197,94,0.07); }
+  .downbox { border: 1px solid #ef4444; background: rgba(239,68,68,0.07); }
   .upbox .v { color: #22c55e; }
   .downbox .v { color: #ef4444; }
   .pulsebar { height: 10px; border: 1px solid #1e2740; background: #0d1322; margin: 6px 0 2px 0; border-radius: 999px; overflow: hidden; }
@@ -128,8 +135,13 @@
   button { font: inherit; padding: 9px 16px; border-radius: 10px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; font-size: 13px; min-height: 44px; }
   button.secondary { background: #161d33; color: #f2f5ff; border-color: #2a3552; }
   button.buyup { background: #22c55e; border-color: #22c55e; color: #04140a; font-weight: 700; }
-  button.buydown { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 700; }
+  button.buydown { background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 700; }
   button:disabled { opacity: 0.5; cursor: default; }
+  button { touch-action: manipulation; transition: filter 150ms ease; }
+  button:hover { filter: brightness(1.12); }
+  button:active { filter: brightness(0.92); }
+  button:disabled:hover { filter: none; }
+  .tfpill:hover:not(:disabled) { border-color: #3b82f6; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #7db3ff; outline-offset: 2px; }
   select, input[type="text"], input[type="password"] { font: inherit; padding: 8px 10px; border: 1px solid #2a3552; background: #0d1322; color: #f2f5ff; border-radius: 10px; margin: 4px 6px 4px 0; font-size: 13px; min-height: 44px; width: 100%; max-width: 100%; }
   .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -137,7 +149,7 @@
   .tablewrap.compact table { min-width: 320px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #1e2740; white-space: nowrap; }
-  th { background: #0d1322; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
+  th { background: #0d1322; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
   .muted { color: #8a94a8; font-size: 13px; }
   .ok { color: #22c55e; }
   .warn { color: #f59e0b; }
@@ -148,6 +160,8 @@
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #8a94a8; margin: 6px 0 0 0; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; margin-right: 0; }
   .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .skip { position: absolute; left: -9999px; top: 0; background: #2563eb; color: #fff; padding: 10px 14px; border-radius: 0 0 10px 0; z-index: 100; font-size: 13px; }
+  .skip:focus { left: 0; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   @media (min-width: 640px) {
     .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -168,6 +182,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
 
 <header class="topbar">
   <div class="brand"><span class="mark">R&middot;V&middot;S</span><span class="brand-text">Bounded LLM Trading Agent</span></div>
@@ -186,7 +201,7 @@
   <div class="cell"><span class="k">Round</span><b id="tickRound">0</b></div>
   <div class="cell"><span class="k">UTC clock</span><b id="tickClock">--</b></div>
 </div>
-<main>
+<main id="main">
   <div class="banner" id="warningBanner">
     This demo is paper trading only. No real money. No wallet. It is not financial advice. Results shown here are from a paper simulation, and a paper result is not a prediction of real trading results.
   </div>
@@ -215,10 +230,10 @@
         <div class="stat"><div class="label">Best win</div><div class="value" id="bestWinStat">--</div></div>
         <div class="stat"><div class="label">Avg edge</div><div class="value" id="avgEdgeStat">--</div><div class="sub">fair minus market, cents</div></div>
       </div>
-      <p class="muted" id="feedStatus">Starting feed.</p>
+      <p class="muted" id="feedStatus" aria-live="polite">Starting feed.</p>
     </div>
 
-    <div class="panel">
+    <div class="panel primary">
       <h2><span class="dot">&#9679;</span> Pattern Engine &middot; CHOCH</h2>
       <div class="chartbar">
         <span class="pair">BTC 5MIN UP/DOWN</span>
@@ -227,8 +242,9 @@
         <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1d</button>
         <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1w</button>
         <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1m</button></span>
+        <span class="muted" style="font-size:12px">1d, 1w, 1m are off: this demo follows the current 5-minute window only.</span>
       </div>
-      <canvas id="patternCanvas" width="900" height="240"></canvas>
+      <canvas id="patternCanvas" width="900" height="240" role="img" aria-label="Candlestick chart of recent BTC prices with the price to beat marked"></canvas>
       <div class="ohlc"><span>OPEN <b id="ohlcOpen">--</b></span><span>MAX <b id="ohlcHigh">--</b></span><span>MIN <b id="ohlcLow">--</b></span><span>CLOSE <b id="ohlcClose">--</b></span></div>
       <div>
         <span class="signalbox hold" id="patternSignal">HOLD, NO EDGE</span>
@@ -269,7 +285,7 @@
         <div class="downbox"><div class="label">Down</div><div class="value v" id="downPrice">--</div><div class="sub" id="fairDown">Fair value Down: --</div></div>
       </div>
       <div style="margin-top:12px">
-        <div class="label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#8a94a8">Pulse strength</div>
+        <div class="label" style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:#8a94a8">Pulse strength</div>
         <div class="pulsebar"><div id="pulseStrength"></div></div>
         <span class="muted" id="pulseStrengthLabel">Pulse strength: --</span>
       </div>
@@ -296,7 +312,7 @@
         <div class="stat"><div class="label">V: veto</div><div class="value" style="font-size:16px" id="vetoOut">Rules-only</div><div class="sub" id="vetoDetail">No model call. The veto can only remove a proposal.</div></div>
         <div class="stat"><div class="label">S: sizing</div><div class="value" style="font-size:16px" id="sizingOut">No stake yet</div><div class="sub" id="sizingDetail">Stake is capped per round. Fee is checked before any proposal.</div></div>
       </div>
-      <p class="muted" id="decisionLine">Press "Run one round" to make a decision for the current window. The decision is resolved when the window closes.</p>
+      <p class="muted" id="decisionLine" aria-live="polite">Press "Run one round" to make a decision for the current window. The decision is resolved when the window closes.</p>
       <h3>Controls</h3>
       <button id="runOneBtn">Run one round</button>
       <button id="autoBtn" class="secondary">Start auto-run</button>
@@ -316,8 +332,8 @@
       <h2><span class="dot">&#9679;</span> Relationship Graph Simulation &middot; Proposer Inputs</h2>
       <div class="split">
         <div>
-          <canvas id="graphCanvas" width="900" height="260"></canvas>
-          <p class="legend"><span><i class="swatch" style="background:#ef4444"></i>Bear signal</span><span><i class="swatch" style="background:#8a94a8"></i>Bull signal</span><span><i class="swatch" style="background:#22c55e"></i>Catalyst</span><span>Dashed line: median path</span></p>
+          <canvas id="graphCanvas" width="900" height="260" role="img" aria-label="Relationship graph of proposer inputs, bear signals left, bull signals right"></canvas>
+          <p class="legend"><span><i class="swatch" style="background:#ef4444"></i>Bear signal</span><span><i class="swatch" style="background:#3b82f6"></i>Bull signal</span><span><i class="swatch" style="background:#22c55e"></i>Catalyst</span><span>Dashed line: median path</span></p>
           <p class="muted">This graph visualises the proposer inputs. It is not a separate proven signal. Node positions are generated from a fixed seed, and the counts are counted from the drawn graph.</p>
         </div>
         <div class="sidestats">
@@ -339,12 +355,12 @@
     <div class="panel">
       <h2><span class="dot">&#9679;</span> Round History &middot; Equity</h2>
       <div class="stat" style="margin-bottom:10px"><div class="label">Best round</div><div class="value" style="font-size:16px" id="topWinLabel">No rounds yet</div></div>
-      <canvas id="equityChart" width="900" height="180"></canvas>
+      <canvas id="equityChart" width="900" height="180" role="img" aria-label="Equity curve of paper balance across resolved rounds"></canvas>
       <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
     </div>
     <div class="panel">
       <h2><span class="dot">&#9679;</span> General Statistics</h2>
-      <canvas id="donutCanvas" width="260" height="260" style="max-width:280px;margin:0 auto"></canvas>
+      <canvas id="donutCanvas" width="260" height="260" style="max-width:280px;margin:0 auto" role="img" aria-label="Ring chart of wins, losses and holds"></canvas>
       <p class="muted" id="donutLegend" style="text-align:center">Wins 0 &nbsp; Losses 0 &nbsp; Holds 0 (holds include vetoed proposals).</p>
       <p class="muted">The ring splits resolved rounds into wins and losses, plus hold decisions, counted from the round log and the decisions made on this page. Before any round it shows 0 rounds, with an empty ring.</p>
     </div>
@@ -936,7 +952,7 @@ function drawGraph() {
   var ctx = dims.ctx, w = dims.w, h = dims.h;
   ctx.clearRect(0, 0, w, h);
   var g = state.graph;
-  ctx.strokeStyle = "#d8d5cc";
+  ctx.strokeStyle = "rgba(148,163,184,0.35)";
   ctx.lineWidth = 1;
   g.edges.forEach(function (e) {
     var a = g.nodes[e[0]], b = g.nodes[e[1]];
@@ -958,12 +974,12 @@ function drawGraph() {
   g.nodes.forEach(function (nd) {
     ctx.beginPath(); ctx.arc(nd.x * w, nd.y * h, nd.r, 0, 2 * Math.PI);
     if (nd.cls === "bear" || nd.cls === "hubBear") ctx.fillStyle = "#ef4444";
-    else if (nd.cls === "bull" || nd.cls === "hubBull") ctx.fillStyle = "#8a94a8";
+    else if (nd.cls === "bull" || nd.cls === "hubBull") ctx.fillStyle = "#3b82f6";
     else ctx.fillStyle = "#22c55e";
     ctx.fill();
   });
   function hubLabel(nd, text) {
-    ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.font = "bold 12px ui-monospace, Menlo, Consolas, monospace";
     var tw = ctx.measureText(text).width;
     var x = Math.max(0, Math.min(w - tw - 10, nd.x * w - tw / 2 - 5));
     var y = Math.max(0, Math.min(h - 18, nd.y * h + 18));
@@ -1009,6 +1025,11 @@ function drawPattern() {
   function y(p) { return pad + (1 - (p - lo) / (hi - lo)) * (chartH - 2 * pad); }
   var bw = (w - 2 * pad) / candles.length;
   var maxN = Math.max.apply(null, candles.map(function (c) { return c.n; })) || 1;
+  ctx.strokeStyle = "#1e2740"; ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(function (fr) {
+    var gp = lo + fr * (hi - lo), gy = y(gp);
+    ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
+  });
   candles.forEach(function (c, i) {
     var x = pad + i * bw + bw / 2;
     var up = c.c >= c.o;
@@ -1016,9 +1037,13 @@ function drawPattern() {
     ctx.fillStyle = up ? "#22c55e" : "#ef4444";
     ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
     var top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
-    ctx.fillRect(x - Math.max(2, bw * 0.3), top, Math.max(4, bw * 0.6), Math.max(1, bot - top));
+    var bx = x - Math.max(2, bw * 0.3), bw2 = Math.max(4, bw * 0.6);
+    if (up) { ctx.fillRect(bx, top, bw2, Math.max(1, bot - top)); }
+    else { ctx.strokeRect(bx, top, bw2, Math.max(1, bot - top)); }
     var vh = (c.n / maxN) * 34;
-    ctx.fillRect(x - Math.max(2, bw * 0.3), h - 14 - vh, Math.max(4, bw * 0.6), vh);
+    ctx.globalAlpha = 0.4;
+    ctx.fillRect(bx, h - 14 - vh, bw2, vh);
+    ctx.globalAlpha = 1;
   });
   if (state.target != null) {
     ctx.strokeStyle = "#f2f5ff"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
@@ -1042,7 +1067,14 @@ function drawPattern() {
     ctx.fillStyle = "#f2f5ff"; ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText(ev.label, x - 18, y(candles[idx].h) - 6);
   });
-  ctx.fillStyle = "#8a94a8"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+  ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+  [0.25, 0.5, 0.75].forEach(function (fr) {
+    var gp = lo + fr * (hi - lo), gy = y(gp), gl = fmtPrice(gp);
+    var gw = ctx.measureText(gl).width;
+    ctx.fillStyle = "rgba(13,19,34,0.92)"; ctx.fillRect(w - pad - gw - 8, gy - 10, gw + 8, 16);
+    ctx.fillStyle = "#8a94a8"; ctx.fillText(gl, w - pad - gw - 4, gy + 2);
+  });
+  ctx.fillStyle = "#8a94a8"; ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
   ctx.fillText("Volume: ticks per 10s bucket", pad, h - 2);
 }
 
@@ -1083,15 +1115,18 @@ function renderBook() {
     ? "Order book: top prices from the live market. Depth shown is simulated."
     : "Order book: simulated book.";
   var rng = mulberry32(99);
-  var rows = "";
-  var k;
-  for (k = 5; k >= 1; k--) {
-    rows += "<tr><td class=\"bad\">Ask</td><td>" + (state.upPrice + k * 0.01).toFixed(2) + "</td><td>" + Math.round(20 + rng() * 180) + "</td></tr>";
+  var asks = [], bids = [], k;
+  for (k = 5; k >= 1; k--) asks.push({ side: "Ask", price: state.upPrice + k * 0.01, size: Math.round(20 + rng() * 180) });
+  for (k = 1; k <= 5; k++) bids.push({ side: "Bid", price: Math.max(0.01, state.upPrice - k * 0.01), size: Math.round(20 + rng() * 180) });
+  var maxSize = 1;
+  asks.concat(bids).forEach(function (r) { if (r.size > maxSize) maxSize = r.size; });
+  function bookRow(r) {
+    var pct = Math.round(100 * r.size / maxSize);
+    var tint = r.side === "Ask" ? "239,68,68" : "34,197,94";
+    var cls = r.side === "Ask" ? "bad" : "ok";
+    return "<tr style=\"background:linear-gradient(90deg, rgba(" + tint + ",0.16) " + pct + "%, transparent " + pct + "%)\"><td class=\"" + cls + "\">" + r.side + "</td><td>" + r.price.toFixed(2) + "</td><td style=\"text-align:right\">" + r.size + "</td></tr>";
   }
-  for (k = 1; k <= 5; k++) {
-    rows += "<tr><td class=\"ok\">Bid</td><td>" + Math.max(0.01, state.upPrice - k * 0.01).toFixed(2) + "</td><td>" + Math.round(20 + rng() * 180) + "</td></tr>";
-  }
-  body.innerHTML = rows;
+  body.innerHTML = asks.map(bookRow).join("") + bids.map(bookRow).join("");
 }
 
 function renderLog() {
