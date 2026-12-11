@@ -5,91 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building a Bounded LLM Trading Agent: Live Paper Demo</title>
 <style>
-  :root { color-scheme: light; }
+  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #efede6; color: #1c1c1a; line-height: 1.45; }
-  .num, .stat .value, .big, td, th, .clockbox, .badge { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-  header.topbar { background: #1c1c1a; color: #f4f4f0; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .mark { display: inline-block; border: 1px solid #f4f4f0; padding: 3px 7px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.08em; }
-  .brand-text { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .badge { margin-left: auto; border: 1px solid #9fd3a8; color: #9fd3a8; font-size: 11px; letter-spacing: 0.1em; padding: 4px 8px; text-transform: uppercase; }
-  .clockbox { font-size: 12px; letter-spacing: 0.06em; color: #cfcfc8; }
-  main { max-width: 1180px; margin: 0 auto; padding: 12px 14px 48px 14px; }
-  .banner { background: #fff3cd; border: 1px solid #d9b84a; padding: 10px 14px; margin: 12px 0; font-size: 13px; }
-  .panel { background: #fbfaf6; border: 1px solid #d8d5cc; padding: 14px 16px; margin: 0; }
-  .panel h2 { margin: 0 0 4px 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1c1c1a; }
-  .panel h2 .dot { color: #1e6b34; }
-  .panel h3 { margin: 14px 0 6px 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .row { display: grid; gap: 12px; margin: 12px 0; }
-  .row2 { grid-template-columns: 1.25fr 1fr; }
-  .row3 { grid-template-columns: 1fr; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .stat { background: #f7f7f2; border: 1px solid #e2e0d8; padding: 8px 10px; }
-  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
-  .stat .value { font-size: 20px; font-weight: 700; }
-  .stat .sub { font-size: 12px; color: #6b6a62; }
-  .big { font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
-  .bigsub { font-size: 12px; color: #6b6a62; margin-top: 4px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #070a14; color: #f2f5ff; line-height: 1.45; }
+  .num, .stat .value, .big, td, th, .clockbox, .badge, .ticker b, .hero-num, .mkt .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  header.topbar { background: #0a0e1a; border-bottom: 1px solid #1e2740; padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark { display: inline-block; background: #2563eb; color: #fff; padding: 4px 9px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.08em; font-weight: 700; }
+  .brand-text { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+  .navpill { background: #161d33; border: 1px solid #1e2740; color: #c6cede; padding: 7px 14px; border-radius: 999px; font-size: 13px; }
+  .navpill.active { background: #f2f5ff; color: #0a0e1a; border-color: #f2f5ff; font-weight: 600; }
+  .badge { margin-left: auto; border: 1px solid #2563eb; color: #7db3ff; font-size: 11px; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 999px; text-transform: uppercase; }
+  .clockbox { font-size: 12px; letter-spacing: 0.06em; color: #8a94a8; }
+  .ticker { display: flex; background: #0d1322; border-bottom: 1px solid #1e2740; padding: 8px 18px; flex-wrap: wrap; font-size: 13px; }
+  .ticker .cell { padding: 0 16px 0 0; margin-right: 16px; border-right: 1px solid #1e2740; }
+  .ticker .cell:last-child { border-right: none; }
+  .ticker .k { color: #8a94a8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+  .ticker b { font-size: 15px; color: #f2f5ff; }
+  .ticker b.up { color: #22c55e; }
+  .ticker b.down { color: #ef4444; }
+  main { max-width: 1320px; margin: 0 auto; padding: 12px 16px 48px 16px; }
+  .banner { background: #16244d; border: 1px solid #2563eb; color: #cfe0ff; padding: 10px 14px; border-radius: 12px; margin: 12px 0; font-size: 13px; }
+  .panel { background: #121829; border: 1px solid #1e2740; border-radius: 18px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .panel.blue { background: linear-gradient(160deg, #2563eb, #1d4fd7); border-color: #2f6df0; color: #fff; }
+  .panel.blue h2, .panel.blue .label { color: #cfe0ff; }
+  .panel.blue .muted { color: #cfe0ff; }
+  .panel h2 { margin: 0 0 4px 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #c6cede; }
+  .panel h2 .dot { color: #22c55e; }
+  .panel h3 { margin: 14px 0 6px 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #c6cede; }
+  .dash { display: grid; grid-template-columns: 190px 300px minmax(0, 1fr) 300px; gap: 14px; margin: 12px 0; }
+  .row { display: grid; gap: 14px; margin: 12px 0; }
+  .row3 { grid-template-columns: 1fr 1.15fr 1fr; }
+  .row2 { grid-template-columns: 1.6fr 1fr; }
+  .colstack { display: grid; gap: 14px; align-content: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat { background: #0d1322; border: 1px solid #1e2740; border-radius: 12px; padding: 8px 10px; }
+  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
+  .stat .value { font-size: 20px; font-weight: 700; color: #f2f5ff; }
+  .stat .sub { font-size: 12px; color: #8a94a8; }
+  .big { font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: #fff; }
+  .bigsub { font-size: 12px; color: #cfe0ff; margin-top: 4px; }
+  .herorow { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.25); font-size: 13px; }
+  .herorow:last-of-type { border-bottom: none; }
+  .herorow .k { color: #cfe0ff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .herorow .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 16px; }
+  .ministats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ministats .stat { background: rgba(13,19,34,0.45); border-color: rgba(255,255,255,0.2); }
+  .ministats .stat .value { font-size: 16px; }
+  .ministats .stat .label, .ministats .stat .sub { color: #cfe0ff; }
+  .watchrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 0; border-bottom: 1px solid #1e2740; font-size: 13px; }
+  .watchrow:last-child { border-bottom: none; }
+  .watchrow .sym { font-weight: 700; }
+  .watchrow .px { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+  .watchrow .note { display: block; font-size: 11px; color: #8a94a8; }
+  .mkt { background: #0d1322; border: 1px solid #1e2740; border-radius: 14px; padding: 12px 14px; }
+  .mkt.up { border-left: 4px solid #22c55e; }
+  .mkt.down { border-left: 4px solid #ef4444; }
+  .mkt .t { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #8a94a8; }
+  .mkt .v { font-size: 26px; font-weight: 700; }
+  .mkt.up .v { color: #22c55e; }
+  .mkt.down .v { color: #ef4444; }
+  .mkt .s { font-size: 12px; color: #8a94a8; }
+  .poscard { background: linear-gradient(160deg, #2563eb, #1d4fd7); border: 1px solid #2f6df0; border-radius: 14px; padding: 12px 14px; color: #fff; }
+  .poscard .t { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #cfe0ff; }
+  .poscard .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; }
+  .poscard .s { font-size: 12px; color: #cfe0ff; }
+  .chartbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pair { font-weight: 700; font-size: 14px; }
+  .livepill { background: #2563eb; color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11px; letter-spacing: 0.08em; }
+  .tfpill { background: #161d33; color: #c6cede; border: 1px solid #1e2740; border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+  .tfpill.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .tfpill:disabled { opacity: 0.45; cursor: default; }
+  .ohlc { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #8a94a8; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .ohlc b { color: #f2f5ff; }
   .split { display: grid; grid-template-columns: 1fr 220px; gap: 14px; }
-  .sidestats { border-left: 1px solid #d8d5cc; padding-left: 14px; }
-  .sidestats .rowline { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dotted #d8d5cc; font-size: 13px; }
-  .sidestats .rowline .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
+  .sidestats .rowline { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dotted #1e2740; font-size: 13px; }
+  .sidestats .rowline .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
   .sidestats .rowline .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
-  canvas { width: 100%; border: 1px solid #d8d5cc; background: #fbfaf6; display: block; }
-  .signalbox { border: 1px solid #1c1c1a; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; display: inline-block; margin: 6px 0; }
-  .signalbox.up { border-color: #1e6b34; color: #1e6b34; background: #eef6ee; }
-  .signalbox.down { border-color: #a11a1a; color: #a11a1a; background: #f9eeee; }
-  .signalbox.hold { color: #6b6a62; }
-  .upbox, .downbox { border: 1px solid #d8d5cc; padding: 10px 12px; }
-  .upbox { border-left: 4px solid #1e6b34; }
-  .downbox { border-left: 4px solid #a11a1a; }
-  .upbox .v { color: #1e6b34; }
-  .downbox .v { color: #a11a1a; }
-  .pulsebar { height: 10px; border: 1px solid #d8d5cc; background: #f7f7f2; margin: 6px 0 2px 0; }
-  .pulsebar > div { height: 100%; background: #1c1c1a; width: 0%; }
-  button { font: inherit; padding: 8px 14px; border: 1px solid #1c1c1a; background: #1c1c1a; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; font-size: 13px; }
-  button.secondary { background: #fbfaf6; color: #1c1c1a; }
+  canvas { width: 100%; border: 1px solid #1e2740; background: #0d1322; border-radius: 12px; display: block; }
+  .signalbox { border: 1px solid #2a3552; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; display: inline-block; margin: 6px 0; border-radius: 10px; }
+  .signalbox.up { border-color: #22c55e; color: #22c55e; background: rgba(34,197,94,0.12); }
+  .signalbox.down { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.12); }
+  .signalbox.hold { color: #8a94a8; }
+  .upbox, .downbox { border: 1px solid #1e2740; background: #0d1322; border-radius: 12px; padding: 10px 12px; }
+  .upbox { border-left: 4px solid #22c55e; }
+  .downbox { border-left: 4px solid #ef4444; }
+  .upbox .v { color: #22c55e; }
+  .downbox .v { color: #ef4444; }
+  .pulsebar { height: 10px; border: 1px solid #1e2740; background: #0d1322; margin: 6px 0 2px 0; border-radius: 999px; overflow: hidden; }
+  .pulsebar > div { height: 100%; background: #2563eb; width: 0%; }
+  button { font: inherit; padding: 9px 16px; border-radius: 10px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; font-size: 13px; }
+  button.secondary { background: #161d33; color: #f2f5ff; border-color: #2a3552; }
+  button.buyup { background: #22c55e; border-color: #22c55e; color: #04140a; font-weight: 700; }
+  button.buydown { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 700; }
   button:disabled { opacity: 0.5; cursor: default; }
-  select, input[type="text"], input[type="password"] { font: inherit; padding: 7px 9px; border: 1px solid #b9b9b2; background: #fff; margin: 4px 6px 4px 0; font-size: 13px; }
+  select, input[type="text"], input[type="password"] { font: inherit; padding: 8px 10px; border: 1px solid #2a3552; background: #0d1322; color: #f2f5ff; border-radius: 10px; margin: 4px 6px 4px 0; font-size: 13px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e2e0d8; }
-  th { background: #f7f7f2; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
-  .muted { color: #6b6a62; font-size: 13px; }
-  .ok { color: #1e6b34; }
-  .warn { color: #8a5a00; }
-  .bad { color: #a11a1a; }
-  code { background: #f0f0ea; padding: 1px 5px; font-size: 0.92em; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #1e2740; }
+  th { background: #0d1322; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
+  .muted { color: #8a94a8; font-size: 13px; }
+  .ok { color: #22c55e; }
+  .warn { color: #f59e0b; }
+  .bad { color: #ef4444; }
+  code { background: #0d1322; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
   ul { padding-left: 20px; }
   li { margin: 4px 0; }
-  .legend { font-size: 12px; color: #6b6a62; margin: 6px 0 0 0; }
+  .legend { font-size: 12px; color: #8a94a8; margin: 6px 0 0 0; }
   .legend span { display: inline-block; margin-right: 14px; }
   .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-  @media (max-width: 720px) {
-    .row2, .split { grid-template-columns: 1fr; }
-    .sidestats { border-left: none; padding-left: 0; }
-    .big { font-size: 38px; }
+  @media (max-width: 1100px) {
+    .dash { grid-template-columns: 1fr 1fr; }
+    .row3 { grid-template-columns: 1fr 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .dash, .row2, .row3, .split { grid-template-columns: 1fr; }
+    .big { font-size: 36px; }
     .badge { margin-left: 0; }
   }
 </style>
 </head>
 <body>
+
 <header class="topbar">
-  <div class="brand"><span class="mark">R&middot;V&middot;S</span><span class="brand-text">Bounded LLM Trading Agent &middot; Live on Polymarket BTC 5min</span></div>
+  <div class="brand"><span class="mark">R&middot;V&middot;S</span><span class="brand-text">Bounded LLM Trading Agent</span></div>
+  <span class="navpill active">Dashboard</span>
+  <span class="navpill">Paper Demo</span>
+  <span class="navpill">BTC 5min Up / Down</span>
   <div class="badge">Paper &middot; No Real Money</div>
   <div class="clockbox">Round #<span id="roundLabel">0</span> &nbsp; <span id="utcClock">--:--:-- UTC</span></div>
 </header>
+<div class="ticker">
+  <div class="cell"><span class="k">BTC price</span><b id="tickBtc">--</b></div>
+  <div class="cell"><span class="k">Price to beat</span><b id="tickTarget">--</b></div>
+  <div class="cell"><span class="k">Seconds left</span><b id="tickSecs">--</b></div>
+  <div class="cell"><span class="k">Up</span><b class="up" id="tickUp">--</b></div>
+  <div class="cell"><span class="k">Down</span><b class="down" id="tickDown">--</b></div>
+  <div class="cell"><span class="k">Round</span><b id="tickRound">0</b></div>
+  <div class="cell"><span class="k">UTC clock</span><b id="tickClock">--</b></div>
+</div>
 <main>
   <div class="banner" id="warningBanner">
-    This demo trades with paper money only. It is not financial advice. Results shown here are from a paper simulation, and a paper result is not a prediction of real trading results.
+    This demo is paper trading only. No real money. No wallet. It is not financial advice. Results shown here are from a paper simulation, and a paper result is not a prediction of real trading results.
   </div>
 
-  <div class="row row2">
+  <div class="dash">
     <div class="panel">
-      <h2><span class="dot">&#9679;</span> Live P&amp;L &middot; Paper</h2>
+      <h2><span class="dot">&#9679;</span> Watchlist</h2>
+      <div class="watchrow"><div><span class="sym">BTC/USD</span><span class="note" id="watchBtcNote">BTC 5min, tradable</span></div><span class="px" id="watchBtc">--</span></div>
+      <div class="watchrow"><div><span class="sym">ETH/USD</span><span class="note">Watch only, not traded</span></div><span class="px" id="watchEth">--</span></div>
+      <div class="watchrow"><div><span class="sym">SOL/USD</span><span class="note">Watch only, not traded</span></div><span class="px" id="watchSol">--</span></div>
+      <p class="muted">Only BTC 5min is tradable in this demo. ETH and SOL are shown for watch only, from the public Coinbase ticker when it responds. A dash means no price was fetched, not a price of zero.</p>
+    </div>
+
+    <div class="panel blue">
+      <h2>Portfolio Balance</h2>
       <div class="big" id="paperBalance">$10,000.00</div>
       <div class="bigsub" id="roundsLabel">0 rounds</div>
-      <div class="grid" style="margin-top:12px">
+      <div style="margin-top:12px">
+        <div class="herorow"><span class="k">Staked in open round</span><span class="v" id="heroStaked">$0.00</span></div>
+        <div class="herorow"><span class="k">Wallet</span><span class="v" id="heroWallet">$10,000.00</span></div>
+      </div>
+      <div class="ministats">
         <div class="stat"><div class="label">Realised since start</div><div class="value" id="realisedPnl">$0.00</div></div>
         <div class="stat"><div class="label">Trades</div><div class="value" id="tradesCount">0</div></div>
         <div class="stat"><div class="label">Win rate</div><div class="value" id="winRateStat">--</div><div class="sub">shown after 20 rounds</div></div>
@@ -98,21 +175,81 @@
       </div>
       <p class="muted" id="feedStatus">Starting feed.</p>
     </div>
+
     <div class="panel">
-      <h2><span class="dot">&#9679;</span> Top Wins &middot; Equity</h2>
-      <div class="stat" style="margin-bottom:10px"><div class="label">Best round</div><div class="value" style="font-size:16px" id="topWinLabel">No rounds yet</div></div>
-      <canvas id="equityChart" width="900" height="180"></canvas>
-      <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
+      <h2><span class="dot">&#9679;</span> Pattern Engine &middot; CHOCH</h2>
+      <div class="chartbar">
+        <span class="pair">BTC 5MIN UP/DOWN</span>
+        <span class="livepill">&#9679; Live</span>
+        <button class="tfpill active" type="button">Live</button>
+        <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1d</button>
+        <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1w</button>
+        <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1m</button>
+      </div>
+      <canvas id="patternCanvas" width="900" height="240"></canvas>
+      <div class="ohlc"><span>OPEN <b id="ohlcOpen">--</b></span><span>MAX <b id="ohlcHigh">--</b></span><span>MIN <b id="ohlcLow">--</b></span><span>CLOSE <b id="ohlcClose">--</b></span></div>
+      <div>
+        <span class="signalbox hold" id="patternSignal">HOLD, NO EDGE</span>
+        <span class="muted" id="patternPayout">Projected payout if target hit: --</span>
+      </div>
+      <p class="muted" id="patternNote">Candles are built from the price ticks this page already collects. Markers show where the proposer signal changed: CHOCH when the side flips, BOS when a new signal follows a hold. No decision yet. Press Run one round to make a decision for the current window.</p>
+    </div>
+
+    <div class="colstack">
+      <div class="mkt up">
+        <div class="t">Up &middot; Market</div>
+        <div class="v" id="upMarketPrice">--</div>
+        <div class="s"><span id="upFair">Fair --</span> &middot; <span id="upEdge">Edge --</span></div>
+      </div>
+      <div class="mkt down">
+        <div class="t">Down &middot; Market</div>
+        <div class="v" id="downMarketPrice">--</div>
+        <div class="s"><span id="downFair">Fair --</span> &middot; <span id="downEdge">Edge --</span></div>
+      </div>
+      <div class="poscard">
+        <div class="t">My Positions &middot; Open round</div>
+        <div class="v" id="posTitle">No open round</div>
+        <div class="s" id="posDetail">Run one round, or use Buy Up or Buy Down, to open a paper position for this window.</div>
+        <div style="margin-top:10px"><div class="t">Paper P&amp;L, realised</div><div class="v" id="posPnl">$0.00</div></div>
+      </div>
     </div>
   </div>
 
   <div class="row row3">
     <div class="panel">
+      <h2><span class="dot">&#9679;</span> BTC 5min Pulse &middot; Live</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">Price to beat</div><div class="value" id="targetPrice">--</div><div class="sub" id="windowLabel">--</div></div>
+        <div class="stat"><div class="label">Current price</div><div class="value" id="currentPrice">--</div><div class="sub" id="priceSource">--</div></div>
+        <div class="stat"><div class="label">Seconds left</div><div class="value" id="secondsLeft">--</div><div class="sub">one decision per window</div></div>
+        <div class="upbox"><div class="label">Up</div><div class="value v" id="upPrice">--</div><div class="sub" id="fairUp">Fair value Up: --</div></div>
+        <div class="downbox"><div class="label">Down</div><div class="value v" id="downPrice">--</div><div class="sub" id="fairDown">Fair value Down: --</div></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#8a94a8">Pulse strength</div>
+        <div class="pulsebar"><div id="pulseStrength"></div></div>
+        <span class="muted" id="pulseStrengthLabel">Pulse strength: --</span>
+      </div>
+      <h3>Order book &middot; L2</h3>
+      <p class="muted" id="bookLabel">Order book: top prices from the live market. Depth shown is simulated.</p>
+      <table>
+        <thead><tr><th>Side</th><th>Price</th><th>Size</th></tr></thead>
+        <tbody id="bookBody"><tr><td colspan="3" class="muted">Waiting for market prices.</td></tr></tbody>
+      </table>
+      <div style="margin-top:12px">
+        <button id="buyUpBtn" class="buyup">Buy Up</button>
+        <button id="buyDownBtn" class="buydown">Buy Down</button>
+      </div>
+      <p class="muted">Buy Up or Buy Down asks for that side only. The proposer still checks the edge against the fee, and the veto can still remove the proposal. If the edge does not clear the fee, the page holds and says why.</p>
+      <p class="muted">Price to beat is the BTC price at the open of the window, captured from the public Coinbase ticker. The official Polymarket settlement uses the Chainlink 60-second average at the close, so the demo target is an approximation, not the official settlement price. Up wins if the close is at least the price to beat.</p>
+    </div>
+
+    <div class="panel">
       <h2><span class="dot">&#9679;</span> Relationship Graph Simulation &middot; Proposer Inputs</h2>
       <div class="split">
         <div>
           <canvas id="graphCanvas" width="900" height="260"></canvas>
-          <p class="legend"><span><i class="swatch" style="background:#a11a1a"></i>Bear signal</span><span><i class="swatch" style="background:#6b6a62"></i>Bull signal</span><span><i class="swatch" style="background:#1e6b34"></i>Catalyst</span><span>Dashed line: median path</span></p>
+          <p class="legend"><span><i class="swatch" style="background:#ef4444"></i>Bear signal</span><span><i class="swatch" style="background:#8a94a8"></i>Bull signal</span><span><i class="swatch" style="background:#22c55e"></i>Catalyst</span><span>Dashed line: median path</span></p>
           <p class="muted">This graph visualises the proposer inputs. It is not a separate proven signal. Node positions are generated from a fixed seed, and the counts are counted from the drawn graph.</p>
         </div>
         <div class="sidestats">
@@ -128,47 +265,7 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="row row3">
-    <div class="panel">
-      <h2><span class="dot">&#9679;</span> Pattern Engine &middot; CHOCH</h2>
-      <p class="muted">Candles are built from the price ticks this page already collects. Markers show where the proposer signal changed: CHOCH when the side flips, BOS when a new signal follows a hold.</p>
-      <canvas id="patternCanvas" width="900" height="240"></canvas>
-      <div>
-        <span class="signalbox hold" id="patternSignal">HOLD, NO EDGE</span>
-        <span class="muted" id="patternPayout">Projected payout if target hit: --</span>
-      </div>
-      <p class="muted" id="patternNote">No decision yet. Press Run one round to make a decision for the current window.</p>
-    </div>
-  </div>
-
-  <div class="row row3">
-    <div class="panel">
-      <h2><span class="dot">&#9679;</span> BTC 5min Pulse &middot; Live</h2>
-      <div class="grid">
-        <div class="stat"><div class="label">Price to beat</div><div class="value" id="targetPrice">--</div><div class="sub" id="windowLabel">--</div></div>
-        <div class="stat"><div class="label">Current price</div><div class="value" id="currentPrice">--</div><div class="sub" id="priceSource">--</div></div>
-        <div class="stat"><div class="label">Seconds left</div><div class="value" id="secondsLeft">--</div><div class="sub">one decision per window</div></div>
-        <div class="upbox"><div class="label">Up</div><div class="value v" id="upPrice">--</div><div class="sub" id="fairUp">Fair value Up: --</div></div>
-        <div class="downbox"><div class="label">Down</div><div class="value v" id="downPrice">--</div><div class="sub" id="fairDown">Fair value Down: --</div></div>
-      </div>
-      <div style="margin-top:12px">
-        <div class="label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6b6a62">Pulse strength</div>
-        <div class="pulsebar"><div id="pulseStrength"></div></div>
-        <span class="muted" id="pulseStrengthLabel">Pulse strength: --</span>
-      </div>
-      <h3>Order book &middot; L2</h3>
-      <p class="muted" id="bookLabel">Order book: top prices from the live market. Depth shown is simulated.</p>
-      <table>
-        <thead><tr><th>Side</th><th>Price</th><th>Size</th></tr></thead>
-        <tbody id="bookBody"><tr><td colspan="3" class="muted">Waiting for market prices.</td></tr></tbody>
-      </table>
-      <p class="muted">Price to beat is the BTC price at the open of the window, captured from the public Coinbase ticker. The official Polymarket settlement uses the Chainlink 60-second average at the close, so the demo target is an approximation, not the official settlement price. Up wins if the close is at least the price to beat.</p>
-    </div>
-  </div>
-
-  <div class="row row3">
     <div class="panel">
       <h2>The three parts: proposer, veto, sizing</h2>
       <div class="grid">
@@ -177,12 +274,7 @@
         <div class="stat"><div class="label">S: sizing</div><div class="value" style="font-size:16px" id="sizingOut">No stake yet</div><div class="sub" id="sizingDetail">Stake is capped per round. Fee is checked before any proposal.</div></div>
       </div>
       <p class="muted" id="decisionLine">Press "Run one round" to make a decision for the current window. The decision is resolved when the window closes.</p>
-    </div>
-  </div>
-
-  <div class="row row3">
-    <div class="panel">
-      <h2>Controls</h2>
+      <h3>Controls</h3>
       <button id="runOneBtn">Run one round</button>
       <button id="autoBtn" class="secondary">Start auto-run</button>
       <button id="simBtn" class="secondary">Use simulated feed</button>
@@ -196,7 +288,22 @@
     </div>
   </div>
 
-  <div class="row row3">
+  <div class="row row2">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Round History &middot; Equity</h2>
+      <div class="stat" style="margin-bottom:10px"><div class="label">Best round</div><div class="value" style="font-size:16px" id="topWinLabel">No rounds yet</div></div>
+      <canvas id="equityChart" width="900" height="180"></canvas>
+      <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
+    </div>
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> General Statistics</h2>
+      <canvas id="donutCanvas" width="260" height="260" style="max-width:280px;margin:0 auto"></canvas>
+      <p class="muted" id="donutLegend" style="text-align:center">Wins 0 &nbsp; Losses 0 &nbsp; Holds 0 (holds include vetoed proposals).</p>
+      <p class="muted">The ring splits resolved rounds into wins and losses, plus hold decisions, counted from the round log and the decisions made on this page. Before any round it shows 0 rounds, with an empty ring.</p>
+    </div>
+  </div>
+
+  <div class="row">
     <div class="panel">
       <h2>LLM veto: optional, bring your own key</h2>
       <p class="muted">By default the demo runs rules-only, with no model call. If you add a key, the demo asks the model one question per proposed trade: approve or veto, with a short rationale. The model cannot add a trade and cannot change the stake. If the model call fails, the trade is vetoed. That is fail closed, and it differs from the original repo in the article, where a call error defaulted to approve. Your key is stored only in this browser, in localStorage, and is sent only to the provider you choose. Nothing is sent to any other service.</p>
@@ -216,7 +323,7 @@
     </div>
   </div>
 
-  <div class="row row3">
+  <div class="row">
     <div class="panel">
       <h2>Round log</h2>
       <table>
@@ -226,7 +333,7 @@
     </div>
   </div>
 
-  <div class="row row3">
+  <div class="row" id="mapping">
     <div class="panel">
       <h2>How it maps to the article</h2>
       <ul>
@@ -246,7 +353,9 @@
     </div>
   </div>
 </main>
+
 <script>
+
 "use strict";
 // Bounded LLM trading agent, paper demo.
 // No real money, no wallet, no keys stored in this file.
@@ -276,12 +385,18 @@ var state = {
   simPrice: 75000,
   liveOk: false,
   lastTick: null,
+  ethPrice: null,
+  solPrice: null,
+  holdCount: 0,
+  vetoCount: 0,
   priceHistory: [],
   signalEvents: [],
   lastDecision: null,
   prevSignalSide: null,
   graph: null
 };
+
+var forcedSide = null;
 
 function $(id) { return document.getElementById(id); }
 function fmtUsd(n) { return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); }
@@ -402,6 +517,14 @@ async function fetchLiveMarket() {
         state.downPrice = parseFloat(prices[1]);
       }
     }
+    try {
+      var ethTick = await fetch("https://api.exchange.coinbase.com/products/ETH-USD/ticker");
+      if (ethTick.ok) { var ethData = await ethTick.json(); var ep = parseFloat(ethData.price); if (isFinite(ep) && ep > 0) state.ethPrice = ep; }
+    } catch (e2) {}
+    try {
+      var solTick = await fetch("https://api.exchange.coinbase.com/products/SOL-USD/ticker");
+      if (solTick.ok) { var solData = await solTick.json(); var sp = parseFloat(solData.price); if (isFinite(sp) && sp > 0) state.solPrice = sp; }
+    } catch (e2) {}
     var tick = await fetch("https://api.exchange.coinbase.com/products/BTC-USD/ticker");
     if (!tick.ok) throw new Error("Coinbase request failed");
     var data = await tick.json();
@@ -435,6 +558,8 @@ function simTick() {
   var misprice = (simRand() - 0.5) * 0.12;
   state.upPrice = Math.min(0.98, Math.max(0.02, f + misprice));
   state.downPrice = 1 - state.upPrice;
+  state.ethPrice = null;
+  state.solPrice = null;
 }
 
 function secondsLeft() {
@@ -509,9 +634,133 @@ function renderMarket() {
     $("pulseStrengthLabel").textContent = "Pulse strength: --";
   }
   renderBook();
+  renderTicker();
+  renderWatchlist();
+  renderPositions();
+  renderOhlc();
+  drawDonut();
   drawChart();
   drawGraph();
   drawPattern();
+}
+
+
+function renderTicker() {
+  $("tickBtc").textContent = fmtPrice(state.price);
+  $("tickTarget").textContent = fmtPrice(state.target);
+  $("tickSecs").textContent = String(secondsLeft());
+  $("tickUp").textContent = state.upPrice == null ? "--" : state.upPrice.toFixed(2);
+  $("tickDown").textContent = state.downPrice == null ? "--" : state.downPrice.toFixed(2);
+  $("tickRound").textContent = String(state.rounds.length);
+  var now = new Date();
+  $("tickClock").textContent = now.toISOString().substr(11, 8) + " UTC";
+}
+
+function renderWatchlist() {
+  $("watchBtc").textContent = fmtPrice(state.price);
+  if (state.price != null && state.target != null) {
+    $("watchBtcNote").textContent = state.price >= state.target ? "Above target, BTC 5min tradable" : "Below target, BTC 5min tradable";
+    $("watchBtcNote").className = state.price >= state.target ? "ok" : "bad";
+  } else {
+    $("watchBtcNote").textContent = "BTC 5min, tradable";
+    $("watchBtcNote").className = "muted";
+  }
+  $("watchEth").textContent = fmtPrice(state.ethPrice);
+  $("watchSol").textContent = fmtPrice(state.solPrice);
+}
+
+function renderPositions() {
+  var staked = state.pending ? state.pending.stake : 0;
+  $("heroStaked").textContent = fmtUsd(staked);
+  $("heroWallet").textContent = fmtUsd(state.balance - staked);
+  var f = currentFair();
+  if (state.upPrice != null && f != null) {
+    $("upMarketPrice").textContent = state.upPrice.toFixed(2);
+    $("upFair").textContent = "Fair " + f.toFixed(3);
+    var ue = f - state.upPrice;
+    $("upEdge").textContent = "Edge " + (ue >= 0 ? "+" : "") + (ue * 100).toFixed(1) + "c";
+    $("downMarketPrice").textContent = state.downPrice.toFixed(2);
+    $("downFair").textContent = "Fair " + (1 - f).toFixed(3);
+    var de = (1 - f) - state.downPrice;
+    $("downEdge").textContent = "Edge " + (de >= 0 ? "+" : "") + (de * 100).toFixed(1) + "c";
+  } else {
+    $("upMarketPrice").textContent = "--";
+    $("upFair").textContent = "Fair --";
+    $("upEdge").textContent = "Edge --";
+    $("downMarketPrice").textContent = "--";
+    $("downFair").textContent = "Fair --";
+    $("downEdge").textContent = "Edge --";
+  }
+  if (state.pending) {
+    var p = state.pending;
+    $("posTitle").textContent = p.side + ", " + p.shares + " shares";
+    $("posDetail").textContent = "Stake " + fmtUsd(p.stake) + ", target " + fmtPrice(p.target) + ", window " + p.window + ". Resolves at the close.";
+  } else {
+    $("posTitle").textContent = "No open round";
+    $("posDetail").textContent = "Run one round, or use Buy Up or Buy Down, to open a paper position for this window.";
+  }
+  $("posPnl").textContent = fmtSignedUsd(state.balance - START_BALANCE);
+}
+
+function renderOhlc() {
+  var h = state.priceHistory;
+  if (h.length === 0) {
+    $("ohlcOpen").textContent = "--";
+    $("ohlcHigh").textContent = "--";
+    $("ohlcLow").textContent = "--";
+    $("ohlcClose").textContent = "--";
+    return;
+  }
+  var prices = h.map(function (p) { return p.price; });
+  $("ohlcOpen").textContent = fmtPrice(prices[0]);
+  $("ohlcHigh").textContent = fmtPrice(Math.max.apply(null, prices));
+  $("ohlcLow").textContent = fmtPrice(Math.min.apply(null, prices));
+  $("ohlcClose").textContent = fmtPrice(prices[prices.length - 1]);
+}
+
+function drawDonut() {
+  var canvas = $("donutCanvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  var wins = 0, losses = 0;
+  state.rounds.forEach(function (r) { if (r.outcome === "win") wins += 1; else losses += 1; });
+  var holds = state.holdCount + state.vetoCount;
+  var total = wins + losses + holds;
+  var cx = w / 2, cy = h / 2, rOuter = 92, rInner = 58;
+  function seg(from, to, colour) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, from, to);
+    ctx.arc(cx, cy, rInner, to, from, true);
+    ctx.closePath();
+    ctx.fillStyle = colour;
+    ctx.fill();
+  }
+  if (total === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOuter, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, rInner, 2 * Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fillStyle = "#1e2740";
+    ctx.fill();
+  } else {
+    var a0 = -Math.PI / 2;
+    var a1 = a0 + (wins / total) * 2 * Math.PI;
+    var a2 = a1 + (losses / total) * 2 * Math.PI;
+    seg(a0, a1, "#22c55e");
+    seg(a1, a2, "#ef4444");
+    seg(a2, a0 + 2 * Math.PI, "#2563eb");
+  }
+  ctx.fillStyle = "#f2f5ff";
+  ctx.font = "bold 26px ui-monospace, Menlo, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(String(total), cx, cy - 2);
+  ctx.fillStyle = "#8a94a8";
+  ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+  ctx.fillText(total === 1 ? "round" : "rounds", cx, cy + 18);
+  ctx.textAlign = "left";
+  $("donutLegend").innerHTML = "Wins " + wins + " &nbsp; Losses " + losses + " &nbsp; Holds " + holds + " (holds include vetoed proposals).";
 }
 
 function drawChart() {
@@ -521,7 +770,7 @@ function drawChart() {
   ctx.clearRect(0, 0, w, h);
   var data = state.equity;
   if (data.length < 2) {
-    ctx.fillStyle = "#6b6a62";
+    ctx.fillStyle = "#8a94a8";
     ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("Equity curve appears after the first resolved round.", 16, 30);
     return;
@@ -529,7 +778,7 @@ function drawChart() {
   var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
   if (max === min) { max = min + 1; }
   var pad = 12;
-  ctx.strokeStyle = "#e2e0d8";
+  ctx.strokeStyle = "#1e2740";
   ctx.lineWidth = 1;
   for (var g = 1; g < 4; g++) {
     var gy = pad + (g / 4) * (h - 2 * pad);
@@ -541,10 +790,24 @@ function drawChart() {
     var y = h - pad - ((v - min) / (max - min)) * (h - 2 * pad);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = "#1e6b34";
+  var grad = ctx.createLinearGradient(0, pad, 0, h - pad);
+  grad.addColorStop(0, "rgba(37, 99, 235, 0.35)");
+  grad.addColorStop(1, "rgba(37, 99, 235, 0.0)");
+  ctx.lineTo(pad + (w - 2 * pad), h - pad);
+  ctx.lineTo(pad, h - pad);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.beginPath();
+  data.forEach(function (v, i) {
+    var x = pad + (i / (data.length - 1)) * (w - 2 * pad);
+    var y = h - pad - ((v - min) / (max - min)) * (h - 2 * pad);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#2563eb";
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = "#6b6a62";
+  ctx.fillStyle = "#8a94a8";
   ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
   ctx.fillText("Equity: " + fmtUsd(data[0]) + " to " + fmtUsd(data[data.length - 1]), 16, 18);
 }
@@ -611,7 +874,7 @@ function drawGraph() {
   });
   // Dashed median path through the three hubs.
   var hubs = [g.nodes[68], g.nodes[69], g.nodes[70]];
-  ctx.strokeStyle = "#1c1c1a";
+  ctx.strokeStyle = "#f2f5ff";
   ctx.lineWidth = 1.5;
   ctx.setLineDash([6, 5]);
   ctx.beginPath();
@@ -621,12 +884,12 @@ function drawGraph() {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(0.98 * w, 0.45 * h); ctx.lineTo(0.965 * w, 0.44 * h); ctx.lineTo(0.965 * w, 0.46 * h); ctx.closePath();
-  ctx.fillStyle = "#1c1c1a"; ctx.fill();
+  ctx.fillStyle = "#f2f5ff"; ctx.fill();
   g.nodes.forEach(function (nd) {
     ctx.beginPath(); ctx.arc(nd.x * w, nd.y * h, nd.r, 0, 2 * Math.PI);
-    if (nd.cls === "bear" || nd.cls === "hubBear") ctx.fillStyle = "#a11a1a";
-    else if (nd.cls === "bull" || nd.cls === "hubBull") ctx.fillStyle = "#6b6a62";
-    else ctx.fillStyle = "#1e6b34";
+    if (nd.cls === "bear" || nd.cls === "hubBear") ctx.fillStyle = "#ef4444";
+    else if (nd.cls === "bull" || nd.cls === "hubBull") ctx.fillStyle = "#8a94a8";
+    else ctx.fillStyle = "#22c55e";
     ctx.fill();
   });
   function hubLabel(nd, text) {
@@ -662,7 +925,7 @@ function drawPattern() {
   ctx.clearRect(0, 0, w, h);
   var candles = buildCandles();
   if (candles.length < 2) {
-    ctx.fillStyle = "#6b6a62";
+    ctx.fillStyle = "#8a94a8";
     ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("Candles appear once price ticks arrive.", 16, 30);
     return;
@@ -678,8 +941,8 @@ function drawPattern() {
   candles.forEach(function (c, i) {
     var x = pad + i * bw + bw / 2;
     var up = c.c >= c.o;
-    ctx.strokeStyle = up ? "#1e6b34" : "#a11a1a";
-    ctx.fillStyle = up ? "#1e6b34" : "#a11a1a";
+    ctx.strokeStyle = up ? "#22c55e" : "#ef4444";
+    ctx.fillStyle = up ? "#22c55e" : "#ef4444";
     ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
     var top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
     ctx.fillRect(x - Math.max(2, bw * 0.3), top, Math.max(4, bw * 0.6), Math.max(1, bot - top));
@@ -687,10 +950,10 @@ function drawPattern() {
     ctx.fillRect(x - Math.max(2, bw * 0.3), h - 14 - vh, Math.max(4, bw * 0.6), vh);
   });
   if (state.target != null) {
-    ctx.strokeStyle = "#1c1c1a"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.strokeStyle = "#f2f5ff"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad, y(state.target)); ctx.lineTo(w - pad, y(state.target)); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#1c1c1a"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillStyle = "#f2f5ff"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("TARGET " + fmtPrice(state.target), w - 150, y(state.target) - 4);
   }
   state.signalEvents.forEach(function (ev) {
@@ -700,10 +963,10 @@ function drawPattern() {
     }
     if (idx < 0) return;
     var x = pad + idx * bw + bw / 2;
-    ctx.fillStyle = "#1c1c1a"; ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillStyle = "#f2f5ff"; ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText(ev.label, x - 18, y(candles[idx].h) - 6);
   });
-  ctx.fillStyle = "#6b6a62"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+  ctx.fillStyle = "#8a94a8"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
   ctx.fillText("Volume: ticks per 10s bucket", pad, h - 2);
 }
 
@@ -821,10 +1084,12 @@ function recordSignalEvent(side) {
 
 async function decide() {
   if (state.price == null || state.target == null) {
+    forcedSide = null;
     $("decisionLine").textContent = "Waiting for the first price and window target.";
     return;
   }
   if (state.pending) {
+    forcedSide = null;
     $("decisionLine").textContent = "A decision is already recorded for this window. It resolves at the close.";
     return;
   }
@@ -834,7 +1099,25 @@ async function decide() {
   var upEdge = fair - (state.upPrice == null ? fair : state.upPrice);
   var downEdge = (1 - fair) - (state.downPrice == null ? (1 - fair) : state.downPrice);
   var side = null, market = null, edge = 0;
-  if (upEdge > downEdge && upEdge > FEE_PER_SHARE) { side = "Up"; market = state.upPrice; edge = upEdge; }
+  if (forcedSide) {
+    var want = forcedSide; forcedSide = null;
+    if (want === "Up" && upEdge > FEE_PER_SHARE) { side = "Up"; market = state.upPrice; edge = upEdge; }
+    else if (want === "Down" && downEdge > FEE_PER_SHARE) { side = "Down"; market = state.downPrice; edge = downEdge; }
+    else {
+      var wantEdge = want === "Up" ? upEdge : downEdge;
+      $("proposerOut").textContent = "Hold";
+      $("proposerDetail").textContent = "You asked for " + want + ", but its edge is " + wantEdge.toFixed(3) + ", which does not clear the " + FEE_PER_SHARE.toFixed(4) + " fee per share.";
+      $("vetoOut").textContent = "Not consulted";
+      $("vetoDetail").textContent = "The veto runs only on buy or sell proposals, never on hold.";
+      $("sizingOut").textContent = "No stake";
+      $("sizingDetail").textContent = "A hold risks nothing.";
+      $("decisionLine").textContent = "Hold: the " + want + " edge does not clear the fee.";
+      state.holdCount += 1;
+      state.lastDecision = { side: "Hold" };
+      renderPatternBox();
+      return;
+    }
+  } else if (upEdge > downEdge && upEdge > FEE_PER_SHARE) { side = "Up"; market = state.upPrice; edge = upEdge; }
   else if (downEdge > FEE_PER_SHARE) { side = "Down"; market = state.downPrice; edge = downEdge; }
   if (!side) {
     $("proposerOut").textContent = "Hold";
@@ -844,6 +1127,7 @@ async function decide() {
     $("sizingOut").textContent = "No stake";
     $("sizingDetail").textContent = "A hold risks nothing.";
     $("decisionLine").textContent = "Hold for this window: no edge clears the fee.";
+    state.holdCount += 1;
     state.lastDecision = { side: "Hold" };
     renderPatternBox();
     return;
@@ -855,6 +1139,7 @@ async function decide() {
     $("proposerOut").textContent = "Hold (" + side + " edge, too small)";
     $("proposerDetail").textContent = "Fair " + fair.toFixed(3) + " gives an edge of " + edge.toFixed(3) + ", but the stake buys fewer than " + MIN_SHARES + " shares, the minimum order size.";
     $("decisionLine").textContent = "Hold: the stake is below the minimum order size of " + MIN_SHARES + " shares.";
+    state.holdCount += 1;
     state.lastDecision = { side: "Hold" };
     renderPatternBox();
     return;
@@ -871,6 +1156,7 @@ async function decide() {
     $("sizingOut").textContent = "No stake";
     $("sizingDetail").textContent = "A veto turns the decision into hold with zero stake.";
     $("decisionLine").textContent = "Vetoed: " + veto.rationale + " No stake was placed.";
+    state.vetoCount += 1;
     state.lastDecision = { side: side, vetoed: true };
     renderPatternBox();
     return;
@@ -894,6 +1180,11 @@ async function decide() {
   recordSignalEvent(side);
   renderPatternBox();
   $("decisionLine").textContent = "Decision recorded for this window: " + side + ", " + shares + " shares, " + fmtUsd(stake) + ". It resolves when the window closes.";
+}
+
+function decideFor(side) {
+  forcedSide = side;
+  decide();
 }
 
 function resolvePending() {
@@ -935,6 +1226,8 @@ async function tick() {
 }
 
 $("runOneBtn").addEventListener("click", function () { decide(); });
+$("buyUpBtn").addEventListener("click", function () { decideFor("Up"); });
+$("buyDownBtn").addEventListener("click", function () { decideFor("Down"); });
 $("autoBtn").addEventListener("click", function () {
   state.auto = !state.auto;
   $("autoBtn").textContent = state.auto ? "Stop auto-run" : "Start auto-run";
@@ -960,10 +1253,15 @@ $("resetBtn").addEventListener("click", function () {
   state.lastDecision = null;
   state.prevSignalSide = null;
   state.signalEvents = [];
+  state.holdCount = 0;
+  state.vetoCount = 0;
+  state.ethPrice = null;
+  state.solPrice = null;
   simRand = mulberry32(42);
   state.simPrice = 75000;
   renderLog();
   renderPatternBox();
+  drawDonut();
   drawChart();
   renderMarket();
   $("decisionLine").textContent = "Paper balance reset to " + fmtUsd(START_BALANCE) + ".";
@@ -1000,10 +1298,12 @@ $("providerSelect").addEventListener("change", function () {
     $("keyStatus").textContent = "A key is saved in this browser for " + savedProvider + ".";
   }
   buildGraph();
+  drawDonut();
   setFeedStatus("Starting feed. Trying the public Polymarket and Coinbase feeds.", "");
   tick();
   setInterval(tick, 2000);
 })();
+
 </script>
 </body>
 </html>
