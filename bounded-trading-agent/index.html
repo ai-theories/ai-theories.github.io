@@ -28,6 +28,10 @@
          monospace data labels, no identical rounded cards) do NOT apply here;
          the brief pins the Kujira look, and the skill says the brief wins.
          Hierarchy comes from color (solid blue hero vs dark panels), not radius.
+   TOP 4 BUILD 2026-12-11: decision journal, open-position mark-to-market,
+         equity drawdown stats, edge alert; synthetic seeded history (24 rounds,
+         seed 42) so the page shows content on first load; LLM key UI removed,
+         veto rules-only in the demo, full LLM veto in the Python repo.
 */
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -162,6 +166,15 @@
   .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
   .skip { position: absolute; left: -9999px; top: 0; background: #2563eb; color: #fff; padding: 10px 14px; border-radius: 0 0 10px 0; z-index: 100; font-size: 13px; }
   .skip:focus { left: 0; }
+  .edgealert { background: rgba(34,197,94,0.12); border: 1px solid #22c55e; color: #22c55e; padding: 10px 14px; border-radius: 12px; margin: 12px 0; font-size: 13px; font-weight: 700; }
+  .edgealert.down { background: rgba(239,68,68,0.12); border-color: #ef4444; color: #ef4444; }
+  .synthbadge { display: inline-block; background: #16244d; border: 1px solid #2563eb; color: #7db3ff; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+  .journal-toggle { background: #161d33; border: 1px solid #2a3552; color: #f2f5ff; border-radius: 8px; padding: 2px 8px; font-size: 12px; min-height: 0; margin: 0; cursor: pointer; }
+  .journal-detail td { white-space: normal; background: #0d1322; color: #c6cede; font-size: 12px; line-height: 1.6; }
+  .journal-detail .jline { display: block; }
+  .posmtm { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px; margin-top: 8px; }
+  .posmtm .k { color: #ffffff; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+  .posmtm .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   @media (min-width: 640px) {
     .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -203,8 +216,9 @@
 </div>
 <main id="main">
   <div class="banner" id="warningBanner">
-    This demo is paper trading only. No real money. No wallet. It is not financial advice. Results shown here are from a paper simulation, and a paper result is not a prediction of real trading results.
+    This demo is paper trading only. No real money. No wallet. It is not financial advice. The round log and equity curve start with 24 seeded synthetic demo rounds so the page shows content on first load. Synthetic demo data is labeled where it appears and is not real trading results or a prediction of real trading results.
   </div>
+  <div class="edgealert" id="edgeAlert" role="status" hidden></div>
 
   <div class="dash">
     <div class="panel">
@@ -269,6 +283,10 @@
         <div class="v" id="posTitle">No open round</div>
         <div class="s" id="posDetail">Run one round, or use Buy Up or Buy Down, to open a paper position for this window.</div>
         <div style="margin-top:10px"><div class="t">Paper P&amp;L, realised</div><div class="v" id="posPnl">$0.00</div></div>
+        <div id="posMtmRows">
+          <div class="posmtm"><span class="k">Current value</span><span class="v" id="posMtmValue">--</span></div>
+          <div class="posmtm"><span class="k">Unrealised P&amp;L</span><span class="v" id="posMtmPnl">--</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -353,8 +371,13 @@
   </div>
   <div class="row row2">
     <div class="panel">
-      <h2><span class="dot">&#9679;</span> Round History &middot; Equity</h2>
+      <h2><span class="dot">&#9679;</span> Round History &middot; Equity<span class="synthbadge">Synthetic demo data</span></h2>
       <div class="stat" style="margin-bottom:10px"><div class="label">Best round</div><div class="value" style="font-size:16px" id="topWinLabel">No rounds yet</div></div>
+      <div class="grid" style="margin-bottom:10px">
+        <div class="stat"><div class="label">Peak balance</div><div class="value" style="font-size:16px" id="peakBalance">--</div></div>
+        <div class="stat"><div class="label">Drawdown from peak</div><div class="value" style="font-size:16px" id="drawdownNow">--</div><div class="sub">computed from this equity series</div></div>
+        <div class="stat"><div class="label">Worst round</div><div class="value" style="font-size:16px" id="worstRound">--</div></div>
+      </div>
       <canvas id="equityChart" width="900" height="180" role="img" aria-label="Equity curve of paper balance across resolved rounds"></canvas>
       <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
     </div>
@@ -362,39 +385,27 @@
       <h2><span class="dot">&#9679;</span> General Statistics</h2>
       <canvas id="donutCanvas" width="260" height="260" style="max-width:280px;margin:0 auto" role="img" aria-label="Ring chart of wins, losses and holds"></canvas>
       <p class="muted" id="donutLegend" style="text-align:center">Wins 0 &nbsp; Losses 0 &nbsp; Holds 0 (holds include vetoed proposals).</p>
-      <p class="muted">The ring splits resolved rounds into wins and losses, plus hold decisions, counted from the round log and the decisions made on this page. Before any round it shows 0 rounds, with an empty ring.</p>
+      <p class="muted">The ring splits resolved rounds into wins and losses, plus hold decisions, counted from the round log and the decisions made on this page. The log starts with 24 seeded synthetic demo rounds, so the ring is filled on first load.</p>
     </div>
   </div>
 
   <div class="row">
     <div class="panel">
-      <h2>LLM veto: optional, bring your own key</h2>
-      <p class="muted">By default the demo runs rules-only, with no model call. If you add a key, the demo asks the model one question per proposed trade: approve or veto, with a short rationale. The model cannot add a trade and cannot change the stake. If the model call fails, the trade is vetoed. That is fail closed, and it differs from the original repo in the article, where a call error defaulted to approve. Your key is stored only in this browser, in localStorage, and is sent only to the provider you choose. Nothing is sent to any other service.</p>
-      <label for="providerSelect">Provider:</label>
-      <select id="providerSelect">
-        <option value="none" selected>None (rules-only)</option>
-        <option value="groq">Groq</option>
-        <option value="openai">OpenAI</option>
-      </select>
-      <label for="modelInput">Model:</label>
-      <input type="text" id="modelInput" value="llama-3.3-70b-versatile" size="28">
-      <label for="apiKeyInput">API key:</label>
-      <input type="password" id="apiKeyInput" placeholder="paste key here, stored only in this browser" size="36">
-      <button id="saveKeyBtn" class="secondary">Save key in this browser</button>
-      <button id="clearKeyBtn" class="secondary">Forget key</button>
-      <span class="muted" id="keyStatus">No key saved.</span>
+      <h2>LLM veto: rules-only in this demo</h2>
+      <p class="muted">This demo runs the veto rules-only, with no model call and no key. The full LLM veto, where a model returns a Boolean and a rationale and a failed call vetoes the trade, lives in the Python repo and in the article. See "How it maps to the article" below.</p>
     </div>
   </div>
 
   <div class="row">
     <div class="panel">
-      <h2>Round log</h2>
+      <h2>Round log<span class="synthbadge">Synthetic demo data</span></h2>
       <div class="tablewrap">
       <table>
         <thead><tr><th>Window</th><th>Target</th><th>Side</th><th>Fair</th><th>Market</th><th>Veto</th><th>Stake</th><th>Outcome</th><th>Balance</th></tr></thead>
         <tbody id="roundLogBody"><tr><td colspan="9" class="muted">No rounds yet.</td></tr></tbody>
       </table>
       </div>
+      <p class="muted">Select Details on a round to open its journal entry: fair value, market price, edge, the veto rationale in full, and the sizing math. Rounds marked synthetic are seeded demo history, not live trades.</p>
     </div>
   </div>
 
@@ -402,9 +413,9 @@
     <div class="panel">
       <h2>How it maps to the article</h2>
       <ul>
-        <li><code>agent/config.py</code>: paper balance, stake cap, fee, and provider are read from settings in this page, not from a prompt.</li>
+        <li><code>agent/config.py</code>: paper balance, stake cap, and fee are read from settings in this page, not from a prompt.</li>
         <li><code>agent/signals.py</code>: the proposer in the article used EMA, RSI, and momentum on spot crypto. This demo uses a fair value for a binary 5-minute contract, from price, target, seconds left, and volatility. The idea is the same: a deterministic rule proposes, and the model does not propose.</li>
-        <li><code>agent/llm.py</code>: the veto in the article returned a Boolean and a rationale. This demo does the same, and it is fail closed on error.</li>
+        <li><code>agent/llm.py</code>: the veto in the article returned a Boolean and a rationale. This demo runs rules-only and records the veto rationale for every round in the decision journal. The full LLM veto, fail closed on error, lives in the Python repo.</li>
         <li><code>agent/strategy.py</code>: the sizing layer caps the stake per round and checks the fee before proposing. The demo caps the stake at the percentage you select, and never lets a round risk more than that.</li>
         <li><code>agent/main.py</code>: the loop in the article ran one cycle per interval and logged it. This page runs one decision per window and logs it in the table above.</li>
         <li><code>agent/logger.py</code>: the article logged orders and equity to files. This page keeps the same record in the round log and the equity curve. The Python repo writes <code>logs/rounds.jsonl</code> and <code>logs/equity.csv</code>.</li>
@@ -412,7 +423,7 @@
       <h3>Two gaps from the article, and how the demo handles them</h3>
       <ul>
         <li>Stop loss, take profit, and gross exposure caps are in the config of the original repo but are not enforced in <code>decide()</code>. This demo does not add stop loss orders either, because a 5-minute binary contract settles at the close. It does enforce a per-round stake cap, so no single round can risk more than the selected percentage of the paper balance.</li>
-        <li>The original repo defaulted to approve when the LLM call failed. This demo vetoes on any LLM error, so a provider outage blocks the trade instead of letting it through.</li>
+        <li>The original repo defaulted to approve when the LLM call failed. The Python repo now vetoes on any LLM error, so a failed call blocks the trade instead of letting it through. This demo runs rules-only, so no model call happens here.</li>
       </ul>
       <p class="muted">Source code for the Python version is in the companion repo, with the same R, V, S structure and the same paper-only rule.</p>
     </div>
@@ -454,6 +465,8 @@ var state = {
   solPrice: null,
   holdCount: 0,
   vetoCount: 0,
+  syntheticCount: 0,
+  journalOpen: {},
   priceHistory: [],
   signalEvents: [],
   lastDecision: null,
@@ -524,6 +537,92 @@ function bestEdge() {
   var downEdge = (1 - f) - state.downPrice;
   if (upEdge >= downEdge) return { side: "Up", edge: upEdge };
   return { side: "Down", edge: downEdge };
+}
+
+// Synthetic demo history: 24 seeded rounds, so the page shows content on
+// first load instead of empty states. Deterministic (seed 42), so every
+// load and every Reset shows the same history. Labeled synthetic wherever
+// it appears. It is not real trading results.
+// Balance rule: the paper balance starts at $10,000, then the 24 synthetic
+// rounds are applied in order. The balance shown on load is the balance
+// after those rounds, not $10,000. Reset regenerates the same history, so
+// it returns to the same end balance.
+var SYNTHETIC_ROUNDS = 24;
+function seedSyntheticHistory() {
+  var rng = mulberry32(42);
+  function gauss() {
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  var now = Date.now();
+  var winSecs = 300;
+  var firstStart = windowStartFor(now, winSecs) - SYNTHETIC_ROUNDS * winSecs;
+  var price = 75000;
+  var balance = START_BALANCE;
+  var rounds = [];
+  var equity = [START_BALANCE];
+  var holds = 0;
+  var i = 0, guard = 0;
+  while (rounds.length < SYNTHETIC_ROUNDS && guard < 120) {
+    guard += 1;
+    var start = firstStart + i * winSecs;
+    i += 1;
+    var open = price;
+    var target = open;
+    var close = open * Math.exp(gauss() * 0.0035);
+    price = close;
+    var midPrice = open * Math.exp(gauss() * 0.002);
+    var vol = open * 0.0002;
+    var fair = fairUp(midPrice, target, 150, vol);
+    var misprice = (rng() - 0.5) * 0.12;
+    var upMkt = Math.min(0.98, Math.max(0.02, fair + misprice));
+    var downMkt = 1 - upMkt;
+    var upEdge = fair - upMkt;
+    var downEdge = (1 - fair) - downMkt;
+    var side = null, market = null, edge = 0;
+    if (upEdge >= downEdge && upEdge > FEE_PER_SHARE) { side = "Up"; market = upMkt; edge = upEdge; }
+    else if (downEdge > FEE_PER_SHARE) { side = "Down"; market = downMkt; edge = downEdge; }
+    if (!side) { holds += 1; continue; }
+    var stakePct = 0.02;
+    var stakeUsd = balance * stakePct;
+    var shares = Math.floor(stakeUsd / market);
+    if (shares < MIN_SHARES) { holds += 1; continue; }
+    var stake = shares * market;
+    var fee = shares * FEE_PER_SHARE;
+    var won = (side === "Up" && close >= target) || (side === "Down" && close < target);
+    var payout = won ? shares * 1 : 0;
+    var result = payout - stake - fee;
+    var balanceBefore = balance;
+    balance = balance + result;
+    var windowLabel = new Date(start * 1000).toISOString().substr(11, 8) + " UTC";
+    rounds.push({
+      id: "syn-" + rounds.length, synthetic: true, window: windowLabel, target: target,
+      side: side, fair: fair, market: market, veto: "rules-only", stake: stake,
+      shares: shares, fee: fee, edge: edge, stakePct: stakePct, balanceBefore: balanceBefore,
+      outcome: won ? "win" : "loss", balance: balance, result: result,
+      rationale: "Rules-only veto passed. Edge " + (edge * 100).toFixed(1) + "c cleared the 1.25c fee per share. Fair Up " + fair.toFixed(3) + ", market " + market.toFixed(2) + "."
+    });
+    equity.push(balance);
+  }
+  // Synthetic price ticks for the last 8 minutes, so the candles and OHLC
+  // show on first load. Ends near the last synthetic close.
+  var ticks = [];
+  var p = price * 0.998;
+  for (var t = 240; t >= 1; t--) {
+    p = p * Math.exp(gauss() * 0.0004);
+    ticks.push({ t: now - t * 2000, price: p });
+  }
+  state.rounds = rounds;
+  state.equity = equity;
+  state.balance = balance;
+  state.syntheticCount = rounds.length;
+  state.holdCount = holds;
+  state.vetoCount = 0;
+  state.priceHistory = ticks;
+  state.simPrice = price;
+  if (state.price == null) state.price = price;
 }
 
 function recordTick() {
@@ -673,14 +772,22 @@ function renderMarket() {
     $("avgEdgeStat").textContent = edgeCount > 0 ? (edgeSum / edgeCount * 100).toFixed(1) + "c" : "--";
     $("topWinLabel").textContent = best.side + " " + best.window + ", " + fmtSignedUsd(best.result);
   }
+  var synthNote = state.syntheticCount > 0 ? " Includes " + state.syntheticCount + " synthetic demo rounds." : "";
   if (n < MIN_ROUNDS_FOR_RATE) {
     $("winRateStat").textContent = "--";
-    $("winRateLine").textContent = n + " rounds. Too few rounds to report a win rate. A win rate is shown only after " + MIN_ROUNDS_FOR_RATE + " rounds.";
+    $("winRateLine").textContent = n + " rounds. Too few rounds to report a win rate. A win rate is shown only after " + MIN_ROUNDS_FOR_RATE + " rounds." + synthNote;
   } else {
     var wins = state.rounds.filter(function (r) { return r.outcome === "win"; }).length;
     $("winRateStat").textContent = (100 * wins / n).toFixed(1) + "%";
-    $("winRateLine").textContent = n + " rounds. Win rate: " + (100 * wins / n).toFixed(1) + "% (" + wins + " wins). Paper balance: " + fmtUsd(state.balance) + ".";
+    $("winRateLine").textContent = n + " rounds. Win rate: " + (100 * wins / n).toFixed(1) + "% (" + wins + " wins). Paper balance: " + fmtUsd(state.balance) + "." + synthNote;
   }
+  var peak = Math.max.apply(null, state.equity);
+  var dd = peak - state.balance;
+  $("peakBalance").textContent = fmtUsd(peak);
+  $("drawdownNow").textContent = dd <= 0 ? "$0.00 (0.0%)" : "-" + fmtUsd(dd) + " (" + (100 * dd / peak).toFixed(1) + "%)";
+  var worst = null;
+  state.rounds.forEach(function (r) { if (worst == null || r.result < worst.result) worst = r; });
+  $("worstRound").textContent = worst ? worst.side + " " + worst.window + ", " + fmtSignedUsd(worst.result) : "--";
   if (f != null) {
     $("graphPUp").textContent = f.toFixed(2);
     $("graphPDown").textContent = (1 - f).toFixed(2);
@@ -702,6 +809,7 @@ function renderMarket() {
   renderTicker();
   renderWatchlist();
   renderPositions();
+  updateEdgeAlert();
   renderOhlc();
   drawDonut();
   drawChart();
@@ -761,9 +869,27 @@ function renderPositions() {
     var p = state.pending;
     $("posTitle").textContent = p.side + ", " + p.shares + " shares";
     $("posDetail").textContent = "Stake " + fmtUsd(p.stake) + ", target " + fmtPrice(p.target) + ", window " + p.window + ". Resolves at the close.";
+    var sidePrice = p.side === "Up" ? state.upPrice : state.downPrice;
+    if (sidePrice == null) {
+      var ff = currentFair();
+      sidePrice = ff == null ? p.market : (p.side === "Up" ? ff : 1 - ff);
+    }
+    var mtmValue = p.shares * sidePrice;
+    var mtmPnl = mtmValue - p.stake - p.fee;
+    $("posMtmRows").style.display = "";
+    $("posMtmValue").textContent = fmtUsd(mtmValue);
+    $("posMtmPnl").textContent = fmtSignedUsd(mtmPnl);
+    $("posMtmPnl").className = "v " + (mtmPnl > 0 ? "ok" : mtmPnl < 0 ? "bad" : "");
   } else {
-    $("posTitle").textContent = "No open round";
-    $("posDetail").textContent = "Run one round, or use Buy Up or Buy Down, to open a paper position for this window.";
+    $("posMtmRows").style.display = "none";
+    var last = state.rounds[state.rounds.length - 1];
+    if (last) {
+      $("posTitle").textContent = "Last round: " + last.side + ", " + last.outcome;
+      $("posDetail").textContent = last.window + ": " + last.shares + " shares, stake " + fmtUsd(last.stake) + ", result " + fmtSignedUsd(last.result) + (last.synthetic ? " (synthetic demo round)." : ".");
+    } else {
+      $("posTitle").textContent = "No open round";
+      $("posDetail").textContent = "Run one round, or use Buy Up or Buy Down, to open a paper position for this window.";
+    }
   }
   $("posPnl").textContent = fmtSignedUsd(state.balance - START_BALANCE);
 }
@@ -870,6 +996,13 @@ function drawChart() {
     var gy = pad + (g / 4) * (h - 2 * pad);
     ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
   }
+  var peakV = Math.max.apply(null, data);
+  var peakY = h - pad - ((peakV - min) / (max - min)) * (h - 2 * pad);
+  ctx.strokeStyle = "#8a94a8"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, peakY); ctx.lineTo(w - pad, peakY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#8a94a8"; ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+  ctx.fillText("Peak " + fmtUsd(peakV), pad + 4, Math.max(14, peakY - 4));
   ctx.beginPath();
   data.forEach(function (v, i) {
     var x = pad + (i / (data.length - 1)) * (w - 2 * pad);
@@ -1078,6 +1211,36 @@ function drawPattern() {
   ctx.fillText("Volume: ticks per 10s bucket", pad, h - 2);
 }
 
+// Edge alert: on every price tick, flag it in the banner and the signal
+// box when the best edge clears the fee. Clears as soon as the edge no
+// longer clears the fee. Never fires while a round is already open.
+function updateEdgeAlert() {
+  var banner = $("edgeAlert");
+  if (state.pending || state.price == null || state.upPrice == null) {
+    banner.hidden = true;
+    return;
+  }
+  var be = bestEdge();
+  if (be && be.edge > FEE_PER_SHARE) {
+    banner.hidden = false;
+    banner.className = "edgealert" + (be.side === "Down" ? " down" : "");
+    banner.textContent = "Edge alert: " + be.side + " edge " + (be.edge >= 0 ? "+" : "") + (be.edge * 100).toFixed(1) + "c clears the 1.25c fee. Press Run one round to act on it.";
+    if (!state.lastDecision || state.lastDecision.side === "Hold") {
+      var box = $("patternSignal");
+      box.textContent = "EDGE " + be.side.toUpperCase() + " " + (be.edge * 100).toFixed(1) + "c";
+      box.className = "signalbox " + (be.side === "Up" ? "up" : "down");
+    }
+  } else {
+    banner.hidden = true;
+    if (!state.lastDecision || state.lastDecision.side === "Hold") {
+      var box2 = $("patternSignal");
+      box2.textContent = "HOLD, NO EDGE";
+      box2.className = "signalbox hold";
+      $("patternPayout").textContent = "Projected payout if target hit: --";
+    }
+  }
+}
+
 function renderPatternBox() {
   var box = $("patternSignal");
   var d = state.lastDecision;
@@ -1129,6 +1292,16 @@ function renderBook() {
   body.innerHTML = asks.map(bookRow).join("") + bids.map(bookRow).join("");
 }
 
+function journalDetailHtml(r) {
+  var lines = [];
+  lines.push("<span class=\"jline\">Fair value Up " + r.fair.toFixed(3) + ", market " + r.market.toFixed(2) + ", edge " + (r.edge >= 0 ? "+" : "") + (r.edge * 100).toFixed(1) + "c. Fee is 1.25c per share.</span>");
+  lines.push("<span class=\"jline\">Veto (" + r.veto + "): " + r.rationale + "</span>");
+  var before = r.balanceBefore != null ? r.balanceBefore : (r.balance - r.result);
+  lines.push("<span class=\"jline\">Sizing: stake " + fmtUsd(r.stake) + " for " + r.shares + " shares at " + r.market.toFixed(2) + ", fee " + fmtUsd(r.fee) + ", capped at " + Math.round((r.stakePct || 0.02) * 100) + "% of balance " + fmtUsd(before) + ".</span>");
+  if (r.synthetic) lines.push("<span class=\"jline\">Synthetic demo round, seeded. Not a live trade.</span>");
+  return lines.join("");
+}
+
 function renderLog() {
   var body = $("roundLogBody");
   if (state.rounds.length === 0) {
@@ -1136,51 +1309,11 @@ function renderLog() {
     return;
   }
   body.innerHTML = state.rounds.slice(-30).reverse().map(function (r) {
-    return "<tr><td>" + r.window + "</td><td>" + fmtPrice(r.target) + "</td><td>" + r.side + "</td><td>" + r.fair.toFixed(3) + "</td><td>" + r.market.toFixed(2) + "</td><td>" + r.veto + "</td><td>" + fmtUsd(r.stake) + "</td><td>" + r.outcome + "</td><td>" + fmtUsd(r.balance) + "</td></tr>";
+    var open = !!state.journalOpen[r.id];
+    var main = "<tr><td><button type=\"button\" class=\"journal-toggle\" data-journal=\"" + r.id + "\" aria-expanded=\"" + (open ? "true" : "false") + "\">" + (open ? "Hide" : "Details") + "</button> " + r.window + (r.synthetic ? " (synthetic)" : "") + "</td><td>" + fmtPrice(r.target) + "</td><td>" + r.side + "</td><td>" + r.fair.toFixed(3) + "</td><td>" + r.market.toFixed(2) + "</td><td>" + r.veto + "</td><td>" + fmtUsd(r.stake) + "</td><td>" + r.outcome + "</td><td>" + fmtUsd(r.balance) + "</td></tr>";
+    var detail = "<tr class=\"journal-detail\"" + (open ? "" : " hidden") + "><td colspan=\"9\">" + journalDetailHtml(r) + "</td></tr>";
+    return main + detail;
   }).join("");
-}
-
-function getKeySettings() {
-  var provider = $("providerSelect").value;
-  var model = $("modelInput").value.trim() || "llama-3.3-70b-versatile";
-  var key = localStorage.getItem("bounded-demo-llm-key") || "";
-  var savedProvider = localStorage.getItem("bounded-demo-llm-provider") || "none";
-  if (provider === "none") provider = savedProvider;
-  return { provider: provider, model: model, key: key };
-}
-
-async function llmVeto(proposal) {
-  var settings = getKeySettings();
-  if (settings.provider === "none" || !settings.key) {
-    return { approved: null, rationale: "Rules-only, no model call." };
-  }
-  var url = settings.provider === "groq"
-    ? "https://api.groq.com/openai/v1/chat/completions"
-    : "https://api.openai.com/v1/chat/completions";
-  var prompt = "You are a veto for a paper trading agent. Proposed trade: " + proposal.side +
-    " on BTC 5-minute Up or Down, fair value " + proposal.fair.toFixed(3) +
-    ", market price " + proposal.market.toFixed(2) +
-    ", stake " + fmtUsd(proposal.stake) + ". Reply with strict JSON only: {\"approve\": true or false, \"rationale\": \"one short sentence\"}. Veto if the edge is thin or the rationale is unclear.";
-  try {
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 8000);
-    var res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + settings.key },
-      body: JSON.stringify({ model: settings.model, temperature: 0.2, messages: [{ role: "user", content: prompt }] }),
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error("Provider returned an error");
-    var data = await res.json();
-    var text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
-    var parsed = JSON.parse(text);
-    if (typeof parsed.approve !== "boolean") throw new Error("Bad veto reply");
-    return { approved: parsed.approve, rationale: String(parsed.rationale || "").slice(0, 200) };
-  } catch (e) {
-    // Fail closed: any LLM error vetoes the trade.
-    return { approved: false, rationale: "LLM error, vetoed. Fail closed." };
-  }
 }
 
 function recordSignalEvent(side) {
@@ -1260,7 +1393,7 @@ async function decide() {
   $("proposerOut").textContent = side + " (edge " + edge.toFixed(3) + ")";
   $("proposerDetail").textContent = "Fair Up " + fair.toFixed(3) + ", market " + market.toFixed(2) + ", edge " + edge.toFixed(3) + " after the fee check.";
   $("decisionLine").textContent = "Proposed " + side + ". Asking the veto.";
-  var veto = await llmVeto({ side: side, fair: fair, market: market, stake: stake });
+  var veto = { approved: null, rationale: "Rules-only veto passed. No model call in this demo." };
   if (veto.approved === false) {
     $("vetoOut").textContent = "Vetoed";
     $("vetoDetail").textContent = veto.rationale;
@@ -1277,7 +1410,7 @@ async function decide() {
     $("vetoDetail").textContent = veto.rationale;
   } else {
     $("vetoOut").textContent = "Rules-only, passed";
-    $("vetoDetail").textContent = "No model call. The veto was not consulted because no key is saved.";
+    $("vetoDetail").textContent = veto.rationale + " The full LLM veto lives in the Python repo and the article.";
   }
   $("sizingOut").textContent = fmtUsd(stake) + " (" + shares + " shares)";
   $("sizingDetail").textContent = "Capped at " + Math.round(stakePct * 100) + "% of balance. Fee " + fmtUsd(fee) + " is included in the result.";
@@ -1285,7 +1418,7 @@ async function decide() {
   state.pending = {
     window: windowLabel, target: state.target, side: side, fair: fair, market: market,
     veto: veto.approved === true ? "approved" : "rules-only", stake: stake, shares: shares,
-    fee: fee, edge: edge
+    fee: fee, edge: edge, rationale: veto.rationale, stakePct: stakePct
   };
   state.lastDecision = { side: side, stake: stake, shares: shares, market: market, fair: fair, fee: fee };
   recordSignalEvent(side);
@@ -1304,11 +1437,14 @@ function resolvePending() {
   var won = (p.side === "Up" && state.price >= p.target) || (p.side === "Down" && state.price < p.target);
   var payout = won ? p.shares * 1 : 0;
   var result = payout - p.stake - p.fee;
+  var balanceBefore = state.balance;
   state.balance = state.balance + result;
   state.rounds.push({
-    window: p.window, target: p.target, side: p.side, fair: p.fair, market: p.market,
-    veto: p.veto, stake: p.stake, outcome: won ? "win" : "loss", balance: state.balance,
-    result: result, edge: p.edge
+    id: "live-" + p.window, synthetic: false, window: p.window, target: p.target,
+    side: p.side, fair: p.fair, market: p.market, veto: p.veto, stake: p.stake,
+    shares: p.shares, fee: p.fee, edge: p.edge, stakePct: p.stakePct,
+    balanceBefore: balanceBefore, outcome: won ? "win" : "loss", balance: state.balance,
+    result: result, rationale: p.rationale
   });
   state.equity.push(state.balance);
   state.pending = null;
@@ -1357,50 +1493,22 @@ $("simBtn").addEventListener("click", function () {
   setFeedStatus("Simulated feed: seeded random walk, seed 42, 30-second windows.", "warn");
 });
 $("resetBtn").addEventListener("click", function () {
-  state.balance = START_BALANCE;
-  state.rounds = [];
-  state.equity = [START_BALANCE];
   state.pending = null;
   state.lastDecision = null;
   state.prevSignalSide = null;
   state.signalEvents = [];
-  state.holdCount = 0;
-  state.vetoCount = 0;
   state.ethPrice = null;
   state.solPrice = null;
   simRand = mulberry32(42);
   state.simPrice = 75000;
+  seedSyntheticHistory();
   renderLog();
   renderPatternBox();
   drawDonut();
   drawChart();
   renderMarket();
-  $("decisionLine").textContent = "Paper balance reset to " + fmtUsd(START_BALANCE) + ".";
+  $("decisionLine").textContent = "Demo reset to the same 24 seeded synthetic rounds. Balance " + fmtUsd(state.balance) + " after synthetic history, from a $10,000 start.";
 });
-$("saveKeyBtn").addEventListener("click", function () {
-  var provider = $("providerSelect").value;
-  var key = $("apiKeyInput").value.trim();
-  if (provider === "none" || !key) {
-    $("keyStatus").textContent = "Choose a provider and paste a key first.";
-    return;
-  }
-  localStorage.setItem("bounded-demo-llm-key", key);
-  localStorage.setItem("bounded-demo-llm-provider", provider);
-  $("apiKeyInput").value = "";
-  $("keyStatus").textContent = "Key saved in this browser for " + provider + ". It is sent only to that provider.";
-});
-$("clearKeyBtn").addEventListener("click", function () {
-  localStorage.removeItem("bounded-demo-llm-key");
-  localStorage.removeItem("bounded-demo-llm-provider");
-  $("providerSelect").value = "none";
-  $("keyStatus").textContent = "No key saved.";
-});
-$("providerSelect").addEventListener("change", function () {
-  var provider = $("providerSelect").value;
-  if (provider === "groq") $("modelInput").value = "llama-3.3-70b-versatile";
-  if (provider === "openai") $("modelInput").value = "gpt-4o-mini";
-});
-
 // Redraw the canvases when their panels change size, so a resize never
 // leaves a stretched or stale drawing behind.
 var redrawScheduled = false;
@@ -1423,12 +1531,23 @@ if (window.ResizeObserver) {
 
 // Restore saved key state on load, without showing the key.
 (function init() {
-  var savedProvider = localStorage.getItem("bounded-demo-llm-provider");
-  if (savedProvider && localStorage.getItem("bounded-demo-llm-key")) {
-    $("providerSelect").value = savedProvider;
-    $("keyStatus").textContent = "A key is saved in this browser for " + savedProvider + ".";
-  }
+  // This demo no longer asks for an LLM key. Remove any key a previous
+  // version saved in this browser.
+  try {
+    localStorage.removeItem("bounded-demo-llm-key");
+    localStorage.removeItem("bounded-demo-llm-provider");
+  } catch (e) {}
+  seedSyntheticHistory();
   buildGraph();
+  $("roundLogBody").addEventListener("click", function (ev) {
+    var btn = ev.target;
+    if (!btn || !btn.getAttribute) return;
+    var id = btn.getAttribute("data-journal");
+    if (id == null) return;
+    state.journalOpen[id] = !state.journalOpen[id];
+    renderLog();
+  });
+  renderLog();
   drawDonut();
   setFeedStatus("Starting feed. Trying the public Polymarket and Coinbase feeds.", "");
   tick();
