@@ -1548,6 +1548,10 @@ if (window.ResizeObserver) {
     renderLog();
   });
   renderLog();
+  // Render the header and positions from the seeded synthetic state now,
+  // so the first paint already shows the post-synthetic balance instead
+  // of the $10,000 placeholder until the first feed tick runs.
+  renderMarket();
   drawDonut();
   setFeedStatus("Starting feed. Trying the public Polymarket and Coinbase feeds.", "");
   tick();
