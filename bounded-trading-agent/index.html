@@ -257,7 +257,8 @@
     </div>
   </div>
 
-  <div class="row row3">
+
+  <div class="row row2">
     <div class="panel">
       <h2><span class="dot">&#9679;</span> BTC 5min Pulse &middot; Live</h2>
       <div class="grid">
@@ -289,28 +290,6 @@
     </div>
 
     <div class="panel">
-      <h2><span class="dot">&#9679;</span> Relationship Graph Simulation &middot; Proposer Inputs</h2>
-      <div class="split">
-        <div>
-          <canvas id="graphCanvas" width="900" height="260"></canvas>
-          <p class="legend"><span><i class="swatch" style="background:#ef4444"></i>Bear signal</span><span><i class="swatch" style="background:#8a94a8"></i>Bull signal</span><span><i class="swatch" style="background:#22c55e"></i>Catalyst</span><span>Dashed line: median path</span></p>
-          <p class="muted">This graph visualises the proposer inputs. It is not a separate proven signal. Node positions are generated from a fixed seed, and the counts are counted from the drawn graph.</p>
-        </div>
-        <div class="sidestats">
-          <div class="rowline"><span class="k">P(Up)</span><span class="v" id="graphPUp">--</span></div>
-          <div class="rowline"><span class="k">P(Down)</span><span class="v" id="graphPDown">--</span></div>
-          <div class="rowline"><span class="k">Edge vs book</span><span class="v" id="graphEdge">--</span></div>
-          <div class="rowline"><span class="k">Confidence</span><span class="v" id="graphConf">--</span></div>
-          <div class="rowline"><span class="k">Nodes</span><span class="v" id="graphNodes">71</span></div>
-          <div class="rowline"><span class="k">Edges</span><span class="v" id="graphEdges">--</span></div>
-          <div class="rowline"><span class="k">Bear paths</span><span class="v" id="graphBear">--</span></div>
-          <div class="rowline"><span class="k">Bull paths</span><span class="v" id="graphBull">--</span></div>
-          <div class="rowline"><span class="k">Paths sim</span><span class="v" id="graphPaths">--</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
       <h2>The three parts: proposer, veto, sizing</h2>
       <div class="grid">
         <div class="stat"><div class="label">R: proposer</div><div class="value" style="font-size:16px" id="proposerOut">No decision yet</div><div class="sub" id="proposerDetail">Fair value is computed from price, target, seconds left, and volatility.</div></div>
@@ -332,6 +311,30 @@
     </div>
   </div>
 
+  <div class="row">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Relationship Graph Simulation &middot; Proposer Inputs</h2>
+      <div class="split">
+        <div>
+          <canvas id="graphCanvas" width="900" height="260"></canvas>
+          <p class="legend"><span><i class="swatch" style="background:#ef4444"></i>Bear signal</span><span><i class="swatch" style="background:#8a94a8"></i>Bull signal</span><span><i class="swatch" style="background:#22c55e"></i>Catalyst</span><span>Dashed line: median path</span></p>
+          <p class="muted">This graph visualises the proposer inputs. It is not a separate proven signal. Node positions are generated from a fixed seed, and the counts are counted from the drawn graph.</p>
+        </div>
+        <div class="sidestats">
+          <div class="rowline"><span class="k">P(Up)</span><span class="v" id="graphPUp">--</span></div>
+          <div class="rowline"><span class="k">P(Down)</span><span class="v" id="graphPDown">--</span></div>
+          <div class="rowline"><span class="k">Edge vs book</span><span class="v" id="graphEdge">--</span></div>
+          <div class="rowline"><span class="k">Confidence</span><span class="v" id="graphConf">--</span></div>
+          <div class="rowline"><span class="k">Nodes</span><span class="v" id="graphNodes">71</span></div>
+          <div class="rowline"><span class="k">Edges</span><span class="v" id="graphEdges">--</span></div>
+          <div class="rowline"><span class="k">Bear paths</span><span class="v" id="graphBear">--</span></div>
+          <div class="rowline"><span class="k">Bull paths</span><span class="v" id="graphBull">--</span></div>
+          <div class="rowline"><span class="k">Paths sim</span><span class="v" id="graphPaths">--</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
   <div class="row row2">
     <div class="panel">
       <h2><span class="dot">&#9679;</span> Round History &middot; Equity</h2>
@@ -962,7 +965,8 @@ function drawGraph() {
   function hubLabel(nd, text) {
     ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
     var tw = ctx.measureText(text).width;
-    var x = nd.x * w - tw / 2 - 5, y = nd.y * h + 18;
+    var x = Math.max(0, Math.min(w - tw - 10, nd.x * w - tw / 2 - 5));
+    var y = Math.max(0, Math.min(h - 18, nd.y * h + 18));
     ctx.fillStyle = "#fbfaf6"; ctx.fillRect(x, y, tw + 10, 16);
     ctx.strokeStyle = "#1c1c1a"; ctx.lineWidth = 1; ctx.strokeRect(x, y, tw + 10, 16);
     ctx.fillStyle = "#1c1c1a"; ctx.fillText(text, x + 5, y + 12);
