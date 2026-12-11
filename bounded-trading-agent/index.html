@@ -74,11 +74,13 @@
   .ministats .stat { background: rgba(13,19,34,0.45); border-color: rgba(255,255,255,0.2); }
   .ministats .stat .value { font-size: clamp(0.95rem, 4vw, 1rem); }
   .ministats .stat .label, .ministats .stat .sub { color: #cfe0ff; }
-  .watchrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 9px 0; border-bottom: 1px solid #1e2740; font-size: 13px; }
+  .watchrow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 0; border-bottom: 1px solid #1e2740; font-size: 13px; }
   .watchrow:last-child { border-bottom: none; }
   .watchrow .sym { font-weight: 700; }
-  .watchrow .px { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; }
+  .watchrow .px { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; white-space: nowrap; }
   .watchrow .note { display: block; font-size: 11px; color: #8a94a8; }
+  .watchrow .note.ok { color: #22c55e; }
+  .watchrow .note.bad { color: #ef4444; }
   .mkt { background: #0d1322; border: 1px solid #1e2740; border-radius: 14px; padding: 12px 14px; min-width: 0; }
   .mkt.up { border-left: 4px solid #22c55e; }
   .mkt.down { border-left: 4px solid #ef4444; }
@@ -94,18 +96,22 @@
   .chartbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .pair { font-weight: 700; font-size: 14px; }
   .livepill { background: #2563eb; color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11px; letter-spacing: 0.08em; white-space: nowrap; }
-  .tfpill { background: #161d33; color: #c6cede; border: 1px solid #1e2740; border-radius: 999px; padding: 5px 11px; font-size: 12px; min-height: 32px; }
+  .tfpill { background: #161d33; color: #c6cede; border: 1px solid #1e2740; border-radius: 999px; padding: 4px 9px; font-size: 11px; min-height: 28px; white-space: nowrap; flex: 0 0 auto; }
+  .tfgroup { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; min-width: 0; }
+  .tfgroup::-webkit-scrollbar { display: none; }
   .tfpill.active { background: #2563eb; border-color: #2563eb; color: #fff; }
   .tfpill:disabled { opacity: 0.45; cursor: default; }
   .ohlc { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #8a94a8; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .ohlc b { color: #f2f5ff; white-space: nowrap; }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .split > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+  .sidestats { display: flex; flex-direction: column; justify-content: space-between; }
   .sidestats .rowline { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px dotted #1e2740; font-size: 13px; }
   .sidestats .rowline .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a94a8; }
   .sidestats .rowline .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; }
   canvas { width: 100%; border: 1px solid #1e2740; background: #0d1322; border-radius: 12px; display: block; }
   #patternCanvas { height: 240px; }
-  #graphCanvas { height: 260px; }
+  #graphCanvas { height: 320px; min-height: 300px; flex: 1 1 auto; }
   #equityChart { height: 180px; }
   #donutCanvas { height: 260px; }
   .signalbox { border: 1px solid #2a3552; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(0.95rem, 4vw, 1rem); font-weight: 700; letter-spacing: 0.04em; display: inline-block; margin: 6px 0; border-radius: 10px; max-width: 100%; overflow-wrap: anywhere; }
@@ -139,8 +145,8 @@
   code { background: #0d1322; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
   ul { padding-left: 20px; }
   li { margin: 4px 0; }
-  .legend { font-size: 12px; color: #8a94a8; margin: 6px 0 0 0; }
-  .legend span { display: inline-block; margin-right: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #8a94a8; margin: 6px 0 0 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; margin-right: 0; }
   .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   @media (min-width: 640px) {
@@ -188,9 +194,9 @@
   <div class="dash">
     <div class="panel">
       <h2><span class="dot">&#9679;</span> Watchlist</h2>
-      <div class="watchrow"><div><span class="sym">BTC/USD</span><span class="note" id="watchBtcNote">BTC 5min, tradable</span></div><span class="px" id="watchBtc">--</span></div>
-      <div class="watchrow"><div><span class="sym">ETH/USD</span><span class="note">Watch only, not traded</span></div><span class="px" id="watchEth">--</span></div>
-      <div class="watchrow"><div><span class="sym">SOL/USD</span><span class="note">Watch only, not traded</span></div><span class="px" id="watchSol">--</span></div>
+      <div class="watchrow"><span class="sym">BTC/USD</span><span class="px" id="watchBtc">--</span><span class="note" id="watchBtcNote">Tradable</span></div>
+      <div class="watchrow"><span class="sym">ETH/USD</span><span class="px" id="watchEth">--</span><span class="note">Watch only</span></div>
+      <div class="watchrow"><span class="sym">SOL/USD</span><span class="px" id="watchSol">--</span><span class="note">Watch only</span></div>
       <p class="muted">Only BTC 5min is tradable in this demo. ETH and SOL are shown for watch only, from the public Coinbase ticker when it responds. A dash means no price was fetched, not a price of zero.</p>
     </div>
 
@@ -217,10 +223,10 @@
       <div class="chartbar">
         <span class="pair">BTC 5MIN UP/DOWN</span>
         <span class="livepill">&#9679; Live</span>
-        <button class="tfpill active" type="button">Live</button>
+        <span class="tfgroup"><button class="tfpill active" type="button">Live</button>
         <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1d</button>
         <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1w</button>
-        <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1m</button>
+        <button class="tfpill" type="button" disabled title="This demo follows the current 5-minute window only">1m</button></span>
       </div>
       <canvas id="patternCanvas" width="900" height="240"></canvas>
       <div class="ohlc"><span>OPEN <b id="ohlcOpen">--</b></span><span>MAX <b id="ohlcHigh">--</b></span><span>MIN <b id="ohlcLow">--</b></span><span>CLOSE <b id="ohlcClose">--</b></span></div>
@@ -699,11 +705,12 @@ function renderTicker() {
 function renderWatchlist() {
   $("watchBtc").textContent = fmtPrice(state.price);
   if (state.price != null && state.target != null) {
-    $("watchBtcNote").textContent = state.price >= state.target ? "Above target, BTC 5min tradable" : "Below target, BTC 5min tradable";
-    $("watchBtcNote").className = state.price >= state.target ? "ok" : "bad";
+    var above = state.price >= state.target;
+    $("watchBtcNote").textContent = above ? "Above target" : "Below target";
+    $("watchBtcNote").className = "note " + (above ? "ok" : "bad");
   } else {
-    $("watchBtcNote").textContent = "BTC 5min, tradable";
-    $("watchBtcNote").className = "muted";
+    $("watchBtcNote").textContent = "Tradable";
+    $("watchBtcNote").className = "note";
   }
   $("watchEth").textContent = fmtPrice(state.ethPrice);
   $("watchSol").textContent = fmtPrice(state.solPrice);
@@ -765,6 +772,11 @@ function fitCanvas(canvas) {
   var dpr = window.devicePixelRatio || 1;
   var w = canvas.clientWidth || canvas.width;
   var h = canvas.clientHeight || canvas.height;
+  // If layout ever hands the canvas a collapsed height (the graph panel
+  // rendered at ~50px in one live check), force the CSS height the design
+  // intends instead of drawing into a sliver.
+  if (h < 120) { canvas.style.height = "320px"; h = 320; }
+  if (w < 120) { w = Math.max(w, 300); }
   var bw = Math.max(1, Math.round(w * dpr));
   var bh = Math.max(1, Math.round(h * dpr));
   if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
@@ -1008,8 +1020,13 @@ function drawPattern() {
     ctx.strokeStyle = "#f2f5ff"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad, y(state.target)); ctx.lineTo(w - pad, y(state.target)); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#f2f5ff"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
-    ctx.fillText("TARGET " + fmtPrice(state.target), w - 150, y(state.target) - 4);
+    ctx.font = "bold 14px ui-monospace, Menlo, Consolas, monospace";
+    var tLabel = "TARGET " + fmtPrice(state.target);
+    var tW = ctx.measureText(tLabel).width;
+    var lx = Math.max(pad, w - pad - tW - 8);
+    var ly = Math.max(0, Math.min(h - 20, y(state.target) - 22));
+    ctx.fillStyle = "rgba(13,19,34,0.92)"; ctx.fillRect(lx - 4, ly, tW + 8, 19);
+    ctx.fillStyle = "#f2f5ff"; ctx.fillText(tLabel, lx, ly + 14);
   }
   state.signalEvents.forEach(function (ev) {
     var idx = -1;
