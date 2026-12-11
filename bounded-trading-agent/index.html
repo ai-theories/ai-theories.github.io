@@ -7,131 +7,243 @@
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #f4f4f0; color: #1c1c1a; line-height: 1.5; }
-  header { background: #1c1c1a; color: #f4f4f0; padding: 20px 24px; }
-  header h1 { margin: 0 0 6px 0; font-size: 24px; }
-  header p { margin: 4px 0; color: #cfcfc8; }
-  header a { color: #9fd3a8; }
-  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px 16px; }
-  .banner { background: #fff3cd; border: 1px solid #d9b84a; padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
-  .panel { background: #ffffff; border: 1px solid #d8d8d2; border-radius: 8px; padding: 16px; margin: 16px 0; }
-  .panel h2 { margin: 0 0 10px 0; font-size: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .stat { background: #f7f7f4; border: 1px solid #e2e2dc; border-radius: 6px; padding: 10px 12px; }
-  .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #66665e; }
-  .stat .value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .sub { font-size: 13px; color: #55554e; }
-  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #1c1c1a; background: #1c1c1a; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; }
-  button.secondary { background: #fff; color: #1c1c1a; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #efede6; color: #1c1c1a; line-height: 1.45; }
+  .num, .stat .value, .big, td, th, .clockbox, .badge { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  header.topbar { background: #1c1c1a; color: #f4f4f0; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark { display: inline-block; border: 1px solid #f4f4f0; padding: 3px 7px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.08em; }
+  .brand-text { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .badge { margin-left: auto; border: 1px solid #9fd3a8; color: #9fd3a8; font-size: 11px; letter-spacing: 0.1em; padding: 4px 8px; text-transform: uppercase; }
+  .clockbox { font-size: 12px; letter-spacing: 0.06em; color: #cfcfc8; }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 14px 48px 14px; }
+  .banner { background: #fff3cd; border: 1px solid #d9b84a; padding: 10px 14px; margin: 12px 0; font-size: 13px; }
+  .panel { background: #fbfaf6; border: 1px solid #d8d5cc; padding: 14px 16px; margin: 0; }
+  .panel h2 { margin: 0 0 4px 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1c1c1a; }
+  .panel h2 .dot { color: #1e6b34; }
+  .panel h3 { margin: 14px 0 6px 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .row { display: grid; gap: 12px; margin: 12px 0; }
+  .row2 { grid-template-columns: 1.25fr 1fr; }
+  .row3 { grid-template-columns: 1fr; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { background: #f7f7f2; border: 1px solid #e2e0d8; padding: 8px 10px; }
+  .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
+  .stat .value { font-size: 20px; font-weight: 700; }
+  .stat .sub { font-size: 12px; color: #6b6a62; }
+  .big { font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+  .bigsub { font-size: 12px; color: #6b6a62; margin-top: 4px; }
+  .split { display: grid; grid-template-columns: 1fr 220px; gap: 14px; }
+  .sidestats { border-left: 1px solid #d8d5cc; padding-left: 14px; }
+  .sidestats .rowline { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dotted #d8d5cc; font-size: 13px; }
+  .sidestats .rowline .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
+  .sidestats .rowline .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+  canvas { width: 100%; border: 1px solid #d8d5cc; background: #fbfaf6; display: block; }
+  .signalbox { border: 1px solid #1c1c1a; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; display: inline-block; margin: 6px 0; }
+  .signalbox.up { border-color: #1e6b34; color: #1e6b34; background: #eef6ee; }
+  .signalbox.down { border-color: #a11a1a; color: #a11a1a; background: #f9eeee; }
+  .signalbox.hold { color: #6b6a62; }
+  .upbox, .downbox { border: 1px solid #d8d5cc; padding: 10px 12px; }
+  .upbox { border-left: 4px solid #1e6b34; }
+  .downbox { border-left: 4px solid #a11a1a; }
+  .upbox .v { color: #1e6b34; }
+  .downbox .v { color: #a11a1a; }
+  .pulsebar { height: 10px; border: 1px solid #d8d5cc; background: #f7f7f2; margin: 6px 0 2px 0; }
+  .pulsebar > div { height: 100%; background: #1c1c1a; width: 0%; }
+  button { font: inherit; padding: 8px 14px; border: 1px solid #1c1c1a; background: #1c1c1a; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; font-size: 13px; }
+  button.secondary { background: #fbfaf6; color: #1c1c1a; }
   button:disabled { opacity: 0.5; cursor: default; }
-  select, input[type="text"], input[type="password"] { font: inherit; padding: 7px 9px; border: 1px solid #b9b9b2; border-radius: 6px; margin: 4px 6px 4px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e2e2dc; font-variant-numeric: tabular-nums; }
-  th { background: #f7f7f4; }
-  canvas { width: 100%; height: 180px; border: 1px solid #e2e2dc; border-radius: 6px; background: #fff; }
-  .muted { color: #55554e; font-size: 14px; }
+  select, input[type="text"], input[type="password"] { font: inherit; padding: 7px 9px; border: 1px solid #b9b9b2; background: #fff; margin: 4px 6px 4px 0; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e2e0d8; }
+  th { background: #f7f7f2; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6a62; }
+  .muted { color: #6b6a62; font-size: 13px; }
   .ok { color: #1e6b34; }
   .warn { color: #8a5a00; }
   .bad { color: #a11a1a; }
-  code { background: #f0f0ea; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  code { background: #f0f0ea; padding: 1px 5px; font-size: 0.92em; }
   ul { padding-left: 20px; }
   li { margin: 4px 0; }
+  .legend { font-size: 12px; color: #6b6a62; margin: 6px 0 0 0; }
+  .legend span { display: inline-block; margin-right: 14px; }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  @media (max-width: 720px) {
+    .row2, .split { grid-template-columns: 1fr; }
+    .sidestats { border-left: none; padding-left: 0; }
+    .big { font-size: 38px; }
+    .badge { margin-left: 0; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Building a Bounded LLM Trading Agent: Live Paper Demo</h1>
-  <p>Paper trading only. No real money. No wallet. No private keys are stored in this page.</p>
-  <p>Companion to the article draft <code>bounded-autonomy-llm-agents-a-structural-safety-architecture.md</code>. The demo adapts the article strategy to Polymarket BTC 5-minute Up or Down markets.</p>
+<header class="topbar">
+  <div class="brand"><span class="mark">R&middot;V&middot;S</span><span class="brand-text">Bounded LLM Trading Agent &middot; Live on Polymarket BTC 5min</span></div>
+  <div class="badge">Paper &middot; No Real Money</div>
+  <div class="clockbox">Round #<span id="roundLabel">0</span> &nbsp; <span id="utcClock">--:--:-- UTC</span></div>
 </header>
 <main>
   <div class="banner" id="warningBanner">
     This demo trades with paper money only. It is not financial advice. Results shown here are from a paper simulation, and a paper result is not a prediction of real trading results.
   </div>
 
-  <div class="panel">
-    <h2>Market: BTC 5-minute Up or Down</h2>
-    <p class="muted" id="feedStatus">Starting feed.</p>
-    <div class="grid">
-      <div class="stat"><div class="label">Price to beat</div><div class="value" id="targetPrice">--</div><div class="sub" id="windowLabel">--</div></div>
-      <div class="stat"><div class="label">Current BTC price</div><div class="value" id="currentPrice">--</div><div class="sub" id="priceSource">--</div></div>
-      <div class="stat"><div class="label">Seconds left in window</div><div class="value" id="secondsLeft">--</div><div class="sub">one decision per window</div></div>
-      <div class="stat"><div class="label">Up price</div><div class="value" id="upPrice">--</div><div class="sub" id="fairUp">Fair value Up: --</div></div>
-      <div class="stat"><div class="label">Down price</div><div class="value" id="downPrice">--</div><div class="sub" id="fairDown">Fair value Down: --</div></div>
-      <div class="stat"><div class="label">Paper balance</div><div class="value" id="paperBalance">$10,000</div><div class="sub" id="roundsLabel">0 rounds</div></div>
+  <div class="row row2">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Live P&amp;L &middot; Paper</h2>
+      <div class="big" id="paperBalance">$10,000.00</div>
+      <div class="bigsub" id="roundsLabel">0 rounds</div>
+      <div class="grid" style="margin-top:12px">
+        <div class="stat"><div class="label">Realised since start</div><div class="value" id="realisedPnl">$0.00</div></div>
+        <div class="stat"><div class="label">Trades</div><div class="value" id="tradesCount">0</div></div>
+        <div class="stat"><div class="label">Win rate</div><div class="value" id="winRateStat">--</div><div class="sub">shown after 20 rounds</div></div>
+        <div class="stat"><div class="label">Best win</div><div class="value" id="bestWinStat">--</div></div>
+        <div class="stat"><div class="label">Avg edge</div><div class="value" id="avgEdgeStat">--</div><div class="sub">fair minus market, cents</div></div>
+      </div>
+      <p class="muted" id="feedStatus">Starting feed.</p>
     </div>
-    <p class="muted">Price to beat is the BTC price at the open of the window, captured from the public Coinbase ticker. The official Polymarket settlement uses the Chainlink 60-second average at the close, so the demo target is an approximation, not the official settlement price. Up wins if the close is at least the price to beat.</p>
-  </div>
-
-  <div class="panel">
-    <h2>The three parts: proposer, veto, sizing</h2>
-    <div class="grid">
-      <div class="stat"><div class="label">R: proposer</div><div class="value" style="font-size:16px" id="proposerOut">No decision yet</div><div class="sub" id="proposerDetail">Fair value is computed from price, target, seconds left, and volatility.</div></div>
-      <div class="stat"><div class="label">V: veto</div><div class="value" style="font-size:16px" id="vetoOut">Rules-only</div><div class="sub" id="vetoDetail">No model call. The veto can only remove a proposal.</div></div>
-      <div class="stat"><div class="label">S: sizing</div><div class="value" style="font-size:16px" id="sizingOut">No stake yet</div><div class="sub" id="sizingDetail">Stake is capped per round. Fee is checked before any proposal.</div></div>
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Top Wins &middot; Equity</h2>
+      <div class="stat" style="margin-bottom:10px"><div class="label">Best round</div><div class="value" style="font-size:16px" id="topWinLabel">No rounds yet</div></div>
+      <canvas id="equityChart" width="900" height="180"></canvas>
+      <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
     </div>
-    <p class="muted" id="decisionLine">Press "Run one round" to make a decision for the current window. The decision is resolved when the window closes.</p>
   </div>
 
-  <div class="panel">
-    <h2>Controls</h2>
-    <button id="runOneBtn">Run one round</button>
-    <button id="autoBtn" class="secondary">Start auto-run</button>
-    <button id="simBtn" class="secondary">Use simulated feed</button>
-    <button id="resetBtn" class="secondary">Reset paper balance</button>
-    <label for="stakeSelect">Stake per round:</label>
-    <select id="stakeSelect">
-      <option value="0.01">1% of balance (max)</option>
-      <option value="0.02" selected>2% of balance (max)</option>
-    </select>
-    <p class="muted">Auto-run makes one decision per window and resolves it at the close. In simulated mode each window is 30 seconds, so rounds complete quickly. In live mode each window is 5 minutes.</p>
+  <div class="row row3">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Relationship Graph Simulation &middot; Proposer Inputs</h2>
+      <div class="split">
+        <div>
+          <canvas id="graphCanvas" width="900" height="260"></canvas>
+          <p class="legend"><span><i class="swatch" style="background:#a11a1a"></i>Bear signal</span><span><i class="swatch" style="background:#6b6a62"></i>Bull signal</span><span><i class="swatch" style="background:#1e6b34"></i>Catalyst</span><span>Dashed line: median path</span></p>
+          <p class="muted">This graph visualises the proposer inputs. It is not a separate proven signal. Node positions are generated from a fixed seed, and the counts are counted from the drawn graph.</p>
+        </div>
+        <div class="sidestats">
+          <div class="rowline"><span class="k">P(Up)</span><span class="v" id="graphPUp">--</span></div>
+          <div class="rowline"><span class="k">P(Down)</span><span class="v" id="graphPDown">--</span></div>
+          <div class="rowline"><span class="k">Edge vs book</span><span class="v" id="graphEdge">--</span></div>
+          <div class="rowline"><span class="k">Confidence</span><span class="v" id="graphConf">--</span></div>
+          <div class="rowline"><span class="k">Nodes</span><span class="v" id="graphNodes">71</span></div>
+          <div class="rowline"><span class="k">Edges</span><span class="v" id="graphEdges">--</span></div>
+          <div class="rowline"><span class="k">Bear paths</span><span class="v" id="graphBear">--</span></div>
+          <div class="rowline"><span class="k">Bull paths</span><span class="v" id="graphBull">--</span></div>
+          <div class="rowline"><span class="k">Paths sim</span><span class="v" id="graphPaths">--</span></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="panel">
-    <h2>LLM veto: optional, bring your own key</h2>
-    <p class="muted">By default the demo runs rules-only, with no model call. If you add a key, the demo asks the model one question per proposed trade: approve or veto, with a short rationale. The model cannot add a trade and cannot change the stake. If the model call fails, the trade is vetoed. That is fail closed, and it differs from the original repo in the article, where a call error defaulted to approve. Your key is stored only in this browser, in localStorage, and is sent only to the provider you choose. Nothing is sent to any other service.</p>
-    <label for="providerSelect">Provider:</label>
-    <select id="providerSelect">
-      <option value="none" selected>None (rules-only)</option>
-      <option value="groq">Groq</option>
-      <option value="openai">OpenAI</option>
-    </select>
-    <label for="modelInput">Model:</label>
-    <input type="text" id="modelInput" value="llama-3.3-70b-versatile" size="28">
-    <label for="apiKeyInput">API key:</label>
-    <input type="password" id="apiKeyInput" placeholder="paste key here, stored only in this browser" size="36">
-    <button id="saveKeyBtn" class="secondary">Save key in this browser</button>
-    <button id="clearKeyBtn" class="secondary">Forget key</button>
-    <span class="muted" id="keyStatus">No key saved.</span>
+  <div class="row row3">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> Pattern Engine &middot; CHOCH</h2>
+      <p class="muted">Candles are built from the price ticks this page already collects. Markers show where the proposer signal changed: CHOCH when the side flips, BOS when a new signal follows a hold.</p>
+      <canvas id="patternCanvas" width="900" height="240"></canvas>
+      <div>
+        <span class="signalbox hold" id="patternSignal">HOLD, NO EDGE</span>
+        <span class="muted" id="patternPayout">Projected payout if target hit: --</span>
+      </div>
+      <p class="muted" id="patternNote">No decision yet. Press Run one round to make a decision for the current window.</p>
+    </div>
   </div>
 
-  <div class="panel">
-    <h2>Paper results</h2>
-    <p class="muted" id="winRateLine">0 rounds. Too few rounds to report a win rate. A win rate is shown only after 20 rounds.</p>
-    <canvas id="equityChart" width="900" height="180"></canvas>
-    <h3>Round log</h3>
-    <table>
-      <thead><tr><th>Window</th><th>Target</th><th>Side</th><th>Fair</th><th>Market</th><th>Veto</th><th>Stake</th><th>Outcome</th><th>Balance</th></tr></thead>
-      <tbody id="roundLogBody"><tr><td colspan="9" class="muted">No rounds yet.</td></tr></tbody>
-    </table>
+  <div class="row row3">
+    <div class="panel">
+      <h2><span class="dot">&#9679;</span> BTC 5min Pulse &middot; Live</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">Price to beat</div><div class="value" id="targetPrice">--</div><div class="sub" id="windowLabel">--</div></div>
+        <div class="stat"><div class="label">Current price</div><div class="value" id="currentPrice">--</div><div class="sub" id="priceSource">--</div></div>
+        <div class="stat"><div class="label">Seconds left</div><div class="value" id="secondsLeft">--</div><div class="sub">one decision per window</div></div>
+        <div class="upbox"><div class="label">Up</div><div class="value v" id="upPrice">--</div><div class="sub" id="fairUp">Fair value Up: --</div></div>
+        <div class="downbox"><div class="label">Down</div><div class="value v" id="downPrice">--</div><div class="sub" id="fairDown">Fair value Down: --</div></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#6b6a62">Pulse strength</div>
+        <div class="pulsebar"><div id="pulseStrength"></div></div>
+        <span class="muted" id="pulseStrengthLabel">Pulse strength: --</span>
+      </div>
+      <h3>Order book &middot; L2</h3>
+      <p class="muted" id="bookLabel">Order book: top prices from the live market. Depth shown is simulated.</p>
+      <table>
+        <thead><tr><th>Side</th><th>Price</th><th>Size</th></tr></thead>
+        <tbody id="bookBody"><tr><td colspan="3" class="muted">Waiting for market prices.</td></tr></tbody>
+      </table>
+      <p class="muted">Price to beat is the BTC price at the open of the window, captured from the public Coinbase ticker. The official Polymarket settlement uses the Chainlink 60-second average at the close, so the demo target is an approximation, not the official settlement price. Up wins if the close is at least the price to beat.</p>
+    </div>
   </div>
 
-  <div class="panel">
-    <h2>How it maps to the article</h2>
-    <ul>
-      <li><code>agent/config.py</code>: paper balance, stake cap, fee, and provider are read from settings in this page, not from a prompt.</li>
-      <li><code>agent/signals.py</code>: the proposer in the article used EMA, RSI, and momentum on spot crypto. This demo uses a fair value for a binary 5-minute contract, from price, target, seconds left, and volatility. The idea is the same: a deterministic rule proposes, and the model does not propose.</li>
-      <li><code>agent/llm.py</code>: the veto in the article returned a Boolean and a rationale. This demo does the same, and it is fail closed on error.</li>
-      <li><code>agent/strategy.py</code>: the sizing layer caps the stake per round and checks the fee before proposing. The demo caps the stake at the percentage you select, and never lets a round risk more than that.</li>
-      <li><code>agent/main.py</code>: the loop in the article ran one cycle per interval and logged it. This page runs one decision per window and logs it in the table above.</li>
-      <li><code>agent/logger.py</code>: the article logged orders and equity to files. This page keeps the same record in the round log and the equity curve. The Python repo writes <code>logs/rounds.jsonl</code> and <code>logs/equity.csv</code>.</li>
-    </ul>
-    <h3>Two gaps from the article, and how the demo handles them</h3>
-    <ul>
-      <li>Stop loss, take profit, and gross exposure caps are in the config of the original repo but are not enforced in <code>decide()</code>. This demo does not add stop loss orders either, because a 5-minute binary contract settles at the close. It does enforce a per-round stake cap, so no single round can risk more than the selected percentage of the paper balance.</li>
-      <li>The original repo defaulted to approve when the LLM call failed. This demo vetoes on any LLM error, so a provider outage blocks the trade instead of letting it through.</li>
-    </ul>
-    <p class="muted">Source code for the Python version is in the companion repo, with the same R, V, S structure and the same paper-only rule.</p>
+  <div class="row row3">
+    <div class="panel">
+      <h2>The three parts: proposer, veto, sizing</h2>
+      <div class="grid">
+        <div class="stat"><div class="label">R: proposer</div><div class="value" style="font-size:16px" id="proposerOut">No decision yet</div><div class="sub" id="proposerDetail">Fair value is computed from price, target, seconds left, and volatility.</div></div>
+        <div class="stat"><div class="label">V: veto</div><div class="value" style="font-size:16px" id="vetoOut">Rules-only</div><div class="sub" id="vetoDetail">No model call. The veto can only remove a proposal.</div></div>
+        <div class="stat"><div class="label">S: sizing</div><div class="value" style="font-size:16px" id="sizingOut">No stake yet</div><div class="sub" id="sizingDetail">Stake is capped per round. Fee is checked before any proposal.</div></div>
+      </div>
+      <p class="muted" id="decisionLine">Press "Run one round" to make a decision for the current window. The decision is resolved when the window closes.</p>
+    </div>
+  </div>
+
+  <div class="row row3">
+    <div class="panel">
+      <h2>Controls</h2>
+      <button id="runOneBtn">Run one round</button>
+      <button id="autoBtn" class="secondary">Start auto-run</button>
+      <button id="simBtn" class="secondary">Use simulated feed</button>
+      <button id="resetBtn" class="secondary">Reset paper balance</button>
+      <label for="stakeSelect">Stake per round:</label>
+      <select id="stakeSelect">
+        <option value="0.01">1% of balance (max)</option>
+        <option value="0.02" selected>2% of balance (max)</option>
+      </select>
+      <p class="muted">Auto-run makes one decision per window and resolves it at the close. In simulated mode each window is 30 seconds, so rounds complete quickly. In live mode each window is 5 minutes.</p>
+    </div>
+  </div>
+
+  <div class="row row3">
+    <div class="panel">
+      <h2>LLM veto: optional, bring your own key</h2>
+      <p class="muted">By default the demo runs rules-only, with no model call. If you add a key, the demo asks the model one question per proposed trade: approve or veto, with a short rationale. The model cannot add a trade and cannot change the stake. If the model call fails, the trade is vetoed. That is fail closed, and it differs from the original repo in the article, where a call error defaulted to approve. Your key is stored only in this browser, in localStorage, and is sent only to the provider you choose. Nothing is sent to any other service.</p>
+      <label for="providerSelect">Provider:</label>
+      <select id="providerSelect">
+        <option value="none" selected>None (rules-only)</option>
+        <option value="groq">Groq</option>
+        <option value="openai">OpenAI</option>
+      </select>
+      <label for="modelInput">Model:</label>
+      <input type="text" id="modelInput" value="llama-3.3-70b-versatile" size="28">
+      <label for="apiKeyInput">API key:</label>
+      <input type="password" id="apiKeyInput" placeholder="paste key here, stored only in this browser" size="36">
+      <button id="saveKeyBtn" class="secondary">Save key in this browser</button>
+      <button id="clearKeyBtn" class="secondary">Forget key</button>
+      <span class="muted" id="keyStatus">No key saved.</span>
+    </div>
+  </div>
+
+  <div class="row row3">
+    <div class="panel">
+      <h2>Round log</h2>
+      <table>
+        <thead><tr><th>Window</th><th>Target</th><th>Side</th><th>Fair</th><th>Market</th><th>Veto</th><th>Stake</th><th>Outcome</th><th>Balance</th></tr></thead>
+        <tbody id="roundLogBody"><tr><td colspan="9" class="muted">No rounds yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row row3">
+    <div class="panel">
+      <h2>How it maps to the article</h2>
+      <ul>
+        <li><code>agent/config.py</code>: paper balance, stake cap, fee, and provider are read from settings in this page, not from a prompt.</li>
+        <li><code>agent/signals.py</code>: the proposer in the article used EMA, RSI, and momentum on spot crypto. This demo uses a fair value for a binary 5-minute contract, from price, target, seconds left, and volatility. The idea is the same: a deterministic rule proposes, and the model does not propose.</li>
+        <li><code>agent/llm.py</code>: the veto in the article returned a Boolean and a rationale. This demo does the same, and it is fail closed on error.</li>
+        <li><code>agent/strategy.py</code>: the sizing layer caps the stake per round and checks the fee before proposing. The demo caps the stake at the percentage you select, and never lets a round risk more than that.</li>
+        <li><code>agent/main.py</code>: the loop in the article ran one cycle per interval and logged it. This page runs one decision per window and logs it in the table above.</li>
+        <li><code>agent/logger.py</code>: the article logged orders and equity to files. This page keeps the same record in the round log and the equity curve. The Python repo writes <code>logs/rounds.jsonl</code> and <code>logs/equity.csv</code>.</li>
+      </ul>
+      <h3>Two gaps from the article, and how the demo handles them</h3>
+      <ul>
+        <li>Stop loss, take profit, and gross exposure caps are in the config of the original repo but are not enforced in <code>decide()</code>. This demo does not add stop loss orders either, because a 5-minute binary contract settles at the close. It does enforce a per-round stake cap, so no single round can risk more than the selected percentage of the paper balance.</li>
+        <li>The original repo defaulted to approve when the LLM call failed. This demo vetoes on any LLM error, so a provider outage blocks the trade instead of letting it through.</li>
+      </ul>
+      <p class="muted">Source code for the Python version is in the companion repo, with the same R, V, S structure and the same paper-only rule.</p>
+    </div>
   </div>
 </main>
 <script>
@@ -163,11 +275,17 @@ var state = {
   simSeed: 42,
   simPrice: 75000,
   liveOk: false,
-  lastTick: null
+  lastTick: null,
+  priceHistory: [],
+  signalEvents: [],
+  lastDecision: null,
+  prevSignalSide: null,
+  graph: null
 };
 
 function $(id) { return document.getElementById(id); }
 function fmtUsd(n) { return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); }
+function fmtSignedUsd(n) { var s = n >= 0 ? "+" : "-"; return s + "$" + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); }
 function fmtPrice(n) { return n == null ? "--" : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }); }
 
 // Abramowitz and Stegun approximation for erf, accurate to about 1.5e-7.
@@ -214,6 +332,26 @@ function sigmaPerSecond() {
   return Math.min(Math.max(sig, 0.00005), 0.002);
 }
 
+function currentFair() {
+  if (state.price == null || state.target == null) return null;
+  return fairUp(state.price, state.target, secondsLeft(), state.price * sigmaPerSecond());
+}
+
+function bestEdge() {
+  var f = currentFair();
+  if (f == null || state.upPrice == null || state.downPrice == null) return null;
+  var upEdge = f - state.upPrice;
+  var downEdge = (1 - f) - state.downPrice;
+  if (upEdge >= downEdge) return { side: "Up", edge: upEdge };
+  return { side: "Down", edge: downEdge };
+}
+
+function recordTick() {
+  if (state.price == null) return;
+  state.priceHistory.push({ t: Date.now(), price: state.price });
+  if (state.priceHistory.length > 240) state.priceHistory.shift();
+}
+
 function windowStartFor(nowMs, windowSeconds) {
   return Math.floor(nowMs / 1000 / windowSeconds) * windowSeconds;
 }
@@ -223,6 +361,7 @@ function newWindow(nowMs) {
   state.windowStart = start;
   state.target = state.price;
   state.pending = null;
+  state.lastDecision = null;
   var d = new Date(start * 1000);
   $("windowLabel").textContent = "Window starting " + d.toISOString().substr(11, 8) + " UTC";
 }
@@ -305,15 +444,17 @@ function secondsLeft() {
 }
 
 function renderMarket() {
+  var now = new Date();
+  $("utcClock").textContent = now.toISOString().substr(11, 8) + " UTC";
+  $("roundLabel").textContent = String(state.rounds.length);
   $("targetPrice").textContent = fmtPrice(state.target);
   $("currentPrice").textContent = fmtPrice(state.price);
   $("priceSource").textContent = state.mode === "live" ? "Coinbase ticker" : "Simulated feed, seed 42";
   $("secondsLeft").textContent = String(secondsLeft());
   $("upPrice").textContent = state.upPrice == null ? "--" : state.upPrice.toFixed(2);
   $("downPrice").textContent = state.downPrice == null ? "--" : state.downPrice.toFixed(2);
-  var f = null;
-  if (state.price != null && state.target != null) {
-    f = fairUp(state.price, state.target, secondsLeft(), state.price * sigmaPerSecond());
+  var f = currentFair();
+  if (f != null) {
     $("fairUp").textContent = "Fair value Up: " + f.toFixed(3);
     $("fairDown").textContent = "Fair value Down: " + (1 - f).toFixed(3);
   } else {
@@ -323,12 +464,54 @@ function renderMarket() {
   $("paperBalance").textContent = fmtUsd(state.balance);
   $("roundsLabel").textContent = state.rounds.length + " rounds";
   var n = state.rounds.length;
+  var realised = state.balance - START_BALANCE;
+  $("realisedPnl").textContent = fmtSignedUsd(realised);
+  $("realisedPnl").className = "value " + (realised > 0 ? "ok" : realised < 0 ? "bad" : "");
+  $("tradesCount").textContent = String(n);
+  if (n === 0) {
+    $("bestWinStat").textContent = "--";
+    $("avgEdgeStat").textContent = "--";
+    $("topWinLabel").textContent = "No rounds yet";
+  } else {
+    var best = null;
+    var edgeSum = 0, edgeCount = 0;
+    state.rounds.forEach(function (r) {
+      if (best == null || r.result > best.result) best = r;
+      if (r.edge != null) { edgeSum += r.edge; edgeCount += 1; }
+    });
+    $("bestWinStat").textContent = fmtSignedUsd(best.result);
+    $("avgEdgeStat").textContent = edgeCount > 0 ? (edgeSum / edgeCount * 100).toFixed(1) + "c" : "--";
+    $("topWinLabel").textContent = best.side + " " + best.window + ", " + fmtSignedUsd(best.result);
+  }
   if (n < MIN_ROUNDS_FOR_RATE) {
+    $("winRateStat").textContent = "--";
     $("winRateLine").textContent = n + " rounds. Too few rounds to report a win rate. A win rate is shown only after " + MIN_ROUNDS_FOR_RATE + " rounds.";
   } else {
     var wins = state.rounds.filter(function (r) { return r.outcome === "win"; }).length;
+    $("winRateStat").textContent = (100 * wins / n).toFixed(1) + "%";
     $("winRateLine").textContent = n + " rounds. Win rate: " + (100 * wins / n).toFixed(1) + "% (" + wins + " wins). Paper balance: " + fmtUsd(state.balance) + ".";
   }
+  if (f != null) {
+    $("graphPUp").textContent = f.toFixed(2);
+    $("graphPDown").textContent = (1 - f).toFixed(2);
+    $("graphConf").textContent = (Math.max(f, 1 - f) * 100).toFixed(1) + "%";
+    var be = bestEdge();
+    $("graphEdge").textContent = be == null ? "--" : (be.edge >= 0 ? "+" : "") + (be.edge * 100).toFixed(1) + "c " + be.side;
+    var strength = Math.abs(f - 0.5) * 2;
+    $("pulseStrength").style.width = Math.round(strength * 100) + "%";
+    $("pulseStrengthLabel").textContent = "Pulse strength: " + Math.round(strength * 100) + "% " + (f > 0.55 ? "Up lean" : f < 0.45 ? "Down lean" : "Neutral");
+  } else {
+    $("graphPUp").textContent = "--";
+    $("graphPDown").textContent = "--";
+    $("graphConf").textContent = "--";
+    $("graphEdge").textContent = "--";
+    $("pulseStrength").style.width = "0%";
+    $("pulseStrengthLabel").textContent = "Pulse strength: --";
+  }
+  renderBook();
+  drawChart();
+  drawGraph();
+  drawPattern();
 }
 
 function drawChart() {
@@ -338,14 +521,20 @@ function drawChart() {
   ctx.clearRect(0, 0, w, h);
   var data = state.equity;
   if (data.length < 2) {
-    ctx.fillStyle = "#55554e";
-    ctx.font = "14px sans-serif";
+    ctx.fillStyle = "#6b6a62";
+    ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
     ctx.fillText("Equity curve appears after the first resolved round.", 16, 30);
     return;
   }
   var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
   if (max === min) { max = min + 1; }
   var pad = 12;
+  ctx.strokeStyle = "#e2e0d8";
+  ctx.lineWidth = 1;
+  for (var g = 1; g < 4; g++) {
+    var gy = pad + (g / 4) * (h - 2 * pad);
+    ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
+  }
   ctx.beginPath();
   data.forEach(function (v, i) {
     var x = pad + (i / (data.length - 1)) * (w - 2 * pad);
@@ -355,9 +544,215 @@ function drawChart() {
   ctx.strokeStyle = "#1e6b34";
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = "#55554e";
-  ctx.font = "12px sans-serif";
+  ctx.fillStyle = "#6b6a62";
+  ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
   ctx.fillText("Equity: " + fmtUsd(data[0]) + " to " + fmtUsd(data[data.length - 1]), 16, 18);
+}
+
+// Relationship graph: deterministic nodes and edges from a fixed seed.
+// Counts shown in the side stats are counted from this generated graph.
+function buildGraph() {
+  var rng = mulberry32(1234);
+  function gauss() {
+    var u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  var nodes = [];
+  var i;
+  for (i = 0; i < 34; i++) {
+    nodes.push({ x: 0.20 + gauss() * 0.085, y: 0.50 + gauss() * 0.16, r: 1.5 + rng() * 2.5, cls: "bear" });
+  }
+  for (i = 0; i < 34; i++) {
+    nodes.push({ x: 0.80 + gauss() * 0.085, y: 0.45 + gauss() * 0.16, r: 1.5 + rng() * 2.5, cls: "bull" });
+  }
+  nodes.push({ x: 0.20, y: 0.50, r: 9, cls: "hubBear" });
+  nodes.push({ x: 0.50, y: 0.55, r: 7, cls: "hubCat" });
+  nodes.push({ x: 0.80, y: 0.45, r: 9, cls: "hubBull" });
+  nodes.forEach(function (nd) {
+    nd.x = Math.min(0.97, Math.max(0.03, nd.x));
+    nd.y = Math.min(0.92, Math.max(0.08, nd.y));
+  });
+  var edges = [];
+  for (i = 0; i < nodes.length; i++) {
+    for (var j = i + 1; j < nodes.length; j++) {
+      var dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.16 && rng() < 0.55) edges.push([i, j]);
+    }
+  }
+  var bearPaths = 0, bullPaths = 0;
+  edges.forEach(function (e) {
+    var a = nodes[e[0]].cls, b = nodes[e[1]].cls;
+    if ((a === "bear" || a === "hubBear") && (b === "bear" || b === "hubBear")) bearPaths += 1;
+    if ((a === "bull" || a === "hubBull") && (b === "bull" || b === "hubBull")) bullPaths += 1;
+  });
+  state.graph = { nodes: nodes, edges: edges, bearPaths: bearPaths, bullPaths: bullPaths };
+  $("graphNodes").textContent = String(nodes.length);
+  $("graphEdges").textContent = String(edges.length);
+  $("graphBear").textContent = String(bearPaths);
+  $("graphBull").textContent = String(bullPaths);
+  $("graphPaths").textContent = String(bearPaths + bullPaths);
+}
+
+function drawGraph() {
+  var canvas = $("graphCanvas");
+  if (!canvas || !state.graph) return;
+  var ctx = canvas.getContext("2d");
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  var g = state.graph;
+  ctx.strokeStyle = "#d8d5cc";
+  ctx.lineWidth = 1;
+  g.edges.forEach(function (e) {
+    var a = g.nodes[e[0]], b = g.nodes[e[1]];
+    ctx.beginPath(); ctx.moveTo(a.x * w, a.y * h); ctx.lineTo(b.x * w, b.y * h); ctx.stroke();
+  });
+  // Dashed median path through the three hubs.
+  var hubs = [g.nodes[68], g.nodes[69], g.nodes[70]];
+  ctx.strokeStyle = "#1c1c1a";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.moveTo(0.02 * w, 0.50 * h);
+  ctx.quadraticCurveTo(hubs[0].x * w, hubs[0].y * h, hubs[1].x * w, hubs[1].y * h);
+  ctx.quadraticCurveTo(hubs[2].x * w, hubs[2].y * h, 0.98 * w, 0.45 * h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(0.98 * w, 0.45 * h); ctx.lineTo(0.965 * w, 0.44 * h); ctx.lineTo(0.965 * w, 0.46 * h); ctx.closePath();
+  ctx.fillStyle = "#1c1c1a"; ctx.fill();
+  g.nodes.forEach(function (nd) {
+    ctx.beginPath(); ctx.arc(nd.x * w, nd.y * h, nd.r, 0, 2 * Math.PI);
+    if (nd.cls === "bear" || nd.cls === "hubBear") ctx.fillStyle = "#a11a1a";
+    else if (nd.cls === "bull" || nd.cls === "hubBull") ctx.fillStyle = "#6b6a62";
+    else ctx.fillStyle = "#1e6b34";
+    ctx.fill();
+  });
+  function hubLabel(nd, text) {
+    ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
+    var tw = ctx.measureText(text).width;
+    var x = nd.x * w - tw / 2 - 5, y = nd.y * h + 18;
+    ctx.fillStyle = "#fbfaf6"; ctx.fillRect(x, y, tw + 10, 16);
+    ctx.strokeStyle = "#1c1c1a"; ctx.lineWidth = 1; ctx.strokeRect(x, y, tw + 10, 16);
+    ctx.fillStyle = "#1c1c1a"; ctx.fillText(text, x + 5, y + 12);
+  }
+  hubLabel(g.nodes[68], "BEAR SIGNALS");
+  hubLabel(g.nodes[69], "CATALYST");
+  hubLabel(g.nodes[70], "BULL SIGNALS");
+}
+
+function buildCandles() {
+  var buckets = {};
+  var order = [];
+  state.priceHistory.forEach(function (p) {
+    var k = Math.floor(p.t / 10000);
+    if (!buckets[k]) { buckets[k] = { o: p.price, h: p.price, l: p.price, c: p.price, n: 0 }; order.push(k); }
+    var b = buckets[k];
+    b.h = Math.max(b.h, p.price); b.l = Math.min(b.l, p.price); b.c = p.price; b.n += 1;
+  });
+  return order.slice(-30).map(function (k) { return { t: k * 10000, o: buckets[k].o, h: buckets[k].h, l: buckets[k].l, c: buckets[k].c, n: buckets[k].n }; });
+}
+
+function drawPattern() {
+  var canvas = $("patternCanvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  var candles = buildCandles();
+  if (candles.length < 2) {
+    ctx.fillStyle = "#6b6a62";
+    ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText("Candles appear once price ticks arrive.", 16, 30);
+    return;
+  }
+  var lo = Math.min.apply(null, candles.map(function (c) { return c.l; }));
+  var hi = Math.max.apply(null, candles.map(function (c) { return c.h; }));
+  if (state.target != null) { lo = Math.min(lo, state.target); hi = Math.max(hi, state.target); }
+  if (hi === lo) { hi = lo + 1; }
+  var chartH = h - 60, pad = 10;
+  function y(p) { return pad + (1 - (p - lo) / (hi - lo)) * (chartH - 2 * pad); }
+  var bw = (w - 2 * pad) / candles.length;
+  var maxN = Math.max.apply(null, candles.map(function (c) { return c.n; })) || 1;
+  candles.forEach(function (c, i) {
+    var x = pad + i * bw + bw / 2;
+    var up = c.c >= c.o;
+    ctx.strokeStyle = up ? "#1e6b34" : "#a11a1a";
+    ctx.fillStyle = up ? "#1e6b34" : "#a11a1a";
+    ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
+    var top = y(Math.max(c.o, c.c)), bot = y(Math.min(c.o, c.c));
+    ctx.fillRect(x - Math.max(2, bw * 0.3), top, Math.max(4, bw * 0.6), Math.max(1, bot - top));
+    var vh = (c.n / maxN) * 34;
+    ctx.fillRect(x - Math.max(2, bw * 0.3), h - 14 - vh, Math.max(4, bw * 0.6), vh);
+  });
+  if (state.target != null) {
+    ctx.strokeStyle = "#1c1c1a"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, y(state.target)); ctx.lineTo(w - pad, y(state.target)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#1c1c1a"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText("TARGET " + fmtPrice(state.target), w - 150, y(state.target) - 4);
+  }
+  state.signalEvents.forEach(function (ev) {
+    var idx = -1;
+    for (var i = 0; i < candles.length; i++) {
+      if (ev.t >= candles[i].t && ev.t < candles[i].t + 10000) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var x = pad + idx * bw + bw / 2;
+    ctx.fillStyle = "#1c1c1a"; ctx.font = "bold 11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText(ev.label, x - 18, y(candles[idx].h) - 6);
+  });
+  ctx.fillStyle = "#6b6a62"; ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+  ctx.fillText("Volume: ticks per 10s bucket", pad, h - 2);
+}
+
+function renderPatternBox() {
+  var box = $("patternSignal");
+  var d = state.lastDecision;
+  if (!d) {
+    box.textContent = "HOLD, NO EDGE";
+    box.className = "signalbox hold";
+    $("patternPayout").textContent = "Projected payout if target hit: --";
+    return;
+  }
+  if (d.side === "Hold") {
+    box.textContent = "HOLD, NO EDGE";
+    box.className = "signalbox hold";
+    $("patternPayout").textContent = "Projected payout if target hit: --";
+    return;
+  }
+  if (d.vetoed) {
+    box.textContent = "VETOED, NO STAKE";
+    box.className = "signalbox hold";
+    $("patternPayout").textContent = "Projected payout if target hit: --";
+    return;
+  }
+  box.textContent = d.side === "Up" ? "EXECUTE UP" : "EXECUTE DOWN";
+  box.className = "signalbox " + (d.side === "Up" ? "up" : "down");
+  var winResult = d.shares * 1 - d.stake - d.fee;
+  $("patternPayout").textContent = "Projected payout if target hit: " + fmtSignedUsd(winResult) + " on " + d.shares + " shares.";
+}
+
+function renderBook() {
+  var body = $("bookBody");
+  if (state.upPrice == null || state.downPrice == null) {
+    body.innerHTML = '<tr><td colspan="3" class="muted">Waiting for market prices.</td></tr>';
+    return;
+  }
+  $("bookLabel").textContent = state.mode === "live"
+    ? "Order book: top prices from the live market. Depth shown is simulated."
+    : "Order book: simulated book.";
+  var rng = mulberry32(99);
+  var rows = "";
+  var k;
+  for (k = 5; k >= 1; k--) {
+    rows += "<tr><td class=\"bad\">Ask</td><td>" + (state.upPrice + k * 0.01).toFixed(2) + "</td><td>" + Math.round(20 + rng() * 180) + "</td></tr>";
+  }
+  for (k = 1; k <= 5; k++) {
+    rows += "<tr><td class=\"ok\">Bid</td><td>" + Math.max(0.01, state.upPrice - k * 0.01).toFixed(2) + "</td><td>" + Math.round(20 + rng() * 180) + "</td></tr>";
+  }
+  body.innerHTML = rows;
 }
 
 function renderLog() {
@@ -414,6 +809,16 @@ async function llmVeto(proposal) {
   }
 }
 
+function recordSignalEvent(side) {
+  var label;
+  if (state.prevSignalSide == null) label = "BOS";
+  else if (state.prevSignalSide === side) label = "BOS";
+  else label = "CHOCH";
+  state.prevSignalSide = side;
+  state.signalEvents.push({ t: Date.now(), side: side, label: label });
+  if (state.signalEvents.length > 50) state.signalEvents.shift();
+}
+
 async function decide() {
   if (state.price == null || state.target == null) {
     $("decisionLine").textContent = "Waiting for the first price and window target.";
@@ -439,6 +844,8 @@ async function decide() {
     $("sizingOut").textContent = "No stake";
     $("sizingDetail").textContent = "A hold risks nothing.";
     $("decisionLine").textContent = "Hold for this window: no edge clears the fee.";
+    state.lastDecision = { side: "Hold" };
+    renderPatternBox();
     return;
   }
   var stakePct = parseFloat($("stakeSelect").value);
@@ -448,9 +855,12 @@ async function decide() {
     $("proposerOut").textContent = "Hold (" + side + " edge, too small)";
     $("proposerDetail").textContent = "Fair " + fair.toFixed(3) + " gives an edge of " + edge.toFixed(3) + ", but the stake buys fewer than " + MIN_SHARES + " shares, the minimum order size.";
     $("decisionLine").textContent = "Hold: the stake is below the minimum order size of " + MIN_SHARES + " shares.";
+    state.lastDecision = { side: "Hold" };
+    renderPatternBox();
     return;
   }
   var stake = shares * market;
+  var fee = shares * FEE_PER_SHARE;
   $("proposerOut").textContent = side + " (edge " + edge.toFixed(3) + ")";
   $("proposerDetail").textContent = "Fair Up " + fair.toFixed(3) + ", market " + market.toFixed(2) + ", edge " + edge.toFixed(3) + " after the fee check.";
   $("decisionLine").textContent = "Proposed " + side + ". Asking the veto.";
@@ -461,6 +871,8 @@ async function decide() {
     $("sizingOut").textContent = "No stake";
     $("sizingDetail").textContent = "A veto turns the decision into hold with zero stake.";
     $("decisionLine").textContent = "Vetoed: " + veto.rationale + " No stake was placed.";
+    state.lastDecision = { side: side, vetoed: true };
+    renderPatternBox();
     return;
   }
   if (veto.approved === true) {
@@ -471,13 +883,16 @@ async function decide() {
     $("vetoDetail").textContent = "No model call. The veto was not consulted because no key is saved.";
   }
   $("sizingOut").textContent = fmtUsd(stake) + " (" + shares + " shares)";
-  $("sizingDetail").textContent = "Capped at " + Math.round(stakePct * 100) + "% of balance. Fee " + fmtUsd(shares * FEE_PER_SHARE) + " is included in the result.";
+  $("sizingDetail").textContent = "Capped at " + Math.round(stakePct * 100) + "% of balance. Fee " + fmtUsd(fee) + " is included in the result.";
   var windowLabel = new Date(state.windowStart * 1000).toISOString().substr(11, 8) + " UTC";
   state.pending = {
     window: windowLabel, target: state.target, side: side, fair: fair, market: market,
     veto: veto.approved === true ? "approved" : "rules-only", stake: stake, shares: shares,
-    fee: shares * FEE_PER_SHARE
+    fee: fee, edge: edge
   };
+  state.lastDecision = { side: side, stake: stake, shares: shares, market: market, fair: fair, fee: fee };
+  recordSignalEvent(side);
+  renderPatternBox();
   $("decisionLine").textContent = "Decision recorded for this window: " + side + ", " + shares + " shares, " + fmtUsd(stake) + ". It resolves when the window closes.";
 }
 
@@ -490,7 +905,8 @@ function resolvePending() {
   state.balance = state.balance + result;
   state.rounds.push({
     window: p.window, target: p.target, side: p.side, fair: p.fair, market: p.market,
-    veto: p.veto, stake: p.stake, outcome: won ? "win" : "loss", balance: state.balance
+    veto: p.veto, stake: p.stake, outcome: won ? "win" : "loss", balance: state.balance,
+    result: result, edge: p.edge
   });
   state.equity.push(state.balance);
   state.pending = null;
@@ -504,6 +920,7 @@ async function tick() {
   if (state.windowStart == null) {
     if (state.mode === "live") { await fetchLiveMarket(); }
     if (state.price == null) { simTick(); }
+    recordTick();
     newWindow(now);
   } else if (start !== state.windowStart) {
     resolvePending();
@@ -512,6 +929,7 @@ async function tick() {
   } else {
     if (state.mode === "live") { await fetchLiveMarket(); }
     else { simTick(); }
+    recordTick();
   }
   renderMarket();
 }
@@ -539,9 +957,13 @@ $("resetBtn").addEventListener("click", function () {
   state.rounds = [];
   state.equity = [START_BALANCE];
   state.pending = null;
+  state.lastDecision = null;
+  state.prevSignalSide = null;
+  state.signalEvents = [];
   simRand = mulberry32(42);
   state.simPrice = 75000;
   renderLog();
+  renderPatternBox();
   drawChart();
   renderMarket();
   $("decisionLine").textContent = "Paper balance reset to " + fmtUsd(START_BALANCE) + ".";
@@ -577,6 +999,7 @@ $("providerSelect").addEventListener("change", function () {
     $("providerSelect").value = savedProvider;
     $("keyStatus").textContent = "A key is saved in this browser for " + savedProvider + ".";
   }
+  buildGraph();
   setFeedStatus("Starting feed. Trying the public Polymarket and Coinbase feeds.", "");
   tick();
   setInterval(tick, 2000);
