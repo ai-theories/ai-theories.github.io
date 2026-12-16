@@ -27,7 +27,7 @@
         <div class="card-dots" id="cardDots"></div>
         <button type="button" id="cardNext" aria-label="Next card">›</button>
       </div>
-      <p class="card-hint">Tap a card image to switch accounts. Hovering a card prepares that account summary in the background.</p>
+      <p class="card-hint">Drag the top card sideways, tap a card behind it, or use the arrows. Hovering prepares that account in the background.</p>
     </div>
   </section>
 
@@ -446,7 +446,7 @@ $('guided').addEventListener('click', () => {
 
 function renderCards() {
   $('cardTrack').innerHTML = accounts.map((account, index) =>
-    '<button type="button" class="pay-card ' + account.theme + (index === activeAccountIndex ? ' active' : '') + '" data-account="' + index + '" aria-pressed="' + (index === activeAccountIndex) + '">' +
+    '<button type="button" class="pay-card ' + account.theme + (index === activeAccountIndex ? ' active' : '') + '" data-account="' + index + '" data-depth="' + ((index - activeAccountIndex + accounts.length) % accounts.length) + '" aria-pressed="' + (index === activeAccountIndex) + '" aria-label="' + account.name + ', balance ' + account.balance + '">' +
     '<span class="pay-card-top"><b>' + account.tier + '</b><span>Northwind</span></span>' +
     '<span class="chip" aria-hidden="true"></span>' +
     '<span class="pay-card-number">···· ···· ···· ' + account.last4 + '</span>' +
@@ -491,6 +491,39 @@ function switchAccount(index) {
 }
 $('cardPrev').addEventListener('click', () => switchAccount(activeAccountIndex - 1));
 $('cardNext').addEventListener('click', () => switchAccount(activeAccountIndex + 1));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowRight') switchAccount(activeAccountIndex + 1);
+  if (event.key === 'ArrowLeft') switchAccount(activeAccountIndex - 1);
+});
+/* Wallet stack drag: top card follows pointer, throw past threshold, spring back otherwise */
+let dragState = null;
+$('cardTrack').addEventListener('pointerdown', (event) => {
+  const card = event.target.closest('.pay-card.active');
+  if (!card) return;
+  dragState = { card, startX: event.clientX, dx: 0 };
+  card.setPointerCapture(event.pointerId);
+  card.classList.add('dragging');
+});
+$('cardTrack').addEventListener('pointermove', (event) => {
+  if (!dragState) return;
+  dragState.dx = event.clientX - dragState.startX;
+  dragState.card.style.transform = 'translateX(' + dragState.dx + 'px) rotate(' + (dragState.dx * 0.06) + 'deg)';
+});
+function endDrag() {
+  if (!dragState) return;
+  const { card, dx } = dragState;
+  dragState = null;
+  card.classList.remove('dragging');
+  if (Math.abs(dx) > 90) {
+    card.classList.add('leaving');
+    card.style.transform = 'translateX(' + (dx > 0 ? 520 : -520) + 'px) rotate(' + (dx > 0 ? 18 : -18) + 'deg)';
+    setTimeout(() => { card.style.transform = ''; card.classList.remove('leaving'); switchAccount(activeAccountIndex + (dx > 0 ? 1 : -1)); }, 300);
+  } else {
+    card.style.transform = '';
+  }
+}
+$('cardTrack').addEventListener('pointerup', endDrag);
+$('cardTrack').addEventListener('pointercancel', endDrag);
 renderCards();
 $('moneyOut').textContent = accounts[0].balance;
 render();

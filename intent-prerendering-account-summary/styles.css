@@ -281,3 +281,24 @@ td.num, th.num { text-align:right; }
 .card-dots button { width:12px; height:12px; min-height:12px; padding:0; border-radius:999px; background:#c9c0ab; }
 .card-dots button.active { background:var(--accent); transform:scale(1.25); }
 .card-hint { color:var(--muted); font-size:14px; text-align:center; margin:10px 0 0; }
+
+/* Wallet stack deck: one card front, others peek behind */
+.card-carousel { width:min(480px, 100%); }
+.card-track { position:relative; display:block; aspect-ratio:1.42; }
+.pay-card {
+  position:absolute; inset:0; width:100%; height:auto; aspect-ratio:1.586;
+  opacity:1; transform-origin:center 120%;
+  transition:transform .5s cubic-bezier(.34,1.4,.64,1), opacity .3s ease, box-shadow .3s ease;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab;
+}
+.pay-card[data-depth="0"] { transform:translateY(0) scale(1) rotate(0deg); z-index:3; }
+.pay-card[data-depth="1"] { transform:translateY(18px) scale(.94) rotate(2.5deg); z-index:2; opacity:.92; }
+.pay-card[data-depth="2"] { transform:translateY(36px) scale(.88) rotate(-2.5deg); z-index:1; opacity:.82; }
+.pay-card[data-depth="1"]:hover, .pay-card[data-depth="2"]:hover { opacity:1; }
+.pay-card.active { outline:none; box-shadow:0 32px 64px rgba(20,30,25,.32); }
+.pay-card.dragging { transition:none; cursor:grabbing; }
+.pay-card.leaving { transition:transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s ease; opacity:0; }
+@media (max-width:760px){
+  .card-track { display:block; overflow:visible; padding-bottom:0; }
+  .pay-card { min-width:0; }
+}
