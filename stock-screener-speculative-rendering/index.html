@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Screener — Speculative Rendering Prototype</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Screener<span> prototype</span></div>
+  <div class="topbar-note">Simulated data · delayed quotes · no investment advice</div>
+  <div id="transportBadge" class="badge">transport: …</div>
+</header>
+
+<nav class="presets" id="presets" aria-label="Preset screens"></nav>
+
+<section class="filterbar">
+  <label>Search
+    <input id="search" type="search" placeholder="Symbol or company" autocomplete="off">
+  </label>
+  <label>Sector
+    <select id="sector"><option value="all">All sectors</option></select>
+  </label>
+  <label>Min change %
+    <input id="minChange" type="number" value="-10" step="0.5">
+  </label>
+  <label>Entitlement
+    <select id="entitlement">
+      <option value="signed-out">Signed out</option>
+      <option value="free">Free</option>
+      <option value="paid" selected>Paid</option>
+    </select>
+  </label>
+  <button id="refresh" type="button">Refresh quotes</button>
+  <span id="quoteState" class="muted">Delayed 15 min · manual refresh</span>
+</section>
+
+<div class="tabs" role="tablist" id="columnTabs"></div>
+
+<main class="layout">
+  <section class="table-wrap" id="tableWrap">
+    <table id="screenerTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <p class="muted small" id="resultCount"></p>
+  </section>
+
+  <aside class="panel">
+    <h2>Intent, policy, speculation</h2>
+    <p class="small muted">Right-click a row and hover a menu action, focus or hover a ticker
+      link, narrow the search, or select a row. Selection alone stays below threshold.</p>
+    <label class="check"><input type="checkbox" id="chartRequiresPaid"> Chart workspace requires paid</label>
+    <label class="check"><input type="checkbox" id="prerenderCountsAsDisplay"> Prerender counts as display (license)</label>
+    <label class="check"><input type="checkbox" id="realTimeAllowed" checked> Real-time display allowed</label>
+    <div id="log" aria-live="polite"></div>
+  </aside>
+</main>
+
+<div id="contextMenu" class="context-menu" hidden></div>
+
+<script type="module" src="./js/screener.js"></script>
+</body>
+</html>

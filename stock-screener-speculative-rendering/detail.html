@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbol Detail — Speculative Rendering Prototype</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Symbol detail<span> prototype</span></div>
+  <div class="topbar-note">Simulated data · no investment advice</div>
+  <div id="transportBadge" class="badge">transport: …</div>
+</header>
+
+<main class="detail-layout">
+  <section class="detail-main">
+    <div class="detail-head">
+      <div>
+        <h1 id="title">Symbol</h1>
+        <p class="muted" id="subtitle"></p>
+      </div>
+      <div class="quote-box">
+        <div id="price" class="big-price">$0.00</div>
+        <div id="change" class="muted"></div>
+        <div id="delayLabel" class="delay-label">Delayed by 15 minutes</div>
+      </div>
+    </div>
+    <canvas id="chart" width="920" height="360" aria-label="Simulated price chart"></canvas>
+    <p class="small muted" id="chartNote">Snapshot bars render before activation. Live ticks append after activation.</p>
+  </section>
+
+  <aside class="panel">
+    <h2>Activation and feed</h2>
+    <dl class="metrics">
+      <dt>Document state</dt><dd id="docState">loading</dd>
+      <dt>Snapshot sequence</dt><dd id="snapshotSeq">–</dd>
+      <dt>Snapshot time</dt><dd id="snapshotTime">–</dd>
+      <dt>activationStart</dt><dd id="activationStart">–</dd>
+      <dt>Snapshot age at activation</dt><dd id="snapshotAge">–</dd>
+      <dt>Feed state</dt><dd id="feedState">waiting</dd>
+      <dt>First live tick</dt><dd id="firstTick">–</dd>
+      <dt>Applied / duplicates / gaps</dt><dd id="reconStats">0 / 0 / 0</dd>
+    </dl>
+    <div id="log" aria-live="polite"></div>
+  </aside>
+</main>
+
+<script type="module" src="./js/detail.js"></script>
+</body>
+</html>
