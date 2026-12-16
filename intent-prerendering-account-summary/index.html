@@ -3,36 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intent-Based Prerendering Account Summary Demo</title>
-<meta name="description" content="Live prototype: Signals-style state, Prompt API intent classification, policy validation, and Speculation Rules prerendering for an account summary.">
+<title>Account Summary · Intent Prerendering Demo</title>
+<meta name="description" content="An account summary page with a floating behind-the-scenes panel showing intent prediction, policy checks, document prerendering, and dynamic component prerendering.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
-  <div class="brand">ai<span>-theories</span> live demo</div>
-  <div class="badge">Simulated account data · No real account</div>
+  <div class="brand">Northwind <span>Bank</span></div>
+  <div class="badge">Simulated account · Demo data only</div>
 </header>
-<main>
-  <h1>Intent-Based Prerendering for an Account Summary</h1>
-  <p class="lede">This demo shows one idea: the page guesses which document you will open next, checks that guess, and asks Chrome to render that document in the background before you click. When you do click, the page is already rendered.</p>
 
-  <section class="card steps" aria-label="How to try this demo">
-    <h2>Try it in four steps</h2>
-    <ol class="step-list">
-      <li id="step1"><strong>1. Pick a category</strong><span>For example, Dining. This is component state.</span></li>
-      <li id="step2"><strong>2. Click a transaction row</strong><span>Selection tells the page which detail document matters.</span></li>
-      <li id="step3"><strong>3. Hover Transaction detail</strong><span>Hover is the intent signal. Watch the right panel.</span></li>
-      <li id="step4"><strong>4. Click Transaction detail</strong><span>The destination shows whether it was prerendered.</span></li>
-    </ol>
-    <button id="guided" type="button">Run the guided example for me</button>
-    <p class="status-line" id="plainStatus" aria-live="polite">Waiting for step 1: pick a category, or run the guided example.</p>
+<main class="account-page">
+  <section class="account-hero">
+    <div>
+      <p class="account-label">Everyday Checking ····4821</p>
+      <h1>Account summary</h1>
+      <p class="lede">December 2026 activity. Filter by category, select a transaction, and use the actions below. The small floating panel in the corner shows what the page is preparing in the background.</p>
+    </div>
+    <div class="balance-card">
+      <span>Available balance</span>
+      <strong>$12,480.36</strong>
+      <small>Updated just now · Simulated</small>
+    </div>
   </section>
 
-  <div class="grid">
-    <section class="card" aria-label="Account summary">
-      <h2>Account summary</h2>
-      <div class="controls">
-        <label>Category
+  <section class="summary-strip" aria-label="Monthly summary">
+    <div><span>Money in</span><strong class="positive">+$4,250.00</strong></div>
+    <div><span>Money out</span><strong id="moneyOut">-$989.25</strong></div>
+    <div><span>Visible total</span><strong id="total">$0.00</strong></div>
+    <div><span>Selected</span><strong id="selectedLabel">None</strong></div>
+  </section>
+
+  <div class="account-grid">
+    <section class="card transactions-card" aria-label="Transactions">
+      <div class="card-head">
+        <h2>Transactions</h2>
+        <label class="filter-label">Category
           <select id="category">
             <option value="all">All categories</option>
             <option value="dining">Dining</option>
@@ -41,47 +47,130 @@
             <option value="software">Software</option>
           </select>
         </label>
+      </div>
+      <p class="muted" id="summaryLine"></p>
+      <table>
+        <thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th class="num">Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <h2 class="actions-title">What would you like to do?</h2>
+      <div class="actions" id="actions">
+        <a class="action" data-route="transaction-detail" href="transaction.html?id=tx-1001"><strong>Transaction detail</strong><span>Receipt, status, and merchant details.</span></a>
+        <a class="action" data-route="category-breakdown" href="breakdown.html?category=all"><strong>Category breakdown</strong><span>Spending grouped by category.</span></a>
+        <a class="action" data-route="statement-export" href="export.html"><strong>Statement export</strong><span>Download options for December.</span></a>
+        <a class="action" data-route="dispute-form" href="dispute.html?id=tx-1001"><strong>Dispute a charge</strong><span>Start a dispute for the selected item.</span></a>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="card dynamic-card" aria-label="Prepared for you">
+        <div class="card-head">
+          <h2>Prepared for you</h2>
+          <span class="pill" id="dynamicState">Waiting for intent</span>
+        </div>
+        <p class="muted">As you browse, the page prepares the component you are most likely to open next. It renders off-screen first, then swaps in instantly when you ask for it.</p>
+        <div class="component-tabs" role="tablist" aria-label="Dynamic components">
+          <button type="button" data-component="insight">Spending insight</button>
+          <button type="button" data-component="receipt">Receipt preview</button>
+          <button type="button" data-component="chart">Category chart</button>
+          <button type="button" data-component="export">Export options</button>
+          <button type="button" data-component="dispute">Dispute helper</button>
+          <button type="button" data-component="budget">Budget check</button>
+        </div>
+        <div id="dynamicSlot" class="dynamic-slot">
+          <p class="muted">Hover or focus a component tab, select a transaction, or change the category. The predicted component will be prepared here.</p>
+        </div>
+        <p class="render-note" id="renderNote">No component prepared yet.</p>
+      </section>
+
+      <section class="card use-cases" aria-label="Intent use cases">
+        <h2>Try these intent paths</h2>
+        <button type="button" class="scenario" data-scenario="receipt">Select dining, then open receipt</button>
+        <button type="button" class="scenario" data-scenario="chart">Explore categories, then chart</button>
+        <button type="button" class="scenario" data-scenario="export">Filter twice, then export</button>
+        <button type="button" class="scenario" data-scenario="dispute">Select travel, then dispute</button>
+        <button type="button" class="scenario" data-scenario="budget">Check budget after groceries</button>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- Behind the scenes: minimized floating devtool -->
+<div class="devtool" id="devtool">
+  <button class="devtool-bar" id="devtoolToggle" type="button" aria-expanded="false" aria-controls="devtoolPanel">
+    <span class="devtool-title">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Behind the scenes
+    </span>
+    <span class="devtool-icons" aria-label="Live counters">
+      <span class="dev-icon" title="Intent events recorded">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <b class="badge-num" id="badgeEvents">0</b>
+      </span>
+      <span class="dev-icon" title="Prediction confidence">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.8-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <b class="badge-num" id="badgeConfidence">0%</b>
+      </span>
+      <span class="dev-icon" title="Documents prerendered">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <b class="badge-num" id="badgeRules">0</b>
+      </span>
+      <span class="dev-icon" title="Components prepared off-screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 7h5a3 3 0 013 3v1M11 17H6a3 3 0 01-3-3v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <b class="badge-num" id="badgeComponents">0</b>
+      </span>
+      <span class="dev-progress" title="Confidence progress">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="ring-bg" cx="18" cy="18" r="15.5"></circle>
+          <circle class="ring-fg" id="confidenceRing" cx="18" cy="18" r="15.5"></circle>
+        </svg>
+      </span>
+    </span>
+    <span class="devtool-chevron" aria-hidden="true">⌃</span>
+  </button>
+
+  <section class="devtool-panel" id="devtoolPanel" hidden aria-label="Behind the scenes details">
+    <div class="devtool-head">
+      <div>
+        <h2>Intent engine</h2>
+        <p id="plainStatus" aria-live="polite">Waiting for your first action on the account page.</p>
+      </div>
+      <button type="button" id="guided">Run guided example</button>
+    </div>
+
+    <div class="dev-grid">
+      <div>
+        <h3>Prediction</h3>
+        <div class="meter"><div id="confidenceBar"></div></div>
+        <p id="prediction" class="muted">No prediction yet.</p>
+        <div class="kpis">
+          <div class="kpi"><b id="kpiEvents">0</b><span>events</span></div>
+          <div class="kpi"><b id="kpiRules">0</b><span>doc rules</span></div>
+          <div class="kpi"><b id="kpiComponents">0</b><span>components</span></div>
+        </div>
         <label>Confidence threshold
           <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.70">
         </label>
         <label>Simulate data saver
           <select id="saveData"><option value="off">Off</option><option value="on">On</option></select>
         </label>
+        <p class="note">Prompt API runs only when Chrome reports it available. Otherwise the heuristic returns the same prediction shape. The classifier picks a route or component name from a fixed list and never returns a URL or markup.</p>
       </div>
-      <div class="muted">Visible total</div>
-      <div class="total" id="total">$0.00</div>
-      <div class="muted" id="summaryLine"></div>
-      <table>
-        <thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div>
+        <h3>Rule sent to Chrome</h3>
+        <div class="log rule-preview" id="rulePreview">No rule yet. A rule appears only after policy checks pass.</div>
+        <h3>Prepared components</h3>
+        <div class="log rule-preview" id="componentPreview">Nothing prepared off-screen yet.</div>
+      </div>
+    </div>
+    <h3>Checks and log</h3>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</div>
 
-      <div class="actions" id="actions">
-        <a class="action" data-route="transaction-detail" href="transaction.html?id=tx-1001"><strong>Transaction detail</strong><span>Receipt, status, and merchant details for the selected transaction.</span></a>
-        <a class="action" data-route="category-breakdown" href="breakdown.html?category=all"><strong>Category breakdown</strong><span>Spending grouped by category for the current filter.</span></a>
-        <a class="action" data-route="statement-export" href="export.html"><strong>Statement export</strong><span>Download options for the current statement period.</span></a>
-        <a class="action" data-route="dispute-form" href="dispute.html?id=tx-1001"><strong>Dispute form</strong><span>Start a dispute for the selected transaction.</span></a>
-      </div>
-    </section>
+<div id="offscreen" class="offscreen" aria-hidden="true"></div>
 
-    <aside class="card" aria-label="Intent engine">
-      <h2>What the page is doing</h2>
-      <div class="muted">How sure is the guess?</div>
-      <div class="meter" aria-hidden="true"><div id="confidenceBar"></div></div>
-      <p id="prediction" class="muted">No guess yet. Select a transaction and hover a next-document card.</p>
-      <p class="muted">Rule sent to Chrome</p>
-      <div class="log rule-preview" id="rulePreview">No rule yet. A rule appears here only after the guess passes the checks.</div>
-      <div class="kpis">
-        <div class="kpi"><b id="kpiEvents">0</b><span>intent events</span></div>
-        <div class="kpi"><b id="kpiRules">0</b><span>rules inserted</span></div>
-        <div class="kpi"><b id="kpiSupport">?</b><span>speculation support</span></div>
-      </div>
-      <p class="note">Prompt API is used only when Chrome reports it available. Otherwise the same prediction shape comes from the heuristic classifier. The model chooses a route name from a fixed list and never returns a URL.</p>
-      <h2 style="margin-top:20px">Checks and log</h2>
-      <div class="log" id="log" aria-live="polite"></div>
-    </aside>
-  </div>
-</main>
 <script>
 const transactions = [
   { id:'tx-1001', label:'Blue Bottle Coffee', category:'dining', date:'Dec 14, 2026', amountCents:-1840 },
@@ -90,7 +179,7 @@ const transactions = [
   { id:'tx-1004', label:'GitHub', category:'software', date:'Dec 11, 2026', amountCents:-2100 },
   { id:'tx-1005', label:'Sweetgreen', category:'dining', date:'Dec 10, 2026', amountCents:-1675 },
   { id:'tx-1006', label:'Marriott Hotels', category:'travel', date:'Dec 9, 2026', amountCents:-28940 },
-  { id:'tx-1007', label:'Trader Joe\'s', category:'groceries', date:'Dec 8, 2026', amountCents:-7410 },
+  { id:'tx-1007', label:"Trader Joe's", category:'groceries', date:'Dec 8, 2026', amountCents:-7410 },
   { id:'tx-1008', label:'Figma', category:'software', date:'Dec 7, 2026', amountCents:-1500 },
 ];
 const state = { category:'all', selectedId:null, startedAt:Date.now() };
@@ -98,32 +187,39 @@ const trail = [];
 let speculationScript = null;
 let speculationUrl = null;
 let rulesInserted = 0;
+let componentsPrepared = 0;
+const prepared = new Map();
 const $ = (id) => document.getElementById(id);
 const money = (cents) => (cents < 0 ? '-' : '') + '$' + Math.abs(cents / 100).toFixed(2);
 const supportsSpeculation = Boolean(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
-$('kpiSupport').textContent = supportsSpeculation ? 'Yes' : 'No';
 
-function setStatus(message) { $('plainStatus').textContent = message; }
-function markStep(id) { const el = $(id); if (el) el.classList.add('done'); }
 function log(message) { $('log').textContent += message + '\n'; $('log').scrollTop = $('log').scrollHeight; }
+function setStatus(message) { $('plainStatus').textContent = message; }
 function visible() { return transactions.filter((item) => state.category === 'all' || item.category === state.category); }
+function selected() { return transactions.find((item) => item.id === state.selectedId) || null; }
 function snapshot() {
-  return {
-    route:'account-summary', category:state.category, selectedId:state.selectedId,
+  return { route:'account-summary', category:state.category, selectedId:state.selectedId,
     summaryStatus:'resolved', visibleCount:visible().length,
-    secondsOnPage:Math.round((Date.now() - state.startedAt) / 1000),
-  };
+    secondsOnPage:Math.round((Date.now() - state.startedAt) / 1000) };
 }
 function render() {
   const rows = visible();
   $('rows').innerHTML = rows.map((item) =>
-    '<tr data-id="' + item.id + '"' + (item.id === state.selectedId ? ' class="selected"' : '') + '>' +
+    '<tr data-id="' + item.id + '"' + (item.id === state.selectedId ? ' class="selected"' : '') + ' tabindex="0">' +
     '<td>' + item.label + '</td><td><span class="pill">' + item.category + '</span></td>' +
-    '<td>' + item.date + '</td><td>' + money(item.amountCents) + '</td></tr>').join('');
+    '<td>' + item.date + '</td><td class="num">' + money(item.amountCents) + '</td></tr>').join('');
   $('total').textContent = money(rows.reduce((sum, item) => sum + item.amountCents, 0));
-  $('summaryLine').textContent = rows.length + ' visible transactions · selected: ' + (state.selectedId || 'none');
+  $('summaryLine').textContent = rows.length + ' visible transactions. Click a row to select it.';
+  $('selectedLabel').textContent = selected() ? selected().label : 'None';
   document.querySelectorAll('tr[data-id]').forEach((row) => {
-    row.addEventListener('click', () => { state.selectedId = row.dataset.id; render(); markStep('step2'); setStatus('Step 2 done: transaction selected. Now hover the Transaction detail card below the table.'); record('selection-made', null); });
+    const choose = () => {
+      state.selectedId = row.dataset.id; render();
+      setStatus('Selected ' + selected().label + '. The page is predicting whether you want the receipt, detail document, or dispute helper.');
+      record('selection-made', null);
+      prepareComponent(state.category === 'travel' ? 'dispute' : 'receipt', 'selection');
+    };
+    row.addEventListener('click', choose);
+    row.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } });
   });
   updateActionLinks();
 }
@@ -137,17 +233,19 @@ function record(name, routeName) {
   trail.push({ name, routeName, atSecond:Math.round((Date.now() - state.startedAt) / 1000) });
   if (trail.length > 20) trail.shift();
   $('kpiEvents').textContent = String(trail.length);
+  $('badgeEvents').textContent = String(trail.length);
   predict();
 }
 function heuristic(snap) {
-  const hovered = (route) => trail.some((event) => event.routeName === route && (event.name === 'link-hover' || event.name === 'link-focus'));
-  const categoryChanges = trail.filter((event) => event.name === 'category-change').length;
+  const hovered = (route) => trail.some((e) => e.routeName === route && (e.name === 'link-hover' || e.name === 'link-focus'));
+  const categoryChanges = trail.filter((e) => e.name === 'category-change').length;
   if (snap.selectedId && hovered('transaction-detail')) return { routeName:'transaction-detail', confidence:0.85, reasonCode:'link-hover' };
   if (snap.selectedId && hovered('dispute-form')) return { routeName:'dispute-form', confidence:0.80, reasonCode:'link-hover' };
   if (categoryChanges >= 2 && hovered('statement-export')) return { routeName:'statement-export', confidence:0.75, reasonCode:'export-pattern' };
   if (categoryChanges >= 3 && !snap.selectedId) return { routeName:'category-breakdown', confidence:0.70, reasonCode:'filter-exploration' };
   if (hovered('category-breakdown')) return { routeName:'category-breakdown', confidence:0.72, reasonCode:'link-hover' };
   if (hovered('statement-export')) return { routeName:'statement-export', confidence:0.72, reasonCode:'link-hover' };
+  if (snap.selectedId) return { routeName:'transaction-detail', confidence:0.68, reasonCode:'selection-made' };
   return { routeName:'none', confidence:0, reasonCode:'unclear' };
 }
 async function classify(snap) {
@@ -165,15 +263,13 @@ async function classify(snap) {
       const prompt = 'Predict the next document. Category: ' + snap.category +
         '. Transaction selected: ' + (snap.selectedId ? 'yes' : 'no') +
         '. Visible: ' + snap.visibleCount + '. Events: ' +
-        trail.map((event) => event.name + (event.routeName ? ' ' + event.routeName : '')).join(', ');
+        trail.map((e) => e.name + (e.routeName ? ' ' + e.routeName : '')).join(', ');
       const value = JSON.parse(await session.prompt(prompt, { responseConstraint:schema }));
       const routes = ['transaction-detail','category-breakdown','statement-export','dispute-form','none'];
       if (!routes.includes(value.routeName) || typeof value.confidence !== 'number') throw new Error('invalid prediction');
       return { prediction:value, source:'Prompt API' };
     } finally { session.destroy(); }
-  } catch {
-    return { prediction:heuristic(snap), source:'heuristic fallback' };
-  }
+  } catch { return { prediction:heuristic(snap), source:'heuristic fallback' }; }
 }
 function approvedUrl(prediction, snap) {
   const templates = {
@@ -187,14 +283,17 @@ function approvedUrl(prediction, snap) {
 async function predict() {
   const snap = snapshot();
   const { prediction, source } = await classify(snap);
-  $('confidenceBar').style.width = Math.round(prediction.confidence * 100) + '%';
+  const pct = Math.round(prediction.confidence * 100);
+  $('confidenceBar').style.width = pct + '%';
+  $('badgeConfidence').textContent = pct + '%';
+  $('confidenceRing').style.strokeDashoffset = String(97.4 * (1 - prediction.confidence));
   $('prediction').textContent = prediction.routeName + ' · confidence ' + prediction.confidence.toFixed(2) + ' · ' + prediction.reasonCode + ' · ' + source;
   log('Prediction ' + JSON.stringify(prediction) + ' via ' + source);
   const threshold = Number($('threshold').value);
   const saveData = $('saveData').value === 'on' || Boolean(navigator.connection && navigator.connection.saveData);
   const url = approvedUrl(prediction, snap);
   if (!url || prediction.confidence < threshold || saveData) {
-    log('Policy: no speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url); setStatus('The guess did not pass the checks, so Chrome was not asked to prerender anything. The log shows which check stopped it.');
+    log('Policy: no document speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url);
     return;
   }
   if (url === speculationUrl) { log('Policy: existing prerender rule already covers ' + url); return; }
@@ -207,31 +306,121 @@ async function predict() {
   speculationUrl = url;
   rulesInserted += 1;
   $('kpiRules').textContent = String(rulesInserted);
-  log('Policy approved. Prerender rule inserted for ' + url);
+  $('badgeRules').textContent = String(rulesInserted);
   $('rulePreview').textContent = speculationScript.textContent;
-  document.querySelectorAll('a.action').forEach((link) => link.classList.toggle('prerendering', link.href.includes(url.split('?')[0])));
-  setStatus('Chrome is now rendering ' + url + ' in the background. Click that card and the destination will report whether it activated from the prerender.');
+  document.querySelectorAll('a.action').forEach((link) => link.classList.toggle('prerendering', link.getAttribute('href') === url));
+  setStatus('Chrome is rendering ' + url + ' in the background. Click that action and the destination reports whether it activated from the prerender.');
+  log('Policy approved. Prerender rule inserted for ' + url);
 }
-$('category').addEventListener('change', (event) => { state.category = event.target.value; render(); markStep('step1'); setStatus('Step 1 done: category is ' + state.category + '. Now click one transaction row.'); record('category-change', null); });
+
+/* Dynamic component prerendering: render off-screen, swap in on demand */
+function componentHtml(name) {
+  const item = selected() || transactions[0];
+  const rows = visible();
+  const byCategory = {};
+  transactions.forEach((t) => { byCategory[t.category] = (byCategory[t.category] || 0) + Math.abs(t.amountCents); });
+  const max = Math.max(...Object.values(byCategory));
+  if (name === 'insight') {
+    const top = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0];
+    return '<h3>Spending insight</h3><p>Your largest category this month is <strong>' + top[0] + '</strong> at ' + money(-top[1]) + '. Visible ' + state.category + ' spending is ' + $('total').textContent + ' across ' + rows.length + ' transactions.</p>';
+  }
+  if (name === 'receipt') {
+    return '<h3>Receipt preview</h3><dl class="receipt"><div><dt>Merchant</dt><dd>' + item.label + '</dd></div><div><dt>Date</dt><dd>' + item.date + '</dd></div><div><dt>Category</dt><dd>' + item.category + '</dd></div><div><dt>Amount</dt><dd>' + money(item.amountCents) + '</dd></div><div><dt>Status</dt><dd>Posted</dd></div></dl>';
+  }
+  if (name === 'chart') {
+    return '<h3>Category chart</h3>' + Object.entries(byCategory).map(([cat, cents]) =>
+      '<div class="bar-row"><span>' + cat + '</span><div class="bar"><div style="width:' + Math.round(cents / max * 100) + '%"></div></div><b>' + money(-cents) + '</b></div>').join('');
+  }
+  if (name === 'export') {
+    return '<h3>Export options</h3><p>December 2026 statement for ' + state.category + '.</p><div class="chip-row"><span class="pill">CSV</span><span class="pill">PDF</span><span class="pill">QIF</span></div><p class="muted">Demo only. No file is generated.</p>';
+  }
+  if (name === 'dispute') {
+    return '<h3>Dispute helper</h3><p>For <strong>' + item.label + '</strong> (' + money(item.amountCents) + '), the usual next steps are: confirm the merchant name, check for a duplicate, then submit the dispute form.</p><a href="dispute.html?id=' + encodeURIComponent(item.id) + '">Open dispute form</a>';
+  }
+  return '<h3>Budget check</h3><p>Groceries are ' + money(-byCategory.groceries) + ' against a simulated $250.00 monthly guide. Dining is ' + money(-byCategory.dining) + ' against $150.00.</p>';
+}
+function prepareComponent(name, reason) {
+  const key = name + ':' + state.category + ':' + (state.selectedId || 'none');
+  if (prepared.has(key)) {
+    $('componentPreview').textContent = 'Already prepared: ' + key;
+    return prepared.get(key);
+  }
+  const started = performance.now();
+  const holder = document.createElement('div');
+  holder.innerHTML = componentHtml(name);
+  $('offscreen').appendChild(holder);
+  const renderMs = Math.max(1, Math.round(performance.now() - started));
+  const entry = { name, key, node: holder, renderMs, reason };
+  prepared.set(key, entry);
+  componentsPrepared += 1;
+  $('kpiComponents').textContent = String(componentsPrepared);
+  $('badgeComponents').textContent = String(componentsPrepared);
+  $('componentPreview').textContent = Array.from(prepared.keys()).join('\n');
+  $('dynamicState').textContent = 'Prepared: ' + name;
+  log('Component prepared off-screen: ' + key + ' in ' + renderMs + ' ms (' + reason + ')');
+  return entry;
+}
+function showComponent(name) {
+  const started = performance.now();
+  const entry = prepareComponent(name, 'requested');
+  $('dynamicSlot').innerHTML = '';
+  $('dynamicSlot').appendChild(entry.node.cloneNode(true));
+  const swapMs = Math.max(1, Math.round(performance.now() - started));
+  $('dynamicState').textContent = 'Showing: ' + name;
+  $('renderNote').textContent = 'Prepared off-screen in ' + entry.renderMs + ' ms, swapped in in ' + swapMs + ' ms. Intent: ' + entry.reason + '.';
+  document.querySelectorAll('[data-component]').forEach((btn) => btn.classList.toggle('active', btn.dataset.component === name));
+  record('component-open', null);
+}
+document.querySelectorAll('[data-component]').forEach((btn) => {
+  const name = btn.dataset.component;
+  btn.addEventListener('mouseenter', () => prepareComponent(name, 'tab hover'));
+  btn.addEventListener('focus', () => prepareComponent(name, 'tab focus'));
+  btn.addEventListener('click', () => showComponent(name));
+});
+
+const scenarios = {
+  receipt() { setCategory('dining'); selectRow('tx-1001'); setTimeout(() => showComponent('receipt'), 350); },
+  chart() { setCategory('travel'); setTimeout(() => setCategory('groceries'), 300); setTimeout(() => { setCategory('all'); showComponent('chart'); }, 650); },
+  export() { setCategory('dining'); setTimeout(() => setCategory('software'), 300); setTimeout(() => { hoverRoute('statement-export'); showComponent('export'); }, 650); },
+  dispute() { setCategory('travel'); selectRow('tx-1002'); setTimeout(() => { hoverRoute('dispute-form'); showComponent('dispute'); }, 400); },
+  budget() { setCategory('groceries'); setTimeout(() => showComponent('budget'), 350); },
+};
+function setCategory(value) { $('category').value = value; $('category').dispatchEvent(new Event('change')); }
+function selectRow(id) { const row = document.querySelector('tr[data-id="' + id + '"]'); if (row) row.click(); }
+function hoverRoute(route) { const link = document.querySelector('[data-route="' + route + '"]'); if (link) link.dispatchEvent(new MouseEvent('mouseenter')); }
+document.querySelectorAll('[data-scenario]').forEach((btn) => {
+  btn.addEventListener('click', () => scenarios[btn.dataset.scenario]());
+});
+
+$('category').addEventListener('change', (event) => {
+  state.category = event.target.value; render();
+  setStatus('Category is now ' + state.category + '. The page prepares the chart and insight components for this filter.');
+  record('category-change', null);
+  prepareComponent('chart', 'category change');
+  prepareComponent('insight', 'category change');
+});
 document.querySelectorAll('a.action').forEach((link) => {
-  link.addEventListener('mouseenter', () => { markStep('step3'); setStatus('Step 3: you hovered ' + link.dataset.route + '. The page is guessing and checking now.'); record('link-hover', link.dataset.route); });
+  link.addEventListener('mouseenter', () => { setStatus('You hovered ' + link.dataset.route + '. Prediction and policy checks are running.'); record('link-hover', link.dataset.route); });
   link.addEventListener('focus', () => record('link-focus', link.dataset.route));
 });
-$('guided').addEventListener('click', () => {
-  $('category').value = 'dining';
-  $('category').dispatchEvent(new Event('change'));
-  setTimeout(() => {
-    const row = document.querySelector('tr[data-id="tx-1001"]');
-    if (row) row.click();
-    setTimeout(() => {
-      const link = document.querySelector('[data-route="transaction-detail"]');
-      if (link) { link.focus(); link.dispatchEvent(new MouseEvent('mouseenter')); }
-    }, 450);
-  }, 450);
+
+/* Devtool expand/collapse */
+$('devtoolToggle').addEventListener('click', () => {
+  const panel = $('devtoolPanel');
+  const open = panel.hidden;
+  panel.hidden = !open;
+  $('devtoolToggle').setAttribute('aria-expanded', String(open));
+  $('devtool').classList.toggle('open', open);
 });
+$('guided').addEventListener('click', () => {
+  scenarios.receipt();
+  setTimeout(() => hoverRoute('transaction-detail'), 800);
+});
+
 render();
-log('Demo ready. Select a transaction, then hover Transaction detail or Dispute form.');
-log('Speculation Rules support: ' + supportsSpeculation);
+prepareComponent('insight', 'initial page load');
+log('Account summary ready. Speculation Rules support: ' + supportsSpeculation);
+log('Use the account page normally. Open Behind the scenes to see prediction, policy, rules, and prepared components.');
 </script>
 </body>
 </html>
