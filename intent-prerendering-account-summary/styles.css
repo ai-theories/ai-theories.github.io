@@ -302,3 +302,25 @@ td.num, th.num { text-align:right; }
   .card-track { display:block; overflow:visible; padding-bottom:0; }
   .pay-card { min-width:0; }
 }
+
+/* Fill hero: intro, card deck, account snapshot */
+.account-hero { display:grid; grid-template-columns:minmax(260px,1fr) minmax(360px,480px) minmax(300px,360px); gap:28px; align-items:start; }
+@media (max-width:1180px){ .account-hero{grid-template-columns:1fr 1fr;} .snapshot-panel{grid-column:1 / -1;} }
+@media (max-width:760px){ .account-hero{grid-template-columns:1fr;} }
+.snapshot-panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); }
+.snapshot-head { display:flex; justify-content:space-between; gap:12px; align-items:start; }
+.snapshot-head h2 { font-size:19px; }
+.snapshot-balance span, .snapshot-balance small { display:block; color:var(--muted); }
+.snapshot-balance strong { display:block; font-size:38px; letter-spacing:-.035em; line-height:1.1; margin:4px 0; }
+.utilization { margin:20px 0; }
+.utilization > div:first-child { display:flex; justify-content:space-between; margin-bottom:8px; }
+.utilization span { color:var(--muted); font-weight:650; }
+.utilization small { display:block; color:var(--muted); margin-top:8px; }
+.snapshot-list { display:grid; gap:0; margin:0; }
+.snapshot-list div { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-top:1px solid var(--line); }
+.snapshot-list dt { color:var(--muted); } .snapshot-list dd { margin:0; font-weight:750; text-align:right; }
+.snapshot-actions { display:grid; grid-template-columns:1.2fr 1fr .8fr; gap:8px; margin-top:18px; }
+.snapshot-actions button { padding:11px 10px; min-height:46px; font-size:14px; }
+.snapshot-actions button:not(:first-child) { background:var(--surface-2); color:var(--ink); }
+.snapshot-actions button:not(:first-child):hover { background:var(--accent-soft); }
+.snapshot-note { color:var(--muted); font-size:14px; margin:14px 0 0; }

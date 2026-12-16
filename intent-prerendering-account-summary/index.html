@@ -29,6 +29,27 @@
       </div>
       <p class="card-hint">Drag the top card sideways, tap a card behind it, or use the arrows. Hovering prepares that account in the background.</p>
     </div>
+    <aside class="snapshot-panel" aria-label="Account snapshot">
+      <div class="snapshot-head"><h2 id="snapshotName">Platinum Travel Card</h2><span class="pill" id="snapshotStatus">Autopay on</span></div>
+      <div class="snapshot-balance"><span>Statement balance</span><strong id="snapshotBalance">$3,284.10</strong><small id="snapshotDue">Due Jan 4, 2027</small></div>
+      <div class="utilization">
+        <div><span>Credit used</span><b id="snapshotUtilization">16%</b></div>
+        <div class="meter"><div id="utilizationBar"></div></div>
+        <small id="snapshotLimit">$16,715.90 available of $20,000</small>
+      </div>
+      <dl class="snapshot-list">
+        <div><dt>Minimum due</dt><dd id="snapshotMinimum">$98.00</dd></div>
+        <div><dt>Rewards</dt><dd id="snapshotRewards">84,210 pts</dd></div>
+        <div><dt>Payments and credits</dt><dd id="snapshotPayments">+$4,250.00</dd></div>
+        <div><dt>Next statement</dt><dd id="snapshotStatement">Dec 28, 2026</dd></div>
+      </dl>
+      <div class="snapshot-actions">
+        <button type="button" data-snapshot-action="pay">Pay balance</button>
+        <button type="button" data-snapshot-action="rewards">Use rewards</button>
+        <button type="button" data-snapshot-action="alerts">Alerts</button>
+      </div>
+      <p class="snapshot-note" id="snapshotNote">Prepared from the active card. Switching cards updates this panel and prepares its components.</p>
+    </aside>
   </section>
 
   <section class="summary-strip" aria-label="Monthly summary">
@@ -177,9 +198,9 @@
 
 <script>
 const accounts = [
-  { id:'platinum', name:'Platinum Travel Card', last4:'1005', tier:'PLATINUM', balance:'$3,284.10', moneyIn:'+$4,250.00', due:'Jan 4, 2027', points:'84,210 pts', theme:'platinum' },
-  { id:'gold', name:'Gold Dining Card', last4:'2008', tier:'GOLD', balance:'$1,126.44', moneyIn:'+$900.00', due:'Jan 7, 2027', points:'31,540 pts', theme:'gold' },
-  { id:'blue', name:'Blue Cash Card', last4:'3003', tier:'BLUE CASH', balance:'$642.18', moneyIn:'+$350.00', due:'Jan 10, 2027', points:'$128 cash back', theme:'blue' },
+  { id:'platinum', name:'Platinum Travel Card', last4:'1005', tier:'PLATINUM', balance:'$3,284.10', moneyIn:'+$4,250.00', due:'Jan 4, 2027', points:'84,210 pts', theme:'platinum', limit:20000, balanceCents:328410, minimum:'$98.00', statement:'Dec 28, 2026' },
+  { id:'gold', name:'Gold Dining Card', last4:'2008', tier:'GOLD', balance:'$1,126.44', moneyIn:'+$900.00', due:'Jan 7, 2027', points:'31,540 pts', theme:'gold', limit:12000, balanceCents:112644, minimum:'$35.00', statement:'Dec 30, 2026' },
+  { id:'blue', name:'Blue Cash Card', last4:'3003', tier:'BLUE CASH', balance:'$642.18', moneyIn:'+$350.00', due:'Jan 10, 2027', points:'$128 cash back', theme:'blue', limit:8000, balanceCents:64218, minimum:'$25.00', statement:'Jan 2, 2027' },
 ];
 const accountTransactions = {
   platinum: null,
@@ -439,6 +460,15 @@ $('devtoolToggle').addEventListener('click', () => {
   $('devtoolToggle').setAttribute('aria-expanded', String(open));
   $('devtool').classList.toggle('open', open);
 });
+document.querySelectorAll('[data-snapshot-action]').forEach((btn) => {
+  const map = { pay:'export', rewards:'insight', alerts:'budget' };
+  btn.addEventListener('mouseenter', () => prepareComponent(map[btn.dataset.snapshotAction], 'snapshot action hover'));
+  btn.addEventListener('click', () => {
+    showComponent(map[btn.dataset.snapshotAction]);
+    $('snapshotNote').textContent = 'Demo action only. The related component was prepared from hover intent and swapped in below.';
+    document.querySelector('.dynamic-card').scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+});
 $('guided').addEventListener('click', () => {
   scenarios.receipt();
   setTimeout(() => hoverRoute('transaction-detail'), 800);
@@ -470,6 +500,19 @@ function renderCards() {
     dot.addEventListener('click', () => switchAccount(Number(dot.dataset.dot)));
   });
 }
+function updateSnapshot(account) {
+  const used = Math.round(account.balanceCents / (account.limit * 100) * 100);
+  $('snapshotName').textContent = account.name;
+  $('snapshotBalance').textContent = account.balance;
+  $('snapshotDue').textContent = 'Due ' + account.due;
+  $('snapshotUtilization').textContent = used + '%';
+  $('utilizationBar').style.width = used + '%';
+  $('snapshotLimit').textContent = money((account.limit * 100) - account.balanceCents) + ' available of $' + account.limit.toLocaleString('en-US');
+  $('snapshotMinimum').textContent = account.minimum;
+  $('snapshotRewards').textContent = account.points;
+  $('snapshotPayments').textContent = account.moneyIn;
+  $('snapshotStatement').textContent = account.statement;
+}
 function switchAccount(index) {
   activeAccountIndex = (index + accounts.length) % accounts.length;
   const account = accounts[activeAccountIndex];
@@ -480,6 +523,7 @@ function switchAccount(index) {
   $('accountLabel').textContent = account.name + ' ····' + account.last4;
   $('moneyIn').textContent = account.moneyIn;
   $('moneyOut').textContent = account.balance;
+  updateSnapshot(account);
   prepared.clear();
   renderCards();
   render();
@@ -525,6 +569,7 @@ function endDrag() {
 $('cardTrack').addEventListener('pointerup', endDrag);
 $('cardTrack').addEventListener('pointercancel', endDrag);
 renderCards();
+updateSnapshot(accounts[0]);
 $('moneyOut').textContent = accounts[0].balance;
 render();
 prepareComponent('insight', 'initial page load');
