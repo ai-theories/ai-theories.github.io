@@ -15,7 +15,19 @@
 <main>
   <p class="muted">Angular Signals · Prompt API · Speculation Rules</p>
   <h1>Intent-Based Prerendering for an Account Summary</h1>
-  <p class="lede">Filter the summary, select a transaction, then hover or focus one of the next-document cards. The intent layer records component events, the classifier predicts the next document, policy checks confidence and device state, and one Speculation Rules rule asks Chrome to prerender that document before the click.</p>
+  <p class="lede">This demo shows one idea: the page guesses which document you will open next, checks that guess, and asks Chrome to render that document in the background before you click. When you do click, the page is already rendered.</p>
+
+  <section class="card steps" aria-label="How to try this demo">
+    <h2>Try it in four steps</h2>
+    <ol class="step-list">
+      <li id="step1"><strong>1. Pick a category</strong><span>For example, Dining. This is component state.</span></li>
+      <li id="step2"><strong>2. Click a transaction row</strong><span>Selection tells the page which detail document matters.</span></li>
+      <li id="step3"><strong>3. Hover Transaction detail</strong><span>Hover is the intent signal. Watch the right panel.</span></li>
+      <li id="step4"><strong>4. Click Transaction detail</strong><span>The destination shows whether it was prerendered.</span></li>
+    </ol>
+    <button id="guided" type="button">Run the guided example for me</button>
+    <p class="status-line" id="plainStatus" aria-live="polite">Waiting for step 1: pick a category, or run the guided example.</p>
+  </section>
 
   <div class="grid">
     <section class="card" aria-label="Account summary">
@@ -54,17 +66,19 @@
     </section>
 
     <aside class="card" aria-label="Intent engine">
-      <h2>Intent engine</h2>
-      <div class="muted">Prediction confidence</div>
+      <h2>What the page is doing</h2>
+      <div class="muted">How sure is the guess?</div>
       <div class="meter" aria-hidden="true"><div id="confidenceBar"></div></div>
-      <p id="prediction" class="muted">Select a transaction and hover a next-document card.</p>
+      <p id="prediction" class="muted">No guess yet. Select a transaction and hover a next-document card.</p>
+      <p class="muted">Rule sent to Chrome</p>
+      <div class="log rule-preview" id="rulePreview">No rule yet. A rule appears here only after the guess passes the checks.</div>
       <div class="kpis">
         <div class="kpi"><b id="kpiEvents">0</b><span>intent events</span></div>
         <div class="kpi"><b id="kpiRules">0</b><span>rules inserted</span></div>
         <div class="kpi"><b id="kpiSupport">?</b><span>speculation support</span></div>
       </div>
       <p class="note">Prompt API is used only when Chrome reports it available. Otherwise the same prediction shape comes from the heuristic classifier. The model chooses a route name from a fixed list and never returns a URL.</p>
-      <h2 style="margin-top:20px">Policy and speculation log</h2>
+      <h2 style="margin-top:20px">Checks and log</h2>
       <div class="log" id="log" aria-live="polite"></div>
     </aside>
   </div>
@@ -90,6 +104,8 @@ const money = (cents) => (cents < 0 ? '-' : '') + '$' + Math.abs(cents / 100).to
 const supportsSpeculation = Boolean(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
 $('kpiSupport').textContent = supportsSpeculation ? 'Yes' : 'No';
 
+function setStatus(message) { $('plainStatus').textContent = message; }
+function markStep(id) { const el = $(id); if (el) el.classList.add('done'); }
 function log(message) { $('log').textContent += message + '\n'; $('log').scrollTop = $('log').scrollHeight; }
 function visible() { return transactions.filter((item) => state.category === 'all' || item.category === state.category); }
 function snapshot() {
@@ -108,7 +124,7 @@ function render() {
   $('total').textContent = money(rows.reduce((sum, item) => sum + item.amountCents, 0));
   $('summaryLine').textContent = rows.length + ' visible transactions · selected: ' + (state.selectedId || 'none');
   document.querySelectorAll('tr[data-id]').forEach((row) => {
-    row.addEventListener('click', () => { state.selectedId = row.dataset.id; render(); record('selection-made', null); });
+    row.addEventListener('click', () => { state.selectedId = row.dataset.id; render(); markStep('step2'); setStatus('Step 2 done: transaction selected. Now hover the Transaction detail card below the table.'); record('selection-made', null); });
   });
   updateActionLinks();
 }
@@ -179,7 +195,7 @@ async function predict() {
   const saveData = $('saveData').value === 'on' || Boolean(navigator.connection && navigator.connection.saveData);
   const url = approvedUrl(prediction, snap);
   if (!url || prediction.confidence < threshold || saveData) {
-    log('Policy: no speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url);
+    log('Policy: no speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url); setStatus('The guess did not pass the checks, so Chrome was not asked to prerender anything. The log shows which check stopped it.');
     return;
   }
   if (url === speculationUrl) { log('Policy: existing prerender rule already covers ' + url); return; }
@@ -193,11 +209,26 @@ async function predict() {
   rulesInserted += 1;
   $('kpiRules').textContent = String(rulesInserted);
   log('Policy approved. Prerender rule inserted for ' + url);
+  $('rulePreview').textContent = speculationScript.textContent;
+  document.querySelectorAll('a.action').forEach((link) => link.classList.toggle('prerendering', link.href.includes(url.split('?')[0])));
+  setStatus('Chrome is now rendering ' + url + ' in the background. Click that card and the destination will report whether it activated from the prerender.');
 }
-$('category').addEventListener('change', (event) => { state.category = event.target.value; render(); record('category-change', null); });
+$('category').addEventListener('change', (event) => { state.category = event.target.value; render(); markStep('step1'); setStatus('Step 1 done: category is ' + state.category + '. Now click one transaction row.'); record('category-change', null); });
 document.querySelectorAll('a.action').forEach((link) => {
-  link.addEventListener('mouseenter', () => record('link-hover', link.dataset.route));
+  link.addEventListener('mouseenter', () => { markStep('step3'); setStatus('Step 3: you hovered ' + link.dataset.route + '. The page is guessing and checking now.'); record('link-hover', link.dataset.route); });
   link.addEventListener('focus', () => record('link-focus', link.dataset.route));
+});
+$('guided').addEventListener('click', () => {
+  $('category').value = 'dining';
+  $('category').dispatchEvent(new Event('change'));
+  setTimeout(() => {
+    const row = document.querySelector('tr[data-id="tx-1001"]');
+    if (row) row.click();
+    setTimeout(() => {
+      const link = document.querySelector('[data-route="transaction-detail"]');
+      if (link) { link.focus(); link.dispatchEvent(new MouseEvent('mouseenter')); }
+    }, 450);
+  }, 450);
 });
 render();
 log('Demo ready. Select a transaction, then hover Transaction detail or Dispute form.');
