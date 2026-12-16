@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intent-Based Prerendering Account Summary Demo</title>
+<meta name="description" content="Live prototype: Signals-style state, Prompt API intent classification, policy validation, and Speculation Rules prerendering for an account summary.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">ai<span>-theories</span> live demo</div>
+  <div class="badge">Simulated account data · No real account</div>
+</header>
+<main>
+  <p class="muted">Angular Signals · Prompt API · Speculation Rules</p>
+  <h1>Intent-Based Prerendering for an Account Summary</h1>
+  <p class="lede">Filter the summary, select a transaction, then hover or focus one of the next-document cards. The intent layer records component events, the classifier predicts the next document, policy checks confidence and device state, and one Speculation Rules rule asks Chrome to prerender that document before the click.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Account summary">
+      <h2>Account summary</h2>
+      <div class="controls">
+        <label>Category
+          <select id="category">
+            <option value="all">All categories</option>
+            <option value="dining">Dining</option>
+            <option value="travel">Travel</option>
+            <option value="groceries">Groceries</option>
+            <option value="software">Software</option>
+          </select>
+        </label>
+        <label>Confidence threshold
+          <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.70">
+        </label>
+        <label>Simulate data saver
+          <select id="saveData"><option value="off">Off</option><option value="on">On</option></select>
+        </label>
+      </div>
+      <div class="muted">Visible total</div>
+      <div class="total" id="total">$0.00</div>
+      <div class="muted" id="summaryLine"></div>
+      <table>
+        <thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div class="actions" id="actions">
+        <a class="action" data-route="transaction-detail" href="transaction.html?id=tx-1001"><strong>Transaction detail</strong><span>Receipt, status, and merchant details for the selected transaction.</span></a>
+        <a class="action" data-route="category-breakdown" href="breakdown.html?category=all"><strong>Category breakdown</strong><span>Spending grouped by category for the current filter.</span></a>
+        <a class="action" data-route="statement-export" href="export.html"><strong>Statement export</strong><span>Download options for the current statement period.</span></a>
+        <a class="action" data-route="dispute-form" href="dispute.html?id=tx-1001"><strong>Dispute form</strong><span>Start a dispute for the selected transaction.</span></a>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="Intent engine">
+      <h2>Intent engine</h2>
+      <div class="muted">Prediction confidence</div>
+      <div class="meter" aria-hidden="true"><div id="confidenceBar"></div></div>
+      <p id="prediction" class="muted">Select a transaction and hover a next-document card.</p>
+      <div class="kpis">
+        <div class="kpi"><b id="kpiEvents">0</b><span>intent events</span></div>
+        <div class="kpi"><b id="kpiRules">0</b><span>rules inserted</span></div>
+        <div class="kpi"><b id="kpiSupport">?</b><span>speculation support</span></div>
+      </div>
+      <p class="note">Prompt API is used only when Chrome reports it available. Otherwise the same prediction shape comes from the heuristic classifier. The model chooses a route name from a fixed list and never returns a URL.</p>
+      <h2 style="margin-top:20px">Policy and speculation log</h2>
+      <div class="log" id="log" aria-live="polite"></div>
+    </aside>
+  </div>
+</main>
+<script>
+const transactions = [
+  { id:'tx-1001', label:'Blue Bottle Coffee', category:'dining', date:'Dec 14, 2026', amountCents:-1840 },
+  { id:'tx-1002', label:'United Airlines', category:'travel', date:'Dec 13, 2026', amountCents:-42800 },
+  { id:'tx-1003', label:'Whole Foods Market', category:'groceries', date:'Dec 12, 2026', amountCents:-9625 },
+  { id:'tx-1004', label:'GitHub', category:'software', date:'Dec 11, 2026', amountCents:-2100 },
+  { id:'tx-1005', label:'Sweetgreen', category:'dining', date:'Dec 10, 2026', amountCents:-1675 },
+  { id:'tx-1006', label:'Marriott Hotels', category:'travel', date:'Dec 9, 2026', amountCents:-28940 },
+  { id:'tx-1007', label:'Trader Joe\'s', category:'groceries', date:'Dec 8, 2026', amountCents:-7410 },
+  { id:'tx-1008', label:'Figma', category:'software', date:'Dec 7, 2026', amountCents:-1500 },
+];
+const state = { category:'all', selectedId:null, startedAt:Date.now() };
+const trail = [];
+let speculationScript = null;
+let speculationUrl = null;
+let rulesInserted = 0;
+const $ = (id) => document.getElementById(id);
+const money = (cents) => (cents < 0 ? '-' : '') + '$' + Math.abs(cents / 100).toFixed(2);
+const supportsSpeculation = Boolean(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
+$('kpiSupport').textContent = supportsSpeculation ? 'Yes' : 'No';
+
+function log(message) { $('log').textContent += message + '\n'; $('log').scrollTop = $('log').scrollHeight; }
+function visible() { return transactions.filter((item) => state.category === 'all' || item.category === state.category); }
+function snapshot() {
+  return {
+    route:'account-summary', category:state.category, selectedId:state.selectedId,
+    summaryStatus:'resolved', visibleCount:visible().length,
+    secondsOnPage:Math.round((Date.now() - state.startedAt) / 1000),
+  };
+}
+function render() {
+  const rows = visible();
+  $('rows').innerHTML = rows.map((item) =>
+    '<tr data-id="' + item.id + '"' + (item.id === state.selectedId ? ' class="selected"' : '') + '>' +
+    '<td>' + item.label + '</td><td><span class="pill">' + item.category + '</span></td>' +
+    '<td>' + item.date + '</td><td>' + money(item.amountCents) + '</td></tr>').join('');
+  $('total').textContent = money(rows.reduce((sum, item) => sum + item.amountCents, 0));
+  $('summaryLine').textContent = rows.length + ' visible transactions · selected: ' + (state.selectedId || 'none');
+  document.querySelectorAll('tr[data-id]').forEach((row) => {
+    row.addEventListener('click', () => { state.selectedId = row.dataset.id; render(); record('selection-made', null); });
+  });
+  updateActionLinks();
+}
+function updateActionLinks() {
+  const id = encodeURIComponent(state.selectedId || 'tx-1001');
+  document.querySelector('[data-route="transaction-detail"]').href = 'transaction.html?id=' + id;
+  document.querySelector('[data-route="dispute-form"]').href = 'dispute.html?id=' + id;
+  document.querySelector('[data-route="category-breakdown"]').href = 'breakdown.html?category=' + encodeURIComponent(state.category);
+}
+function record(name, routeName) {
+  trail.push({ name, routeName, atSecond:Math.round((Date.now() - state.startedAt) / 1000) });
+  if (trail.length > 20) trail.shift();
+  $('kpiEvents').textContent = String(trail.length);
+  predict();
+}
+function heuristic(snap) {
+  const hovered = (route) => trail.some((event) => event.routeName === route && (event.name === 'link-hover' || event.name === 'link-focus'));
+  const categoryChanges = trail.filter((event) => event.name === 'category-change').length;
+  if (snap.selectedId && hovered('transaction-detail')) return { routeName:'transaction-detail', confidence:0.85, reasonCode:'link-hover' };
+  if (snap.selectedId && hovered('dispute-form')) return { routeName:'dispute-form', confidence:0.80, reasonCode:'link-hover' };
+  if (categoryChanges >= 2 && hovered('statement-export')) return { routeName:'statement-export', confidence:0.75, reasonCode:'export-pattern' };
+  if (categoryChanges >= 3 && !snap.selectedId) return { routeName:'category-breakdown', confidence:0.70, reasonCode:'filter-exploration' };
+  if (hovered('category-breakdown')) return { routeName:'category-breakdown', confidence:0.72, reasonCode:'link-hover' };
+  if (hovered('statement-export')) return { routeName:'statement-export', confidence:0.72, reasonCode:'link-hover' };
+  return { routeName:'none', confidence:0, reasonCode:'unclear' };
+}
+async function classify(snap) {
+  if (!('LanguageModel' in window)) return { prediction:heuristic(snap), source:'heuristic, Prompt API unavailable' };
+  try {
+    const availability = await LanguageModel.availability();
+    if (availability !== 'available') return { prediction:heuristic(snap), source:'heuristic, model ' + availability };
+    const session = await LanguageModel.create();
+    try {
+      const schema = { type:'object', properties:{
+        routeName:{ type:'string', enum:['transaction-detail','category-breakdown','statement-export','dispute-form','none'] },
+        confidence:{ type:'number', minimum:0, maximum:1 },
+        reasonCode:{ type:'string', enum:['selection-made','link-hover','link-focus','filter-exploration','export-pattern','unclear'] },
+      }, required:['routeName','confidence','reasonCode'], additionalProperties:false };
+      const prompt = 'Predict the next document. Category: ' + snap.category +
+        '. Transaction selected: ' + (snap.selectedId ? 'yes' : 'no') +
+        '. Visible: ' + snap.visibleCount + '. Events: ' +
+        trail.map((event) => event.name + (event.routeName ? ' ' + event.routeName : '')).join(', ');
+      const value = JSON.parse(await session.prompt(prompt, { responseConstraint:schema }));
+      const routes = ['transaction-detail','category-breakdown','statement-export','dispute-form','none'];
+      if (!routes.includes(value.routeName) || typeof value.confidence !== 'number') throw new Error('invalid prediction');
+      return { prediction:value, source:'Prompt API' };
+    } finally { session.destroy(); }
+  } catch {
+    return { prediction:heuristic(snap), source:'heuristic fallback' };
+  }
+}
+function approvedUrl(prediction, snap) {
+  const templates = {
+    'transaction-detail': () => snap.selectedId ? 'transaction.html?id=' + encodeURIComponent(snap.selectedId) : null,
+    'category-breakdown': () => 'breakdown.html?category=' + encodeURIComponent(snap.category),
+    'statement-export': () => 'export.html',
+    'dispute-form': () => snap.selectedId ? 'dispute.html?id=' + encodeURIComponent(snap.selectedId) : null,
+  };
+  return templates[prediction.routeName] ? templates[prediction.routeName]() : null;
+}
+async function predict() {
+  const snap = snapshot();
+  const { prediction, source } = await classify(snap);
+  $('confidenceBar').style.width = Math.round(prediction.confidence * 100) + '%';
+  $('prediction').textContent = prediction.routeName + ' · confidence ' + prediction.confidence.toFixed(2) + ' · ' + prediction.reasonCode + ' · ' + source;
+  log('Prediction ' + JSON.stringify(prediction) + ' via ' + source);
+  const threshold = Number($('threshold').value);
+  const saveData = $('saveData').value === 'on' || Boolean(navigator.connection && navigator.connection.saveData);
+  const url = approvedUrl(prediction, snap);
+  if (!url || prediction.confidence < threshold || saveData) {
+    log('Policy: no speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url);
+    return;
+  }
+  if (url === speculationUrl) { log('Policy: existing prerender rule already covers ' + url); return; }
+  if (!supportsSpeculation) { log('Policy approved ' + url + ', but speculationrules is not supported in this browser.'); return; }
+  if (speculationScript) speculationScript.remove();
+  speculationScript = document.createElement('script');
+  speculationScript.type = 'speculationrules';
+  speculationScript.textContent = JSON.stringify({ prerender:[{ urls:[url], eagerness:'immediate' }] });
+  document.head.appendChild(speculationScript);
+  speculationUrl = url;
+  rulesInserted += 1;
+  $('kpiRules').textContent = String(rulesInserted);
+  log('Policy approved. Prerender rule inserted for ' + url);
+}
+$('category').addEventListener('change', (event) => { state.category = event.target.value; render(); record('category-change', null); });
+document.querySelectorAll('a.action').forEach((link) => {
+  link.addEventListener('mouseenter', () => record('link-hover', link.dataset.route));
+  link.addEventListener('focus', () => record('link-focus', link.dataset.route));
+});
+render();
+log('Demo ready. Select a transaction, then hover Transaction detail or Dispute form.');
+log('Speculation Rules support: ' + supportsSpeculation);
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statement Export · Intent Prerendering Demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="export">
+<header><div class="brand">ai<span>-theories</span> live demo</div><div class="badge">Simulated account data</div></header>
+<main>
+  <p><a href="index.html">Back to account summary</a></p>
+  <div class="detail-hero">
+    <section class="card">
+      <p class="muted">Next document</p>
+      <h1 id="title">Statement Export</h1>
+      <div class="big" id="amount"></div>
+      <p class="muted" id="meta"></p>
+      <p class="note">If this page was prerendered, it rendered in a hidden context before the click. Analytics and polling waited for activation.</p>
+    </section>
+    <aside class="card">
+      <h2>Activation</h2>
+      <p>State: <strong id="state">checking</strong></p>
+      <div class="log" id="log" aria-live="polite"></div>
+    </aside>
+  </div>
+</main>
+<script src="detail.js"></script>
+</body>
+</html>
