@@ -1,0 +1,17 @@
+{
+  "name": "intent-prerendering-account-summary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Angular Signals, Prompt API, and Speculation Rules intent-based prerendering for an account summary.",
+  "scripts": {
+    "test": "node --test tests/intent-policy.test.ts"
+  },
+  "dependencies": {
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
