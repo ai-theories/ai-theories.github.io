@@ -9,27 +9,31 @@
 </head>
 <body>
 <header>
-  <div class="brand">Northwind <span>Bank</span></div>
+  <div class="brand">Northwind <span>Cards</span></div>
   <div class="badge">Simulated account · Demo data only</div>
 </header>
 
 <main class="account-page">
   <section class="account-hero">
     <div>
-      <p class="account-label">Everyday Checking ····4821</p>
+      <p class="account-label" id="accountLabel">Platinum Travel Card ····1005</p>
       <h1>Account summary</h1>
       <p class="lede">December 2026 activity. Filter by category, select a transaction, and use the actions below. The small floating panel in the corner shows what the page is preparing in the background.</p>
     </div>
-    <div class="balance-card">
-      <span>Available balance</span>
-      <strong>$12,480.36</strong>
-      <small>Updated just now · Simulated</small>
+    <div class="card-carousel" aria-label="Your cards">
+      <div class="card-track" id="cardTrack"></div>
+      <div class="card-nav">
+        <button type="button" id="cardPrev" aria-label="Previous card">‹</button>
+        <div class="card-dots" id="cardDots"></div>
+        <button type="button" id="cardNext" aria-label="Next card">›</button>
+      </div>
+      <p class="card-hint">Tap a card image to switch accounts. Hovering a card prepares that account summary in the background.</p>
     </div>
   </section>
 
   <section class="summary-strip" aria-label="Monthly summary">
-    <div><span>Money in</span><strong class="positive">+$4,250.00</strong></div>
-    <div><span>Money out</span><strong id="moneyOut">-$989.25</strong></div>
+    <div><span>Payments and credits</span><strong class="positive" id="moneyIn">+$4,250.00</strong></div>
+    <div><span>Statement balance</span><strong id="moneyOut">-$989.25</strong></div>
     <div><span>Visible total</span><strong id="total">$0.00</strong></div>
     <div><span>Selected</span><strong id="selectedLabel">None</strong></div>
   </section>
@@ -172,7 +176,29 @@
 <div id="offscreen" class="offscreen" aria-hidden="true"></div>
 
 <script>
-const transactions = [
+const accounts = [
+  { id:'platinum', name:'Platinum Travel Card', last4:'1005', tier:'PLATINUM', balance:'$3,284.10', moneyIn:'+$4,250.00', due:'Jan 4, 2027', points:'84,210 pts', theme:'platinum' },
+  { id:'gold', name:'Gold Dining Card', last4:'2008', tier:'GOLD', balance:'$1,126.44', moneyIn:'+$900.00', due:'Jan 7, 2027', points:'31,540 pts', theme:'gold' },
+  { id:'blue', name:'Blue Cash Card', last4:'3003', tier:'BLUE CASH', balance:'$642.18', moneyIn:'+$350.00', due:'Jan 10, 2027', points:'$128 cash back', theme:'blue' },
+];
+const accountTransactions = {
+  platinum: null,
+  gold: [
+    { id:'tx-2001', label:'Le Bernardin', category:'dining', date:'Dec 14, 2026', amountCents:-21200 },
+    { id:'tx-2002', label:'Blue Bottle Coffee', category:'dining', date:'Dec 13, 2026', amountCents:-1840 },
+    { id:'tx-2003', label:'Whole Foods Market', category:'groceries', date:'Dec 12, 2026', amountCents:-8640 },
+    { id:'tx-2004', label:'Sweetgreen', category:'dining', date:'Dec 10, 2026', amountCents:-1675 },
+    { id:'tx-2005', label:'Trader Joe\'s', category:'groceries', date:'Dec 8, 2026', amountCents:-6420 },
+  ],
+  blue: [
+    { id:'tx-3001', label:'GitHub', category:'software', date:'Dec 14, 2026', amountCents:-2100 },
+    { id:'tx-3002', label:'Figma', category:'software', date:'Dec 12, 2026', amountCents:-1500 },
+    { id:'tx-3003', label:'Whole Foods Market', category:'groceries', date:'Dec 11, 2026', amountCents:-7410 },
+    { id:'tx-3004', label:'United Airlines', category:'travel', date:'Dec 9, 2026', amountCents:-18900 },
+  ],
+};
+let activeAccountIndex = 0;
+let transactions = [
   { id:'tx-1001', label:'Blue Bottle Coffee', category:'dining', date:'Dec 14, 2026', amountCents:-1840 },
   { id:'tx-1002', label:'United Airlines', category:'travel', date:'Dec 13, 2026', amountCents:-42800 },
   { id:'tx-1003', label:'Whole Foods Market', category:'groceries', date:'Dec 12, 2026', amountCents:-9625 },
@@ -182,6 +208,7 @@ const transactions = [
   { id:'tx-1007', label:"Trader Joe's", category:'groceries', date:'Dec 8, 2026', amountCents:-7410 },
   { id:'tx-1008', label:'Figma', category:'software', date:'Dec 7, 2026', amountCents:-1500 },
 ];
+accountTransactions.platinum = transactions;
 const state = { category:'all', selectedId:null, startedAt:Date.now() };
 const trail = [];
 let speculationScript = null;
@@ -417,6 +444,55 @@ $('guided').addEventListener('click', () => {
   setTimeout(() => hoverRoute('transaction-detail'), 800);
 });
 
+function renderCards() {
+  $('cardTrack').innerHTML = accounts.map((account, index) =>
+    '<button type="button" class="pay-card ' + account.theme + (index === activeAccountIndex ? ' active' : '') + '" data-account="' + index + '" aria-pressed="' + (index === activeAccountIndex) + '">' +
+    '<span class="pay-card-top"><b>' + account.tier + '</b><span>Northwind</span></span>' +
+    '<span class="chip" aria-hidden="true"></span>' +
+    '<span class="pay-card-number">···· ···· ···· ' + account.last4 + '</span>' +
+    '<span class="pay-card-bottom"><span>' + account.name + '</span><b>' + account.balance + '</b></span>' +
+    '<span class="pay-card-meta">Due ' + account.due + ' · ' + account.points + '</span></button>').join('');
+  $('cardDots').innerHTML = accounts.map((account, index) =>
+    '<button type="button" data-dot="' + index + '" aria-label="Show ' + account.name + '"' + (index === activeAccountIndex ? ' class="active"' : '') + '></button>').join('');
+  document.querySelectorAll('[data-account]').forEach((card) => {
+    const index = Number(card.dataset.account);
+    card.addEventListener('mouseenter', () => {
+      if (index !== activeAccountIndex) {
+        prepareComponent('insight', 'card hover: ' + accounts[index].name);
+        setStatus('You hovered ' + accounts[index].name + '. Its summary components are being prepared before you switch.');
+        record('card-hover', null);
+      }
+    });
+    card.addEventListener('focus', () => prepareComponent('chart', 'card focus: ' + accounts[index].name));
+    card.addEventListener('click', () => switchAccount(index));
+  });
+  document.querySelectorAll('[data-dot]').forEach((dot) => {
+    dot.addEventListener('click', () => switchAccount(Number(dot.dataset.dot)));
+  });
+}
+function switchAccount(index) {
+  activeAccountIndex = (index + accounts.length) % accounts.length;
+  const account = accounts[activeAccountIndex];
+  transactions = accountTransactions[account.id];
+  state.selectedId = null;
+  state.category = 'all';
+  $('category').value = 'all';
+  $('accountLabel').textContent = account.name + ' ····' + account.last4;
+  $('moneyIn').textContent = account.moneyIn;
+  $('moneyOut').textContent = account.balance;
+  prepared.clear();
+  renderCards();
+  render();
+  prepareComponent('insight', 'account switch');
+  prepareComponent('chart', 'account switch');
+  showComponent('insight');
+  setStatus('Showing ' + account.name + '. Balance ' + account.balance + ', due ' + account.due + ', ' + account.points + '.');
+  record('account-switch', null);
+}
+$('cardPrev').addEventListener('click', () => switchAccount(activeAccountIndex - 1));
+$('cardNext').addEventListener('click', () => switchAccount(activeAccountIndex + 1));
+renderCards();
+$('moneyOut').textContent = accounts[0].balance;
 render();
 prepareComponent('insight', 'initial page load');
 log('Account summary ready. Speculation Rules support: ' + supportsSpeculation);
