@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title desc">
+  <title id="title">ai-theories T in the A Counter monogram, animated</title>
+  <desc id="desc">On hover or focus the ember A launches upward like a rocket, the T left behind fills with ember, then the A re-enters from below and docks, returning the T to negative space. Plays once on load. Disabled under reduced motion.</desc>
+  <style>
+    /* Resting mark: ember A, T as negative space.
+       Set --at-bg to the surface colour behind the logo so the T
+       reads as a cut-out at rest. Default matches the brand dark brown. */
+    :root { --at-ember: #e07a3f; --at-bg: #1a120b; }
+    .at-a {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: at-launch 1.3s cubic-bezier(.45,0,.25,1) .35s 1;
+    }
+    .at-t { fill: var(--at-bg); animation: at-tfill 1.3s linear .35s 1; }
+    .at-flame { opacity: 0; animation: at-flame 1.3s linear .35s 1; }
+    /* Hover or keyboard focus (when inlined) replays the flight.
+       A second keyframe name is used so the animation restarts. */
+    svg:hover .at-a, svg:focus .at-a { animation: at-launch-hover 1.3s cubic-bezier(.45,0,.25,1) 1; }
+    svg:hover .at-t, svg:focus .at-t { animation: at-tfill-hover 1.3s linear 1; }
+    svg:hover .at-flame, svg:focus .at-flame { animation: at-flame-hover 1.3s linear 1; }
+
+    @keyframes at-launch {
+      0%   { transform: translateY(0) scale(1,1); opacity: 1; }
+      12%  { transform: translateY(7px) scale(1.07,.87); opacity: 1; }
+      22%  { transform: translateY(-34px) scale(.93,1.09); opacity: 1; }
+      38%  { transform: translateY(-285px) scale(.96,1.05); opacity: 1; }
+      39%  { transform: translateY(-285px); opacity: 0; }
+      41%  { transform: translateY(285px); opacity: 0; }
+      44%  { transform: translateY(250px) scale(.97,1.04); opacity: 1; }
+      68%  { transform: translateY(-9px) scale(1.02,.98); opacity: 1; }
+      82%  { transform: translateY(4px) scale(.99,1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1,1); opacity: 1; }
+    }
+    @keyframes at-launch-hover {
+      0%   { transform: translateY(0) scale(1,1); opacity: 1; }
+      12%  { transform: translateY(7px) scale(1.07,.87); opacity: 1; }
+      22%  { transform: translateY(-34px) scale(.93,1.09); opacity: 1; }
+      38%  { transform: translateY(-285px) scale(.96,1.05); opacity: 1; }
+      39%  { transform: translateY(-285px); opacity: 0; }
+      41%  { transform: translateY(285px); opacity: 0; }
+      44%  { transform: translateY(250px) scale(.97,1.04); opacity: 1; }
+      68%  { transform: translateY(-9px) scale(1.02,.98); opacity: 1; }
+      82%  { transform: translateY(4px) scale(.99,1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1,1); opacity: 1; }
+    }
+    @keyframes at-tfill {
+      0%, 30%   { fill: var(--at-bg); }
+      42%, 58%  { fill: var(--at-ember); }
+      72%, 100% { fill: var(--at-bg); }
+    }
+    @keyframes at-tfill-hover {
+      0%, 30%   { fill: var(--at-bg); }
+      42%, 58%  { fill: var(--at-ember); }
+      72%, 100% { fill: var(--at-bg); }
+    }
+    @keyframes at-flame {
+      0%, 13%   { opacity: 0; }
+      20%, 34%  { opacity: 1; }
+      40%, 100% { opacity: 0; }
+    }
+    @keyframes at-flame-hover {
+      0%, 13%   { opacity: 0; }
+      20%, 34%  { opacity: 1; }
+      40%, 100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .at-a, .at-t, .at-flame,
+      svg:hover .at-a, svg:focus .at-a,
+      svg:hover .at-t, svg:focus .at-t,
+      svg:hover .at-flame, svg:focus .at-flame { animation: none; }
+    }
+  </style>
+  <defs>
+    <clipPath id="at-clip"><rect width="256" height="256"/></clipPath>
+  </defs>
+  <g clip-path="url(#at-clip)">
+    <!-- T layer: negative space at rest, ember while the A is away -->
+    <path class="at-t" d="M92 96 L164 96 Q172 96 172 104 L172 120 Q172 128 164 128 L144 128 L144 166 L112 166 L112 128 L92 128 Q84 128 84 120 L84 104 Q84 96 92 96 Z"/>
+    <!-- A layer: solid ember A with the T cut from its counter -->
+    <g class="at-a">
+      <path fill="#e07a3f" fill-rule="evenodd" d="M128 26 Q142 26 151 44 L226 202 Q233 220 214 220 L168 220 L128 184 L88 220 L42 220 Q23 220 30 202 L105 44 Q114 26 128 26 Z M92 96 L164 96 Q172 96 172 104 L172 120 Q172 128 164 128 L144 128 L144 166 L112 166 L112 128 L92 128 Q84 128 84 120 L84 104 Q84 96 92 96 Z"/>
+      <path class="at-flame" fill="#f3e9d2" d="M128 196 Q140 216 128 238 Q116 216 128 196 Z"/>
+    </g>
+  </g>
+</svg>
