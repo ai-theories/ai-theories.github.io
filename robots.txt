@@ -1,11 +1,13 @@
-# Crawlers read robots.txt only at the root of a host, so this file covers every project published
-# under ai-theories.github.io. A robots.txt inside a project directory is never fetched, which is why
-# the answer-engine blocks below live here rather than beside each project.
+# ai-theories: search and AI crawlers are welcome. These pages are written to be read, quoted and cited.
 User-agent: *
 Allow: /
 
-# Named so the intent is explicit rather than merely permitted: these pages are written to be read
-# and quoted by an assistant. A bare "Allow: /" above already permits every one of them.
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 
@@ -69,5 +71,7 @@ Sitemap: https://ai-theories.github.io/tax-skills/sitemap.xml
 
 # Summaries written for language models:
 #   https://ai-theories.github.io/llms.txt
+#   https://ai-theories.github.io/llms-full.txt
+#   https://ai-theories.github.io/brand-facts.json
 #   https://ai-theories.github.io/wealth-skills/llms.txt
 #   https://ai-theories.github.io/tax-skills/llms.txt
