@@ -2,587 +2,1468 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account Summary · Intent Prerendering Demo</title>
-<meta name="description" content="An account summary page with a floating behind-the-scenes panel showing intent prediction, policy checks, document prerendering, and dynamic component prerendering.">
-<link rel="stylesheet" href="styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Account Summary, redesigned</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07110d; --ink2:#0b1a13; --panel:#0e2018; --panel2:#122a1f;
+  --cream:#f3efe2; --cream-dim:#c9c4ae; --muted:#9db3a6;
+  --teal:#14b8a6; --teal-deep:#0f766e; --mint:#7ee8c7;
+  --amber:#f5b942; --orange:#ff7a29;
+  --line:rgba(243,239,226,.14); --line2:rgba(243,239,226,.26);
+  --radius:22px;
+  --bottom-padding:0px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html.lenis{scroll-behavior:auto}
+body{
+  margin:0;background:var(--ink);color:var(--cream);
+  font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.5;
+  overflow-x:hidden;
+  padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+::selection{background:var(--teal);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:40px}
+button,a,section,aside,footer{scroll-margin-top:96px;scroll-margin-bottom:170px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- chrome ---------- */
+.nav{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;
+  display:flex;align-items:center;gap:6px;padding:7px 8px 7px 20px;
+  background:rgba(9,22,16,.82);backdrop-filter:blur(14px);
+  border:1px solid var(--line2);border-radius:999px;max-width:calc(100vw - 20px);
+}
+.nav .brand{font-weight:800;letter-spacing:-.02em;white-space:nowrap;margin-right:8px}
+.nav .brand em{font-family:"Newsreader",serif;font-style:italic;font-weight:600;color:var(--mint)}
+.nav a{padding:9px 14px;border-radius:999px;text-decoration:none;font-size:.9rem;font-weight:600;color:var(--cream-dim);white-space:nowrap}
+.nav a:hover{background:rgba(243,239,226,.1);color:var(--cream)}
+.nav .pause-btn{padding:9px 16px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:700;font-size:.88rem;white-space:nowrap}
+.nav .pause-btn[aria-pressed="true"]{background:var(--amber)}
+@media(max-width:760px){.nav a{display:none}.nav{padding-left:16px}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:102px 5vw 30px;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero-glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 50% at 72% 18%,rgba(20,184,166,.20),transparent 65%),
+             radial-gradient(45% 40% at 12% 80%,rgba(245,185,66,.10),transparent 65%);}
+.hero-inner{position:relative;max-width:1380px;margin:0 auto}
+.corner-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.corner-meta b{color:var(--mint);font-weight:600}
+h1{margin:0}
+.hero-topline{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}
+.hero-topline .corner-meta{flex:1 1 520px}
+@media(max-width:760px){
+  .hero{padding-top:94px}
+  .hero-topline{gap:10px 14px}
+  .hero-topline .corner-meta{flex-basis:100%;display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:.64rem}
+  .stage{margin-top:18px}
+}
+.demo-pill{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line2);border-radius:999px;padding:9px 16px;color:var(--cream-dim);white-space:nowrap}
+.demo-pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);gap:34px;margin-top:24px;align-items:start}
+@media(max-width:980px){.stage{grid-template-columns:1fr}}
+
+/* card stack */
+.stack-wrap{position:relative}
+.stack{position:relative;height:438px;perspective:1200px;touch-action:pan-y}
+@media(max-width:560px){.stack{height:308px}}
+.pcard{
+  position:absolute;left:50%;top:26px;width:min(520px,92%);aspect-ratio:1.586;
+  border-radius:24px;padding:26px 30px;text-align:left;color:#fff;overflow:hidden;
+  transform-origin:center 120%;will-change:transform;
+  box-shadow:0 34px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .65s cubic-bezier(.22,1.2,.36,1),opacity .4s;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.pcard::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,transparent 60%);
+  transform:translateX(var(--glare,-120%));transition:transform .2s linear}
+.pcard.platinum{background:linear-gradient(135deg,#2b3138,#101418 55%,#1c2229)}
+.pcard.gold{background:linear-gradient(135deg,#e8c877,#b98a2e 55%,#8a641c);color:#241a05}
+.pcard.blue{background:linear-gradient(135deg,#2f6fb4,#173f6e 55%,#102c4e)}
+.pcard .top{display:flex;justify-content:space-between;align-items:flex-start}
+.pcard .tier{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;opacity:.85}
+.pcard .bank{font-weight:800;letter-spacing:-.01em}
+.pcard .chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#f4d98c,#c9a13f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.pcard .digits{font-family:"IBM Plex Mono",monospace;font-size:clamp(1.05rem,2.6vw,1.45rem);letter-spacing:.18em}
+.pcard .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.pcard .cname{font-weight:700}
+.pcard .cmeta{font-size:.82rem;opacity:.85}
+.pcard .cbal{font-size:1.35rem;font-weight:800}
+.pcard.dragging{transition:none;cursor:grabbing}
+.pcard.front{cursor:grab}
+.stack-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:6px}
+.arrow-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);font-size:1.15rem;display:grid;place-items:center;background:rgba(243,239,226,.05)}
+.arrow-btn:hover{background:var(--teal-deep);border-color:var(--teal)}
+.dots{display:flex;gap:2px}
+.dot{width:34px;height:34px;min-height:34px;border-radius:50%;background:transparent;padding:0;position:relative}
+.dot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;
+  background:rgba(243,239,226,.28);transform:translate(-50%,-50%);transition:all .25s}
+.dot[aria-current="true"]::after{background:var(--mint);transform:translate(-50%,-50%) scale(1.3)}
+.stack-hint{text-align:center;color:var(--muted);font-size:.92rem;margin:12px auto 0;max-width:460px}
+.stack-hint b{color:var(--amber);font-weight:600}
+
+/* snapshot */
+.snapshot{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:var(--radius);padding:26px 28px}
+.snapshot .s-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.snapshot h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.autopay{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(126,232,199,.14);color:var(--mint);border:1px solid rgba(126,232,199,.4);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.s-label{color:var(--muted);font-size:.85rem;margin-top:20px}
+.s-balance{font-size:clamp(2.4rem,4.5vw,3.4rem);font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.s-due{color:var(--cream-dim)}
+.credit-row{display:flex;justify-content:space-between;margin-top:22px;font-weight:600}
+.credit-bar{height:10px;border-radius:99px;background:rgba(243,239,226,.12);margin-top:8px;overflow:hidden}
+.credit-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal-deep),var(--mint));transform-origin:left;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.credit-note{color:var(--muted);font-size:.88rem;margin-top:7px}
+.s-rows{margin-top:14px}
+.s-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.s-row span{color:var(--muted)} .s-row b{font-weight:700;text-align:right}
+.s-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.s-actions button{flex:1;padding:14px 10px;border-radius:999px;font-weight:700;background:rgba(243,239,226,.08);border:1px solid var(--line2);transition:background .25s,transform .25s}
+.s-actions button.primary{background:var(--teal);color:var(--ink);border-color:var(--teal)}
+.s-actions button:hover{transform:translateY(-2px)}
+.s-note{color:var(--muted);font-size:.88rem;margin:16px 0 0}
+
+/* monthly strip */
+.strip{max-width:1380px;margin:34px auto 0;display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:rgba(14,32,24,.72);position:relative}
+.strip div{padding:20px 24px;border-left:1px solid var(--line)}
+.strip div:first-child{border-left:0}
+.strip span{display:block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.strip b{display:block;font-size:1.55rem;font-weight:800;letter-spacing:-.02em;margin-top:5px}
+.strip .pos{color:var(--mint)}
+@media(max-width:820px){.strip{grid-template-columns:1fr 1fr}.strip div{border-top:1px solid var(--line)}.strip div:nth-child(-n+2){border-top:0}.strip div:nth-child(3){border-left:0}}
+
+/* marquee */
+.marquee{margin-top:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:14px 0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite;will-change:transform}
+.marquee:hover .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+.marquee span{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 26px;white-space:nowrap}
+.marquee span b{color:var(--amber);font-weight:600}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+
+/* manifesto */
+.manifesto{padding:110px 5vw 90px;max-width:1180px;margin:0 auto}
+.manifesto .kicker{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.manifesto p{font-size:clamp(1.9rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.025em;line-height:1.16;margin:18px 0 0}
+.manifesto .w{opacity:.22;display:inline-block}
+.manifesto .w.serif{font-family:"Newsreader",serif;font-style:italic;font-weight:600;color:var(--mint)}
+.manifesto .sub{font-size:1.02rem;font-weight:400;letter-spacing:0;color:var(--cream-dim);max-width:640px;line-height:1.6}
+.manifesto .sub .w{opacity:1}
+
+/* workbench */
+.work{padding:20px 5vw 40px;max-width:1380px;margin:0 auto}
+.work-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:34px;align-items:start}
+@media(max-width:1020px){.work-grid{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,rgba(18,42,31,.85),rgba(11,26,19,.9));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.panel h2{margin:0;font-size:1.7rem;letter-spacing:-.02em}
+.panel .lede{color:var(--cream-dim);margin:8px 0 0;max-width:520px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 6px;align-items:center}
+.filter-pill{padding:10px 18px;border-radius:999px;border:1px solid var(--line2);font-weight:600;color:var(--cream-dim);transition:all .25s}
+.filter-pill:hover{border-color:var(--mint);color:var(--cream)}
+.filter-pill[aria-pressed="true"]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.filter-count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+.filter-count b{color:var(--mint)}
+.tx-head,.tx-row{display:grid;grid-template-columns:34px 1fr auto auto;gap:14px;align-items:center}
+.tx-head{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:16px 12px 10px;border-bottom:1px solid var(--line2)}
+.tx-list{list-style:none;margin:0;padding:0}
+.tx-row{width:100%;text-align:left;padding:16px 12px;border-bottom:1px solid var(--line);border-radius:12px;transition:background .2s;position:relative}
+.tx-row:hover{background:rgba(126,232,199,.07)}
+.tx-row[aria-checked="true"]{background:rgba(20,184,166,.16);box-shadow:inset 0 0 0 1px var(--teal)}
+.tx-idx{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted)}
+.tx-name{font-weight:700;font-size:1.02rem}
+.tx-sub{color:var(--muted);font-size:.85rem;display:flex;gap:10px;align-items:center;margin-top:3px;flex-wrap:wrap}
+.cat-chip{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 10px;border-radius:999px;background:rgba(245,185,66,.14);color:var(--amber);border:1px solid rgba(245,185,66,.35)}
+.tx-date{color:var(--cream-dim);font-size:.92rem;white-space:nowrap}
+.tx-amt{font-weight:800;font-size:1.05rem;white-space:nowrap}
+.tx-empty{padding:30px 12px;color:var(--muted)}
+@media(max-width:560px){.tx-head{display:none}.tx-row{grid-template-columns:26px 1fr auto}.tx-date{display:none}}
+
+/* action tiles */
+.actions{margin-top:36px}
+.actions h3{font-size:1.3rem;margin:0 0 16px;letter-spacing:-.01em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{position:relative;text-align:left;padding:22px;border-radius:18px;border:1px solid var(--line2);
+  background:rgba(243,239,226,.04);transition:border-color .25s,background .25s,transform .25s;overflow:hidden}
+.tile:hover{border-color:var(--amber);transform:translateY(-3px)}
+.tile .t-title{font-weight:800;font-size:1.08rem;display:block;padding-right:110px}
+.tile .t-desc{color:var(--muted);font-size:.9rem;display:block;margin-top:6px}
+.tile .t-state{position:absolute;top:16px;right:16px;font-family:"IBM Plex Mono",monospace;font-size:.64rem;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.tile[data-state="preparing"] .t-state{color:var(--amber);border-color:var(--amber);animation:pulse 1s infinite}
+.tile[data-state="ready"] .t-state{color:var(--mint);border-color:var(--mint)}
+.tile[data-state="showing"]{background:rgba(20,184,166,.15);border-color:var(--teal)}
+.tile[data-state="showing"] .t-state{background:var(--teal);color:var(--ink);border-color:var(--teal);font-weight:700}
+
+/* prepared stage */
+.prepared{position:sticky;top:92px}
+@media(max-width:1020px){.prepared{position:static}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 18px}
+.tab{padding:9px 15px;border-radius:999px;border:1px solid var(--line2);font-weight:600;font-size:.88rem;color:var(--cream-dim);display:inline-flex;align-items:center;gap:8px}
+.tab .pdot{width:8px;height:8px;border-radius:50%;background:rgba(243,239,226,.25);flex:none}
+.tab.prepared-tab .pdot{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.tab.preparing-tab .pdot{background:var(--amber);animation:pulse .8s infinite}
+.tab[aria-selected="true"]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.stage-box{border:1px solid var(--line2);border-radius:18px;padding:24px;background:rgba(7,17,13,.55);min-height:300px;position:relative;overflow:hidden}
+.stage-box h3{margin:0 0 4px;font-size:1.25rem;letter-spacing:-.01em}
+.stage-box .timing{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--mint);letter-spacing:.06em;margin-bottom:16px}
+.stage-box .timing.slow{color:var(--amber)}
+.big-stat{font-size:2.5rem;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.mut{color:var(--muted)} .dim{color:var(--cream-dim)}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}
+.kv span{color:var(--muted)} .kv b{text-align:right}
+.bar-row{display:grid;grid-template-columns:96px 1fr 92px;gap:12px;align-items:center;padding:9px 0}
+.bar-row .bl{font-weight:600;text-transform:capitalize}
+.bar-track{height:14px;border-radius:99px;background:rgba(243,239,226,.1);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal-deep),var(--mint));transform-origin:left;transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.bar-row .bv{text-align:right;font-weight:700}
+.receipt{background:var(--cream);color:#17211b;border-radius:6px;padding:24px 24px 30px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),97% 100%,94% calc(100% - 10px),91% 100%,88% calc(100% - 10px),85% 100%,82% calc(100% - 10px),79% 100%,76% calc(100% - 10px),73% 100%,70% calc(100% - 10px),67% 100%,64% calc(100% - 10px),61% 100%,58% calc(100% - 10px),55% 100%,52% calc(100% - 10px),49% 100%,46% calc(100% - 10px),43% 100%,40% calc(100% - 10px),37% 100%,34% calc(100% - 10px),31% 100%,28% calc(100% - 10px),25% 100%,22% calc(100% - 10px),19% 100%,16% calc(100% - 10px),13% 100%,10% calc(100% - 10px),7% 100%,4% calc(100% - 10px),1% 100%,0 calc(100% - 10px))}
+.receipt h4{margin:0;font-size:1.3rem}
+.receipt .kv{border-top:1px dashed rgba(23,33,27,.3)} .receipt .kv span{color:#5a6a60}
+.receipt .r-amt{font-size:2.1rem;font-weight:900;letter-spacing:-.02em;margin:10px 0}
+.opt-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.opt{padding:11px 18px;border-radius:999px;border:1px solid var(--line2);font-weight:600;color:var(--cream-dim)}
+.opt[aria-pressed="true"]{background:var(--teal);color:var(--ink);border-color:var(--teal)}
+.cta{padding:14px 24px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:800}
+.cta:hover{background:var(--mint)}
+.steps{list-style:none;margin:14px 0;padding:0;counter-reset:st}
+.steps li{padding:12px 0 12px 46px;position:relative;border-top:1px solid var(--line);color:var(--cream-dim)}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:9px;width:30px;height:30px;
+  border-radius:50%;border:1px solid var(--teal);color:var(--mint);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:.8rem}
+.skel{border-radius:10px;background:linear-gradient(100deg,rgba(243,239,226,.07) 40%,rgba(243,239,226,.18) 50%,rgba(243,239,226,.07) 60%);
+  background-size:200% 100%;animation:shimmer 1.1s infinite;margin-bottom:14px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.fade-swap{animation:fadeSwap .45s cubic-bezier(.22,1,.36,1)}
+@keyframes fadeSwap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* intent paths */
+.paths{padding:70px 5vw 30px;max-width:1380px;margin:0 auto}
+.paths h2{font-size:clamp(2rem,4.5vw,3.4rem);letter-spacing:-.03em;margin:0;line-height:1.02}
+.paths h2 em{font-family:"Newsreader",serif;font-style:italic;font-weight:600;color:var(--mint)}
+.paths .lede{color:var(--cream-dim);max-width:620px;margin:14px 0 26px}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.path-btn{text-align:left;padding:22px;border-radius:18px;border:1px solid var(--line2);background:rgba(243,239,226,.04);transition:all .25s}
+.path-btn:hover{border-color:var(--mint);transform:translateY(-3px)}
+.path-btn .p-num{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+.path-btn .p-title{display:block;font-weight:800;font-size:1.05rem;margin-top:8px;line-height:1.3}
+.path-btn.running{border-color:var(--amber);background:rgba(245,185,66,.1)}
+.narration{margin-top:20px;border:1px solid var(--line2);border-radius:18px;padding:20px 24px;background:rgba(11,26,19,.85);display:none}
+.narration.on{display:block}
+.narration .n-head{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.narration .n-title{font-weight:800}
+.narration .n-cancel{padding:8px 16px;border-radius:999px;border:1px solid var(--amber);color:var(--amber);font-weight:700}
+.n-steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.n-step{font-family:"IBM Plex Mono",monospace;font-size:.72rem;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.n-step.active{border-color:var(--amber);color:var(--amber);animation:pulse 1s infinite}
+.n-step.done{border-color:var(--mint);color:var(--mint)}
+.n-text{color:var(--cream-dim);margin:14px 0 0;min-height:1.5em}
+
+/* footer */
+footer{padding:90px 5vw 40px;max-width:1380px;margin:0 auto}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;margin-bottom:60px}
+.foot-grid h3{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:0 0 12px}
+.foot-grid p{color:var(--cream-dim);margin:0;font-size:.95rem}
+.mega{font-size:clamp(3rem,12.5vw,12rem);font-weight:900;letter-spacing:-.03em;line-height:.9;text-transform:uppercase;position:relative;white-space:nowrap}
+.mega .ghost{color:transparent;-webkit-text-stroke:2px rgba(243,239,226,.4)}
+.mega .fill{position:absolute;left:0;top:0;color:var(--mint);clip-path:inset(0 calc(100% - var(--fill,0%)) 0 0)}
+.foot-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:24px;margin-top:34px;color:var(--muted);font-size:.9rem}
+.foot-bar .btns{display:flex;gap:10px;flex-wrap:wrap}
+.pill-btn{padding:11px 20px;border-radius:999px;border:1px solid var(--line2);font-weight:700;color:var(--cream)}
+.pill-btn:hover{border-color:var(--mint)}
+.pill-btn[aria-pressed="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+
+/* engine dock */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:70;width:min(1180px,calc(100vw - 20px));
+  background:rgba(8,20,14,.94);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:24px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dock-bar{display:flex;align-items:center;gap:18px;padding:14px 18px;flex-wrap:wrap}
+.dock-title{font-weight:800;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.dock-title .live-dot{width:10px;height:10px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite}
+.dock-title small{display:block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.dock-pred{min-width:0;flex:1}
+.dock-pred span{display:block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dock-pred b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.98rem}
+.gauge-wrap{width:210px;flex:none}
+.gauge-top{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gauge-top b{color:var(--cream);font-size:.85rem}
+.gauge{position:relative;height:12px;border-radius:99px;background:rgba(243,239,226,.12);margin-top:5px}
+.gauge-fill{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--teal));transform-origin:left;transform:scaleX(.12);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.gauge-threshold{position:absolute;left:70%;top:-5px;bottom:-5px;width:3px;background:var(--orange);border-radius:3px}
+.gauge-threshold::after{content:"0.70";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-family:"IBM Plex Mono",monospace;font-size:.6rem;color:var(--orange)}
+.dock.crossed .gauge{box-shadow:0 0 0 2px var(--orange),0 0 22px rgba(255,122,41,.55)}
+.dock-stat{text-align:center;flex:none}
+.dock-stat b{display:block;font-size:1.3rem;font-weight:900;line-height:1}
+.dock-stat span{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dock-expand{padding:12px 20px;border-radius:999px;background:var(--cream);color:var(--ink);font-weight:800;white-space:nowrap}
+@media(max-width:820px){
+  .gauge-wrap{display:none}.dock-stat.docs{display:none}
+  .dock-bar{gap:10px 14px;padding:12px 16px}
+  .dock-title small{display:none}
+  .dock-pred{flex:1 1 100%;order:3}
+  .dock-pred b{font-size:.92rem;white-space:normal;overflow:visible;text-overflow:clip}
+  .dock-stat{display:flex;align-items:baseline;gap:7px}
+  .dock-stat b{font-size:1.05rem}
+  .dock-expand{margin-left:auto;padding:10px 16px}
+}
+.dock-panel{display:none;border-top:1px solid var(--line);padding:22px;max-height:62vh;overflow:auto}
+.dock.open .dock-panel{display:block}
+.engine-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
+.engine-grid h3{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:.7rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.chip.preparing{color:var(--amber);border-color:var(--amber)}
+.chip.ready{color:var(--mint);border-color:var(--mint)}
+.chip.showing{background:var(--teal);color:var(--ink);border-color:var(--teal);font-weight:700}
+.rule{background:#04100a;border:1px solid var(--line);border-radius:14px;padding:16px;font-family:"IBM Plex Mono",monospace;
+  font-size:.74rem;line-height:1.65;color:#b7f4dc;overflow-x:auto;white-space:pre;margin:0}
+.cap-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
+.cap-row span{color:var(--cream-dim)} .cap-row b{color:var(--mint)} .cap-row b.no{color:var(--amber)}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-family:"IBM Plex Mono",monospace;font-size:.76rem;line-height:1.55}
+.log li{padding:8px 10px;border-radius:9px;color:#e8f5ec;background:rgba(243,239,226,.05);margin-bottom:6px}
+.log li b{color:var(--amber);font-weight:600}
+.log li.good b{color:var(--mint)} .log li.cross b{color:var(--orange)}
+.engine-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.engine-btns button{padding:10px 17px;border-radius:999px;border:1px solid var(--line2);font-weight:700;font-size:.88rem}
+.engine-btns button:hover{border-color:var(--mint)}
+.engine-btns button[aria-pressed="true"]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+
+/* cursor label */
+.cursor-label{position:fixed;z-index:80;pointer-events:none;left:0;top:0;padding:7px 14px;border-radius:999px;
+  background:var(--amber);color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .18s;white-space:nowrap}
+.cursor-label.on{opacity:1}
+@media(hover:none){.cursor-label{display:none}}
+
+/* reveal defaults: visible without JS */
+.reveal{opacity:1}
+body.motion-on .reveal{opacity:0;transform:translateY(34px)}
+body.motion-on .reveal.in{opacity:1;transform:none;transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1)}
+
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused !important}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .marquee-track{animation:none}
+  .manifesto .w{opacity:1}
+}
+</style>
 </head>
 <body>
-<header>
-  <div class="brand">Northwind <span>Cards</span></div>
-  <div class="badge">Simulated account · Demo data only</div>
+<div class="sr" aria-live="polite" id="liveRegion"></div>
+<div class="cursor-label" id="cursorLabel" aria-hidden="true"></div>
+
+<header class="nav">
+  <span class="brand">Northwind <em>Cards</em></span>
+  <a href="#accounts" data-magnetic>Accounts</a>
+  <a href="#transactions" data-magnetic>Transactions</a>
+  <a href="#prepared" data-magnetic>Prepared view</a>
+  <a href="#paths" data-magnetic>Intent paths</a>
+  <button class="pause-btn" id="pauseBtn" aria-pressed="false" data-magnetic>Pause motion</button>
 </header>
 
-<main class="account-page">
-  <section class="account-hero">
-    <div>
-      <p class="account-label" id="accountLabel">Platinum Travel Card ····1005</p>
-      <h1>Account summary</h1>
-      <p class="lede">December 2026 activity. Filter by category, select a transaction, and use the actions below. The small floating panel in the corner shows what the page is preparing in the background.</p>
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="accounts">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <h1 class="sr">Account summary</h1>
+    <div class="hero-topline">
+      <div class="corner-meta">
+        <span>Intent prerendering, redesigned</span>
+        <span>December 2026 activity</span>
+        <span>Threshold <b>0.70</b> confidence</span>
+        <span id="clock">Local time --:--</span>
+      </div>
+      <span class="demo-pill"><i></i>Simulated account. Demo data only</span>
     </div>
-    <div class="card-carousel" aria-label="Your cards">
-      <div class="card-track" id="cardTrack"></div>
-      <div class="card-nav">
-        <button type="button" id="cardPrev" aria-label="Previous card">‹</button>
-        <div class="card-dots" id="cardDots"></div>
-        <button type="button" id="cardNext" aria-label="Next card">›</button>
+
+    <div class="stage">
+      <div class="stack-wrap">
+        <div class="stack" id="stack" role="group" aria-label="Card stack. Use left and right arrow keys to switch cards."></div>
+        <div class="stack-controls">
+          <button class="arrow-btn" id="prevCard" aria-label="Previous card">&#8592;</button>
+          <div class="dots" id="dots" role="group" aria-label="Choose card"></div>
+          <button class="arrow-btn" id="nextCard" aria-label="Next card">&#8594;</button>
+        </div>
+        <p class="stack-hint">Drag the top card sideways, tap a card behind it, or use the arrows. <b>Hovering a card behind prepares that account</b> in the background. The snapshot does not change until you switch.</p>
       </div>
-      <p class="card-hint">Drag the top card sideways, tap a card behind it, or use the arrows. Hovering prepares that account in the background.</p>
+
+      <aside class="snapshot" aria-label="Account snapshot" id="snapshot"></aside>
     </div>
-    <aside class="snapshot-panel" aria-label="Account snapshot">
-      <div class="snapshot-head"><h2 id="snapshotName">Platinum Travel Card</h2><span class="pill" id="snapshotStatus">Autopay on</span></div>
-      <div class="snapshot-balance"><span>Statement balance</span><strong id="snapshotBalance">$3,284.10</strong><small id="snapshotDue">Due Jan 4, 2027</small></div>
-      <div class="utilization">
-        <div><span>Credit used</span><b id="snapshotUtilization">16%</b></div>
-        <div class="meter"><div id="utilizationBar"></div></div>
-        <small id="snapshotLimit">$16,715.90 available of $20,000</small>
-      </div>
-      <dl class="snapshot-list">
-        <div><dt>Minimum due</dt><dd id="snapshotMinimum">$98.00</dd></div>
-        <div><dt>Rewards</dt><dd id="snapshotRewards">84,210 pts</dd></div>
-        <div><dt>Payments and credits</dt><dd id="snapshotPayments">+$4,250.00</dd></div>
-        <div><dt>Next statement</dt><dd id="snapshotStatement">Dec 28, 2026</dd></div>
-      </dl>
-      <div class="snapshot-actions">
-        <button type="button" data-snapshot-action="pay">Pay balance</button>
-        <button type="button" data-snapshot-action="rewards">Use rewards</button>
-        <button type="button" data-snapshot-action="alerts">Alerts</button>
-      </div>
-      <p class="snapshot-note" id="snapshotNote">Prepared from the active card. Switching cards updates this panel and prepares its components.</p>
-    </aside>
-  </section>
 
-  <section class="summary-strip" aria-label="Monthly summary">
-    <div><span>Payments and credits</span><strong class="positive" id="moneyIn">+$4,250.00</strong></div>
-    <div><span>Statement balance</span><strong id="moneyOut">-$989.25</strong></div>
-    <div><span>Visible total</span><strong id="total">$0.00</strong></div>
-    <div><span>Selected</span><strong id="selectedLabel">None</strong></div>
-  </section>
-
-  <div class="account-grid">
-    <section class="card transactions-card" aria-label="Transactions">
-      <div class="card-head">
-        <h2>Transactions</h2>
-        <label class="filter-label">Category
-          <select id="category">
-            <option value="all">All categories</option>
-            <option value="dining">Dining</option>
-            <option value="travel">Travel</option>
-            <option value="groceries">Groceries</option>
-            <option value="software">Software</option>
-          </select>
-        </label>
-      </div>
-      <p class="muted" id="summaryLine"></p>
-      <table>
-        <thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th class="num">Amount</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-
-      <h2 class="actions-title">What would you like to do?</h2>
-      <div class="actions" id="actions">
-        <a class="action" data-route="transaction-detail" href="transaction.html?id=tx-1001"><strong>Transaction detail</strong><span>Receipt, status, and merchant details.</span></a>
-        <a class="action" data-route="category-breakdown" href="breakdown.html?category=all"><strong>Category breakdown</strong><span>Spending grouped by category.</span></a>
-        <a class="action" data-route="statement-export" href="export.html"><strong>Statement export</strong><span>Download options for December.</span></a>
-        <a class="action" data-route="dispute-form" href="dispute.html?id=tx-1001"><strong>Dispute a charge</strong><span>Start a dispute for the selected item.</span></a>
-      </div>
-    </section>
-
-    <aside class="side-stack">
-      <section class="card dynamic-card" aria-label="Prepared for you">
-        <div class="card-head">
-          <h2>Prepared for you</h2>
-          <span class="pill" id="dynamicState">Waiting for intent</span>
-        </div>
-        <p class="muted">As you browse, the page prepares the component you are most likely to open next. It renders off-screen first, then swaps in instantly when you ask for it.</p>
-        <div class="component-tabs" role="tablist" aria-label="Dynamic components">
-          <button type="button" data-component="insight">Spending insight</button>
-          <button type="button" data-component="receipt">Receipt preview</button>
-          <button type="button" data-component="chart">Category chart</button>
-          <button type="button" data-component="export">Export options</button>
-          <button type="button" data-component="dispute">Dispute helper</button>
-          <button type="button" data-component="budget">Budget check</button>
-        </div>
-        <div id="dynamicSlot" class="dynamic-slot">
-          <p class="muted">Hover or focus a component tab, select a transaction, or change the category. The predicted component will be prepared here.</p>
-        </div>
-        <p class="render-note" id="renderNote">No component prepared yet.</p>
-      </section>
-
-      <section class="card use-cases" aria-label="Intent use cases">
-        <h2>Try these intent paths</h2>
-        <button type="button" class="scenario" data-scenario="receipt">Select dining, then open receipt</button>
-        <button type="button" class="scenario" data-scenario="chart">Explore categories, then chart</button>
-        <button type="button" class="scenario" data-scenario="export">Filter twice, then export</button>
-        <button type="button" class="scenario" data-scenario="dispute">Select travel, then dispute</button>
-        <button type="button" class="scenario" data-scenario="budget">Check budget after groceries</button>
-      </section>
-    </aside>
+    <div class="strip" aria-label="Monthly summary">
+      <div><span>Payments and credits</span><b class="pos num" id="stripPayments">+$1,250.00</b></div>
+      <div><span>Statement balance</span><b class="num" id="stripBalance">$3,284.10</b></div>
+      <div><span>Visible total</span><b class="num" id="stripVisible">-$1,047.85</b></div>
+      <div><span>Selected</span><b id="stripSelected">None</b></div>
+    </div>
   </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+<!-- ============ MANIFESTO ============ -->
+<section class="manifesto">
+  <span class="kicker">How it works</span>
+  <p id="manifestoText">Browse normally. The page predicts. The next view is <span class="serif">already rendered.</span></p>
+  <p class="sub">Weak signals, a hover, a focus, a filter change, prepare components quietly. Only when confidence crosses 0.70 does the page spend a full document prerender. That is the whole design: prediction with a budget, made visible.</p>
+</section>
+
+<!-- ============ WORKBENCH ============ -->
+<section class="work" id="transactions">
+  <div class="work-grid">
+    <div class="panel reveal">
+      <h2 id="txTitle">Transactions</h2>
+      <p class="lede">Filter by category, select a transaction, and watch the prepared view on the right. Hovering a row prepares its receipt before you click.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+      <div class="tx-head" aria-hidden="true"><span>#</span><span>Transaction</span><span>Date</span><span>Amount</span></div>
+      <ul class="tx-list" id="txList" role="radiogroup" aria-label="Transactions, select one"></ul>
+
+      <div class="actions">
+        <h3>What would you like to do?</h3>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
+
+    <div class="panel prepared reveal" id="prepared">
+      <h2>Prepared view</h2>
+      <p class="lede">Components the page predicts you will want, rendered before you ask. A mint dot means prepared. The active tab is separate from what is prepared.</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Prepared components"></div>
+      <div class="stage-box" id="stageBox" role="tabpanel" aria-live="off"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTENT PATHS ============ -->
+<section class="paths" id="paths">
+  <h2 class="reveal">Try these <em>intent paths</em></h2>
+  <p class="lede reveal">Each path replays a realistic browsing sequence so you can watch signals accumulate, confidence cross the threshold, and the next view arrive already rendered. Touch anything and the replay cancels. You stay in control.</p>
+  <div class="path-grid" id="pathGrid"></div>
+  <div class="narration" id="narration" aria-live="polite">
+    <div class="n-head">
+      <span class="n-title" id="nTitle"></span>
+      <button class="n-cancel" id="nCancel">Cancel replay</button>
+    </div>
+    <div class="n-steps" id="nSteps"></div>
+    <p class="n-text" id="nText"></p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-grid">
+    <div class="reveal"><h3>Privacy</h3><p>Prediction happens on this page, from signals on this page. Nothing about your browsing leaves the demo, and no real account is connected.</p></div>
+    <div class="reveal"><h3>The 0.70 threshold</h3><p>Below it, the page only prepares lightweight components. Above it, a full document prerender is worth the cost. The orange marker on the gauge is that line.</p></div>
+    <div class="reveal"><h3>Data saver</h3><p>If Save-Data is on, a production page should skip prerendering entirely. The engine panel checks the real signal in your browser.</p></div>
+    <div class="reveal"><h3>Demo data only</h3><p>Northwind Cards is fictional. Balances, points and transactions are simulated so the interaction can be studied safely.</p></div>
+  </div>
+  <div class="mega" id="mega" aria-hidden="true"><span class="ghost">Northwind</span><span class="fill">Northwind</span></div>
+  <div class="foot-bar">
+    <span>Account Summary, redesigned as a visible intent machine.</span>
+    <div class="btns">
+      <button class="pill-btn" id="footPause" aria-pressed="false">Pause motion</button>
+      <button class="pill-btn" id="footReset">Reset demo</button>
+    </div>
+  </div>
+</footer>
 </main>
 
-<!-- Behind the scenes: minimized floating devtool -->
-<div class="devtool" id="devtool">
-  <button class="devtool-bar" id="devtoolToggle" type="button" aria-expanded="false" aria-controls="devtoolPanel">
-    <span class="devtool-title">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Behind the scenes
-    </span>
-    <span class="devtool-icons" aria-label="Live counters">
-      <span class="dev-icon" title="Intent events recorded">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <b class="badge-num" id="badgeEvents">0</b>
-      </span>
-      <span class="dev-icon" title="Prediction confidence">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.8-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        <b class="badge-num" id="badgeConfidence">0%</b>
-      </span>
-      <span class="dev-icon" title="Documents prerendered">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-        <b class="badge-num" id="badgeRules">0</b>
-      </span>
-      <span class="dev-icon" title="Components prepared off-screen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 7h5a3 3 0 013 3v1M11 17H6a3 3 0 01-3-3v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <b class="badge-num" id="badgeComponents">0</b>
-      </span>
-      <span class="dev-progress" title="Confidence progress">
-        <svg viewBox="0 0 36 36" aria-hidden="true">
-          <circle class="ring-bg" cx="18" cy="18" r="15.5"></circle>
-          <circle class="ring-fg" id="confidenceRing" cx="18" cy="18" r="15.5"></circle>
-        </svg>
-      </span>
-    </span>
-    <span class="devtool-chevron" aria-hidden="true">⌃</span>
-  </button>
-
-  <section class="devtool-panel" id="devtoolPanel" hidden aria-label="Behind the scenes details">
-    <div class="devtool-head">
-      <div>
-        <h2>Intent engine</h2>
-        <p id="plainStatus" aria-live="polite">Waiting for your first action on the account page.</p>
+<!-- ============ ENGINE DOCK ============ -->
+<section class="dock" id="dock" aria-label="Intent engine">
+  <div class="dock-bar">
+    <div class="dock-title"><span class="live-dot"></span><span>Intent Engine<small>Behind the scenes, promoted</small></span></div>
+    <div class="dock-pred"><span>Prediction</span><b id="dockPred">Watching for signals</b></div>
+    <div class="gauge-wrap">
+      <div class="gauge-top"><span>Confidence</span><b class="num" id="confVal">12%</b></div>
+      <div class="gauge" role="meter" aria-label="Prediction confidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12" id="gauge">
+        <div class="gauge-fill" id="gaugeFill"></div>
+        <div class="gauge-threshold"></div>
       </div>
-      <button type="button" id="guided">Run guided example</button>
     </div>
-
-    <div class="dev-grid">
+    <div class="dock-stat docs"><b class="num" id="docCount">0</b><span id="docLabel">Documents prerendered</span></div>
+    <div class="dock-stat"><b class="num" id="compCount">0</b><span id="compLabel">Components ready</span></div>
+    <button class="dock-expand" id="dockExpand" aria-expanded="false" aria-controls="dockPanel">Open engine</button>
+  </div>
+  <div class="dock-panel" id="dockPanel">
+    <div class="engine-grid">
       <div>
-        <h3>Prediction</h3>
-        <div class="meter"><div id="confidenceBar"></div></div>
-        <p id="prediction" class="muted">No prediction yet.</p>
-        <div class="kpis">
-          <div class="kpi"><b id="kpiEvents">0</b><span>events</span></div>
-          <div class="kpi"><b id="kpiRules">0</b><span>doc rules</span></div>
-          <div class="kpi"><b id="kpiComponents">0</b><span>components</span></div>
-        </div>
-        <label>Confidence threshold
-          <input id="threshold" type="number" min="0" max="1" step="0.05" value="0.70">
-        </label>
-        <label>Simulate data saver
-          <select id="saveData"><option value="off">Off</option><option value="on">On</option></select>
-        </label>
-        <p class="note">Prompt API runs only when Chrome reports it available. Otherwise the heuristic returns the same prediction shape. The classifier picks a route or component name from a fixed list and never returns a URL or markup.</p>
-      </div>
-      <div>
-        <h3>Rule sent to Chrome</h3>
-        <div class="log rule-preview" id="rulePreview">No rule yet. A rule appears only after policy checks pass.</div>
         <h3>Prepared components</h3>
-        <div class="log rule-preview" id="componentPreview">Nothing prepared off-screen yet.</div>
+        <div class="chips" id="compChips"></div>
+        <h3 style="margin-top:24px">Capability checks, this browser</h3>
+        <div id="capChecks"></div>
+        <div class="engine-btns">
+          <button id="engPause" aria-pressed="false">Pause motion</button>
+          <button id="engReplay">Replay last path</button>
+          <button id="engClear">Clear log</button>
+          <button id="engReset">Reset demo</button>
+        </div>
+      </div>
+      <div>
+        <h3>Speculation rule sent</h3>
+        <pre class="rule" id="ruleBox">No rule sent yet.
+Cross 0.70 confidence on an action
+tile and the rule appears here.</pre>
+        <h3 style="margin-top:24px">Prepared list</h3>
+        <div class="chips" id="preparedList"><span class="chip">Nothing prepared yet</span></div>
+      </div>
+      <div>
+        <h3>Intent event log</h3>
+        <ul class="log" id="eventLog"></ul>
       </div>
     </div>
-    <h3>Checks and log</h3>
-    <div class="log" id="log" aria-live="polite"></div>
-  </section>
-</div>
+  </div>
+</section>
 
-<div id="offscreen" class="offscreen" aria-hidden="true"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 <script>
-const accounts = [
-  { id:'platinum', name:'Platinum Travel Card', last4:'1005', tier:'PLATINUM', balance:'$3,284.10', moneyIn:'+$4,250.00', due:'Jan 4, 2027', points:'84,210 pts', theme:'platinum', limit:20000, balanceCents:328410, minimum:'$98.00', statement:'Dec 28, 2026' },
-  { id:'gold', name:'Gold Dining Card', last4:'2008', tier:'GOLD', balance:'$1,126.44', moneyIn:'+$900.00', due:'Jan 7, 2027', points:'31,540 pts', theme:'gold', limit:12000, balanceCents:112644, minimum:'$35.00', statement:'Dec 30, 2026' },
-  { id:'blue', name:'Blue Cash Card', last4:'3003', tier:'BLUE CASH', balance:'$642.18', moneyIn:'+$350.00', due:'Jan 10, 2027', points:'$128 cash back', theme:'blue', limit:8000, balanceCents:64218, minimum:'$25.00', statement:'Jan 2, 2027' },
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var money=function(n){var s=n<0?"-":"";return s+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var moneyPlus=function(n){return "+"+money(n)};
+
+/* ================= DATA (exact demo data) ================= */
+var ACCOUNTS=[
+ {id:"platinum",name:"Platinum Travel Card",tier:"Platinum",last4:"1005",cls:"platinum",
+  balance:3284.10,due:"Jan 4, 2027",rewards:"84,210 pts",autopay:"Autopay on",used:16,
+  available:16715.90,limit:20000,minimum:82.00,payments:1250.00,next:"Dec 28, 2026",
+  tx:[
+   {id:"p1",name:"Blue Bottle Coffee",cat:"dining",date:"Dec 15, 2026",amt:-6.75},
+   {id:"p2",name:"United Airlines",cat:"travel",date:"Dec 14, 2026",amt:-412.30},
+   {id:"p3",name:"Whole Foods Market",cat:"groceries",date:"Dec 12, 2026",amt:-128.42},
+   {id:"p4",name:"Notion Labs",cat:"software",date:"Dec 11, 2026",amt:-16.00},
+   {id:"p5",name:"Lyft",cat:"travel",date:"Dec 9, 2026",amt:-73.88},
+   {id:"p6",name:"Apple Store",cat:"software",date:"Dec 7, 2026",amt:-410.50}
+  ]},
+ {id:"gold",name:"Gold Dining Card",tier:"Gold",last4:"2008",cls:"gold",
+  balance:1126.44,due:"Jan 7, 2027",rewards:"31,540 pts",autopay:"Autopay on",used:9,
+  available:10873.56,limit:12000,minimum:35.00,payments:900.00,next:"Dec 30, 2026",
+  tx:[
+   {id:"g1",name:"Le Bernardin",cat:"dining",date:"Dec 14, 2026",amt:-212.00},
+   {id:"g2",name:"Blue Bottle Coffee",cat:"dining",date:"Dec 13, 2026",amt:-18.40},
+   {id:"g3",name:"Whole Foods Market",cat:"groceries",date:"Dec 12, 2026",amt:-86.40},
+   {id:"g4",name:"Sweetgreen",cat:"dining",date:"Dec 10, 2026",amt:-16.75},
+   {id:"g5",name:"Trader Joe's",cat:"groceries",date:"Dec 8, 2026",amt:-64.20}
+  ]},
+ {id:"blue",name:"Blue Cash Card",tier:"Blue Cash",last4:"3003",cls:"blue",
+  balance:642.18,due:"Jan 10, 2027",rewards:"$128 cash back",autopay:"Autopay on",used:13,
+  available:4357.82,limit:5000,minimum:25.00,payments:350.00,next:"Jan 2, 2027",
+  tx:[
+   {id:"b1",name:"Trader Joe's",cat:"groceries",date:"Dec 15, 2026",amt:-92.18},
+   {id:"b2",name:"Netflix",cat:"software",date:"Dec 13, 2026",amt:-15.49},
+   {id:"b3",name:"Shell",cat:"travel",date:"Dec 11, 2026",amt:-48.75},
+   {id:"b4",name:"Whole Foods Market",cat:"groceries",date:"Dec 9, 2026",amt:-82.54},
+   {id:"b5",name:"Starbucks",cat:"dining",date:"Dec 6, 2026",amt:-47.24}
+  ]}
 ];
-const accountTransactions = {
-  platinum: null,
-  gold: [
-    { id:'tx-2001', label:'Le Bernardin', category:'dining', date:'Dec 14, 2026', amountCents:-21200 },
-    { id:'tx-2002', label:'Blue Bottle Coffee', category:'dining', date:'Dec 13, 2026', amountCents:-1840 },
-    { id:'tx-2003', label:'Whole Foods Market', category:'groceries', date:'Dec 12, 2026', amountCents:-8640 },
-    { id:'tx-2004', label:'Sweetgreen', category:'dining', date:'Dec 10, 2026', amountCents:-1675 },
-    { id:'tx-2005', label:'Trader Joe\'s', category:'groceries', date:'Dec 8, 2026', amountCents:-6420 },
-  ],
-  blue: [
-    { id:'tx-3001', label:'GitHub', category:'software', date:'Dec 14, 2026', amountCents:-2100 },
-    { id:'tx-3002', label:'Figma', category:'software', date:'Dec 12, 2026', amountCents:-1500 },
-    { id:'tx-3003', label:'Whole Foods Market', category:'groceries', date:'Dec 11, 2026', amountCents:-7410 },
-    { id:'tx-3004', label:'United Airlines', category:'travel', date:'Dec 9, 2026', amountCents:-18900 },
-  ],
-};
-let activeAccountIndex = 0;
-let transactions = [
-  { id:'tx-1001', label:'Blue Bottle Coffee', category:'dining', date:'Dec 14, 2026', amountCents:-1840 },
-  { id:'tx-1002', label:'United Airlines', category:'travel', date:'Dec 13, 2026', amountCents:-42800 },
-  { id:'tx-1003', label:'Whole Foods Market', category:'groceries', date:'Dec 12, 2026', amountCents:-9625 },
-  { id:'tx-1004', label:'GitHub', category:'software', date:'Dec 11, 2026', amountCents:-2100 },
-  { id:'tx-1005', label:'Sweetgreen', category:'dining', date:'Dec 10, 2026', amountCents:-1675 },
-  { id:'tx-1006', label:'Marriott Hotels', category:'travel', date:'Dec 9, 2026', amountCents:-28940 },
-  { id:'tx-1007', label:"Trader Joe's", category:'groceries', date:'Dec 8, 2026', amountCents:-7410 },
-  { id:'tx-1008', label:'Figma', category:'software', date:'Dec 7, 2026', amountCents:-1500 },
+var CATEGORIES=["all","dining","travel","groceries","software"];
+var COMPONENTS=[
+ {id:"insight",label:"Spending insight"},
+ {id:"receipt",label:"Receipt preview"},
+ {id:"chart",label:"Category chart"},
+ {id:"export",label:"Export options"},
+ {id:"dispute",label:"Dispute helper"},
+ {id:"budget",label:"Budget check"}
 ];
-accountTransactions.platinum = transactions;
-const state = { category:'all', selectedId:null, startedAt:Date.now() };
-const trail = [];
-let speculationScript = null;
-let speculationUrl = null;
-let rulesInserted = 0;
-let componentsPrepared = 0;
-const prepared = new Map();
-const $ = (id) => document.getElementById(id);
-const money = (cents) => (cents < 0 ? '-' : '') + '$' + Math.abs(cents / 100).toFixed(2);
-const supportsSpeculation = Boolean(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'));
+var ACTIONS=[
+ {id:"detail",title:"Transaction detail",desc:"Receipt, status, and merchant details.",comp:"receipt",path:"/accounts/detail"},
+ {id:"breakdown",title:"Category breakdown",desc:"Spending grouped by category.",comp:"chart",path:"/accounts/breakdown"},
+ {id:"export",title:"Statement export",desc:"Download options for December.",comp:"export",path:"/accounts/export"},
+ {id:"dispute",title:"Dispute a charge",desc:"Start a dispute for the selected item.",comp:"dispute",path:"/accounts/dispute"}
+];
 
-function log(message) { $('log').textContent += message + '\n'; $('log').scrollTop = $('log').scrollHeight; }
-function setStatus(message) { $('plainStatus').textContent = message; }
-function visible() { return transactions.filter((item) => state.category === 'all' || item.category === state.category); }
-function selected() { return transactions.find((item) => item.id === state.selectedId) || null; }
-function snapshot() {
-  return { route:'account-summary', category:state.category, selectedId:state.selectedId,
-    summaryStatus:'resolved', visibleCount:visible().length,
-    secondsOnPage:Math.round((Date.now() - state.startedAt) / 1000) };
-}
-function render() {
-  const rows = visible();
-  $('rows').innerHTML = rows.map((item) =>
-    '<tr data-id="' + item.id + '"' + (item.id === state.selectedId ? ' class="selected"' : '') + ' tabindex="0">' +
-    '<td>' + item.label + '</td><td><span class="pill">' + item.category + '</span></td>' +
-    '<td>' + item.date + '</td><td class="num">' + money(item.amountCents) + '</td></tr>').join('');
-  $('total').textContent = money(rows.reduce((sum, item) => sum + item.amountCents, 0));
-  $('summaryLine').textContent = rows.length + ' visible transactions. Click a row to select it.';
-  $('selectedLabel').textContent = selected() ? selected().label : 'None';
-  document.querySelectorAll('tr[data-id]').forEach((row) => {
-    const choose = () => {
-      state.selectedId = row.dataset.id; render();
-      setStatus('Selected ' + selected().label + '. The page is predicting whether you want the receipt, detail document, or dispute helper.');
-      record('selection-made', null);
-      prepareComponent(state.category === 'travel' ? 'dispute' : 'receipt', 'selection');
-    };
-    row.addEventListener('click', choose);
-    row.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } });
-  });
-  updateActionLinks();
-}
-function updateActionLinks() {
-  const id = encodeURIComponent(state.selectedId || 'tx-1001');
-  document.querySelector('[data-route="transaction-detail"]').href = 'transaction.html?id=' + id;
-  document.querySelector('[data-route="dispute-form"]').href = 'dispute.html?id=' + id;
-  document.querySelector('[data-route="category-breakdown"]').href = 'breakdown.html?category=' + encodeURIComponent(state.category);
-}
-function record(name, routeName) {
-  trail.push({ name, routeName, atSecond:Math.round((Date.now() - state.startedAt) / 1000) });
-  if (trail.length > 20) trail.shift();
-  $('kpiEvents').textContent = String(trail.length);
-  $('badgeEvents').textContent = String(trail.length);
-  predict();
-}
-function heuristic(snap) {
-  const hovered = (route) => trail.some((e) => e.routeName === route && (e.name === 'link-hover' || e.name === 'link-focus'));
-  const categoryChanges = trail.filter((e) => e.name === 'category-change').length;
-  if (snap.selectedId && hovered('transaction-detail')) return { routeName:'transaction-detail', confidence:0.85, reasonCode:'link-hover' };
-  if (snap.selectedId && hovered('dispute-form')) return { routeName:'dispute-form', confidence:0.80, reasonCode:'link-hover' };
-  if (categoryChanges >= 2 && hovered('statement-export')) return { routeName:'statement-export', confidence:0.75, reasonCode:'export-pattern' };
-  if (categoryChanges >= 3 && !snap.selectedId) return { routeName:'category-breakdown', confidence:0.70, reasonCode:'filter-exploration' };
-  if (hovered('category-breakdown')) return { routeName:'category-breakdown', confidence:0.72, reasonCode:'link-hover' };
-  if (hovered('statement-export')) return { routeName:'statement-export', confidence:0.72, reasonCode:'link-hover' };
-  if (snap.selectedId) return { routeName:'transaction-detail', confidence:0.68, reasonCode:'selection-made' };
-  return { routeName:'none', confidence:0, reasonCode:'unclear' };
-}
-async function classify(snap) {
-  if (!('LanguageModel' in window)) return { prediction:heuristic(snap), source:'heuristic, Prompt API unavailable' };
-  try {
-    const availability = await LanguageModel.availability();
-    if (availability !== 'available') return { prediction:heuristic(snap), source:'heuristic, model ' + availability };
-    const session = await LanguageModel.create();
-    try {
-      const schema = { type:'object', properties:{
-        routeName:{ type:'string', enum:['transaction-detail','category-breakdown','statement-export','dispute-form','none'] },
-        confidence:{ type:'number', minimum:0, maximum:1 },
-        reasonCode:{ type:'string', enum:['selection-made','link-hover','link-focus','filter-exploration','export-pattern','unclear'] },
-      }, required:['routeName','confidence','reasonCode'], additionalProperties:false };
-      const prompt = 'Predict the next document. Category: ' + snap.category +
-        '. Transaction selected: ' + (snap.selectedId ? 'yes' : 'no') +
-        '. Visible: ' + snap.visibleCount + '. Events: ' +
-        trail.map((e) => e.name + (e.routeName ? ' ' + e.routeName : '')).join(', ');
-      const value = JSON.parse(await session.prompt(prompt, { responseConstraint:schema }));
-      const routes = ['transaction-detail','category-breakdown','statement-export','dispute-form','none'];
-      if (!routes.includes(value.routeName) || typeof value.confidence !== 'number') throw new Error('invalid prediction');
-      return { prediction:value, source:'Prompt API' };
-    } finally { session.destroy(); }
-  } catch { return { prediction:heuristic(snap), source:'heuristic fallback' }; }
-}
-function approvedUrl(prediction, snap) {
-  const templates = {
-    'transaction-detail': () => snap.selectedId ? 'transaction.html?id=' + encodeURIComponent(snap.selectedId) : null,
-    'category-breakdown': () => 'breakdown.html?category=' + encodeURIComponent(snap.category),
-    'statement-export': () => 'export.html',
-    'dispute-form': () => snap.selectedId ? 'dispute.html?id=' + encodeURIComponent(snap.selectedId) : null,
-  };
-  return templates[prediction.routeName] ? templates[prediction.routeName]() : null;
-}
-async function predict() {
-  const snap = snapshot();
-  const { prediction, source } = await classify(snap);
-  const pct = Math.round(prediction.confidence * 100);
-  $('confidenceBar').style.width = pct + '%';
-  $('badgeConfidence').textContent = pct + '%';
-  $('confidenceRing').style.strokeDashoffset = String(97.4 * (1 - prediction.confidence));
-  $('prediction').textContent = prediction.routeName + ' · confidence ' + prediction.confidence.toFixed(2) + ' · ' + prediction.reasonCode + ' · ' + source;
-  log('Prediction ' + JSON.stringify(prediction) + ' via ' + source);
-  const threshold = Number($('threshold').value);
-  const saveData = $('saveData').value === 'on' || Boolean(navigator.connection && navigator.connection.saveData);
-  const url = approvedUrl(prediction, snap);
-  if (!url || prediction.confidence < threshold || saveData) {
-    log('Policy: no document speculation. threshold=' + threshold + ' saveData=' + saveData + ' url=' + url);
-    return;
-  }
-  if (url === speculationUrl) { log('Policy: existing prerender rule already covers ' + url); return; }
-  if (!supportsSpeculation) { log('Policy approved ' + url + ', but speculationrules is not supported in this browser.'); return; }
-  if (speculationScript) speculationScript.remove();
-  speculationScript = document.createElement('script');
-  speculationScript.type = 'speculationrules';
-  speculationScript.textContent = JSON.stringify({ prerender:[{ urls:[url], eagerness:'immediate' }] });
-  document.head.appendChild(speculationScript);
-  speculationUrl = url;
-  rulesInserted += 1;
-  $('kpiRules').textContent = String(rulesInserted);
-  $('badgeRules').textContent = String(rulesInserted);
-  $('rulePreview').textContent = speculationScript.textContent;
-  document.querySelectorAll('a.action').forEach((link) => link.classList.toggle('prerendering', link.getAttribute('href') === url));
-  setStatus('Chrome is rendering ' + url + ' in the background. Click that action and the destination reports whether it activated from the prerender.');
-  log('Policy approved. Prerender rule inserted for ' + url);
-}
-
-/* Dynamic component prerendering: render off-screen, swap in on demand */
-function componentHtml(name) {
-  const item = selected() || transactions[0];
-  const rows = visible();
-  const byCategory = {};
-  transactions.forEach((t) => { byCategory[t.category] = (byCategory[t.category] || 0) + Math.abs(t.amountCents); });
-  const max = Math.max(...Object.values(byCategory));
-  if (name === 'insight') {
-    const top = Object.entries(byCategory).sort((a, b) => b[1] - a[1])[0];
-    return '<h3>Spending insight</h3><p>Your largest category this month is <strong>' + top[0] + '</strong> at ' + money(-top[1]) + '. Visible ' + state.category + ' spending is ' + $('total').textContent + ' across ' + rows.length + ' transactions.</p>';
-  }
-  if (name === 'receipt') {
-    return '<h3>Receipt preview</h3><dl class="receipt"><div><dt>Merchant</dt><dd>' + item.label + '</dd></div><div><dt>Date</dt><dd>' + item.date + '</dd></div><div><dt>Category</dt><dd>' + item.category + '</dd></div><div><dt>Amount</dt><dd>' + money(item.amountCents) + '</dd></div><div><dt>Status</dt><dd>Posted</dd></div></dl>';
-  }
-  if (name === 'chart') {
-    return '<h3>Category chart</h3>' + Object.entries(byCategory).map(([cat, cents]) =>
-      '<div class="bar-row"><span>' + cat + '</span><div class="bar"><div style="width:' + Math.round(cents / max * 100) + '%"></div></div><b>' + money(-cents) + '</b></div>').join('');
-  }
-  if (name === 'export') {
-    return '<h3>Export options</h3><p>December 2026 statement for ' + state.category + '.</p><div class="chip-row"><span class="pill">CSV</span><span class="pill">PDF</span><span class="pill">QIF</span></div><p class="muted">Demo only. No file is generated.</p>';
-  }
-  if (name === 'dispute') {
-    return '<h3>Dispute helper</h3><p>For <strong>' + item.label + '</strong> (' + money(item.amountCents) + '), the usual next steps are: confirm the merchant name, check for a duplicate, then submit the dispute form.</p><a href="dispute.html?id=' + encodeURIComponent(item.id) + '">Open dispute form</a>';
-  }
-  return '<h3>Budget check</h3><p>Groceries are ' + money(-byCategory.groceries) + ' against a simulated $250.00 monthly guide. Dining is ' + money(-byCategory.dining) + ' against $150.00.</p>';
-}
-function prepareComponent(name, reason) {
-  const key = name + ':' + state.category + ':' + (state.selectedId || 'none');
-  if (prepared.has(key)) {
-    $('componentPreview').textContent = 'Already prepared: ' + key;
-    return prepared.get(key);
-  }
-  const started = performance.now();
-  const holder = document.createElement('div');
-  holder.innerHTML = componentHtml(name);
-  $('offscreen').appendChild(holder);
-  const renderMs = Math.max(1, Math.round(performance.now() - started));
-  const entry = { name, key, node: holder, renderMs, reason };
-  prepared.set(key, entry);
-  componentsPrepared += 1;
-  $('kpiComponents').textContent = String(componentsPrepared);
-  $('badgeComponents').textContent = String(componentsPrepared);
-  $('componentPreview').textContent = Array.from(prepared.keys()).join('\n');
-  $('dynamicState').textContent = 'Prepared: ' + name;
-  log('Component prepared off-screen: ' + key + ' in ' + renderMs + ' ms (' + reason + ')');
-  return entry;
-}
-function showComponent(name) {
-  const started = performance.now();
-  const entry = prepareComponent(name, 'requested');
-  $('dynamicSlot').innerHTML = '';
-  $('dynamicSlot').appendChild(entry.node.cloneNode(true));
-  const swapMs = Math.max(1, Math.round(performance.now() - started));
-  $('dynamicState').textContent = 'Showing: ' + name;
-  $('renderNote').textContent = 'Prepared off-screen in ' + entry.renderMs + ' ms, swapped in in ' + swapMs + ' ms. Intent: ' + entry.reason + '.';
-  document.querySelectorAll('[data-component]').forEach((btn) => btn.classList.toggle('active', btn.dataset.component === name));
-  record('component-open', null);
-}
-document.querySelectorAll('[data-component]').forEach((btn) => {
-  const name = btn.dataset.component;
-  btn.addEventListener('mouseenter', () => prepareComponent(name, 'tab hover'));
-  btn.addEventListener('focus', () => prepareComponent(name, 'tab focus'));
-  btn.addEventListener('click', () => showComponent(name));
-});
-
-const scenarios = {
-  receipt() { setCategory('dining'); selectRow('tx-1001'); setTimeout(() => showComponent('receipt'), 350); },
-  chart() { setCategory('travel'); setTimeout(() => setCategory('groceries'), 300); setTimeout(() => { setCategory('all'); showComponent('chart'); }, 650); },
-  export() { setCategory('dining'); setTimeout(() => setCategory('software'), 300); setTimeout(() => { hoverRoute('statement-export'); showComponent('export'); }, 650); },
-  dispute() { setCategory('travel'); selectRow('tx-1002'); setTimeout(() => { hoverRoute('dispute-form'); showComponent('dispute'); }, 400); },
-  budget() { setCategory('groceries'); setTimeout(() => showComponent('budget'), 350); },
+var state={
+  active:0, filter:"all", selectedId:null,
+  prepared:{}, preparing:{}, showing:"insight",
+  docs:{}, confidence:0.12, prediction:"Watching for signals",
+  paused:false, pathToken:0, lastPath:null, receiptTxId:null,
+  exportFormat:"CSV", disputeReason:null, startedAt:Date.now()
 };
-function setCategory(value) { $('category').value = value; $('category').dispatchEvent(new Event('change')); }
-function selectRow(id) { const row = document.querySelector('tr[data-id="' + id + '"]'); if (row) row.click(); }
-function hoverRoute(route) { const link = document.querySelector('[data-route="' + route + '"]'); if (link) link.dispatchEvent(new MouseEvent('mouseenter')); }
-document.querySelectorAll('[data-scenario]').forEach((btn) => {
-  btn.addEventListener('click', () => scenarios[btn.dataset.scenario]());
-});
+function acct(){return ACCOUNTS[state.active]}
+function visibleTx(){return acct().tx.filter(function(t){return state.filter==="all"||t.cat===state.filter})}
+function visibleTotal(){return visibleTx().reduce(function(s,t){return s+t.amt},0)}
+function selectedTx(){return acct().tx.filter(function(t){return t.id===state.selectedId})[0]||null}
+function catTotals(){var m={};acct().tx.forEach(function(t){m[t.cat]=(m[t.cat]||0)+t.amt});return m}
+function largestCat(){var m=catTotals(),best=null;Object.keys(m).forEach(function(k){if(!best||m[k]<m[best])best=k});return {cat:best,amt:m[best]}}
 
-$('category').addEventListener('change', (event) => {
-  state.category = event.target.value; render();
-  setStatus('Category is now ' + state.category + '. The page prepares the chart and insight components for this filter.');
-  record('category-change', null);
-  prepareComponent('chart', 'category change');
-  prepareComponent('insight', 'category change');
-});
-document.querySelectorAll('a.action').forEach((link) => {
-  link.addEventListener('mouseenter', () => { setStatus('You hovered ' + link.dataset.route + '. Prediction and policy checks are running.'); record('link-hover', link.dataset.route); });
-  link.addEventListener('focus', () => record('link-focus', link.dataset.route));
-});
-
-/* Devtool expand/collapse */
-$('devtoolToggle').addEventListener('click', () => {
-  const panel = $('devtoolPanel');
-  const open = panel.hidden;
-  panel.hidden = !open;
-  $('devtoolToggle').setAttribute('aria-expanded', String(open));
-  $('devtool').classList.toggle('open', open);
-});
-document.querySelectorAll('[data-snapshot-action]').forEach((btn) => {
-  const map = { pay:'export', rewards:'insight', alerts:'budget' };
-  btn.addEventListener('mouseenter', () => prepareComponent(map[btn.dataset.snapshotAction], 'snapshot action hover'));
-  btn.addEventListener('click', () => {
-    showComponent(map[btn.dataset.snapshotAction]);
-    $('snapshotNote').textContent = 'Demo action only. The related component was prepared from hover intent and swapped in below.';
-    document.querySelector('.dynamic-card').scrollIntoView({ behavior:'smooth', block:'center' });
+/* ================= LOG + ENGINE ================= */
+var logEl=$("#eventLog"), liveEl=$("#liveRegion"), lastLive=0;
+function stamp(){var s=Math.floor((Date.now()-state.startedAt)/1000);return "T+"+Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function log(kind,msg){
+  var li=document.createElement("li"); if(kind)li.className=kind;
+  li.innerHTML="<b>"+stamp()+"</b> "+msg;
+  logEl.insertBefore(li,logEl.firstChild);
+  while(logEl.children.length>42)logEl.removeChild(logEl.lastChild);
+  var now=Date.now();
+  if(now-lastLive>1400){lastLive=now;liveEl.textContent=state.prediction+". Confidence "+Math.round(state.confidence*100)+" percent."}
+}
+var confTween=null;
+function setConfidence(target,label){
+  if(label){state.prediction=label;$("#dockPred").textContent=label}
+  var from=state.confidence, start=performance.now(), dur=state.paused||reduceMotion?1:650;
+  if(confTween)cancelAnimationFrame(confTween);
+  function step(now){
+    var p=Math.min(1,(now-start)/dur), e=1-Math.pow(1-p,3);
+    state.confidence=from+(target-from)*e;
+    renderGauge();
+    if(p<1)confTween=requestAnimationFrame(step);
+  }
+  confTween=requestAnimationFrame(step);
+}
+function renderGauge(){
+  var pct=Math.round(state.confidence*100);
+  $("#gaugeFill").style.transform="scaleX("+state.confidence+")";
+  $("#confVal").textContent=pct+"%";
+  $("#gauge").setAttribute("aria-valuenow",pct);
+}
+function compLabel(id){return COMPONENTS.filter(function(c){return c.id===id})[0].label}
+function renderEngine(){
+  var ready=Object.keys(state.prepared).length;
+  $("#compCount").textContent=ready;
+  $("#compLabel").textContent=ready===1?"Component ready":"Components ready";
+  var docN=Object.keys(state.docs).length;
+  $("#docCount").textContent=docN;
+  $("#docLabel").textContent=docN===1?"Document prerendered":"Documents prerendered";
+  $("#compChips").innerHTML=COMPONENTS.map(function(c){
+    var st=state.showing===c.id?"showing":state.preparing[c.id]?"preparing":state.prepared[c.id]?"ready":"";
+    var word=st==="showing"?"showing":st==="preparing"?"preparing":st==="ready"?"ready":"idle";
+    return '<span class="chip '+st+'">'+c.label+": "+word+"</span>";
+  }).join("");
+  var list=Object.keys(state.prepared);
+  $("#preparedList").innerHTML=list.length?list.map(function(id){
+    return '<span class="chip ready">'+compLabel(id)+"</span>"}).join("")
+    :'<span class="chip">Nothing prepared yet</span>';
+  $$("#tabs .tab").forEach(function(tab){
+    var id=tab.dataset.comp;
+    tab.classList.toggle("prepared-tab",!!state.prepared[id]);
+    tab.classList.toggle("preparing-tab",!!state.preparing[id]);
+    tab.setAttribute("aria-selected",state.showing===id?"true":"false");
   });
-});
-$('guided').addEventListener('click', () => {
-  scenarios.receipt();
-  setTimeout(() => hoverRoute('transaction-detail'), 800);
-});
+  $$("#tiles .tile").forEach(function(tile){
+    var a=ACTIONS.filter(function(x){return x.id===tile.dataset.action})[0];
+    var st=state.showing===a.comp?"showing":state.preparing[a.comp]?"preparing":state.prepared[a.comp]?"ready":"idle";
+    tile.dataset.state=st;
+    tile.querySelector(".t-state").textContent=
+      st==="showing"?"Showing":st==="preparing"?"Rendering in background":st==="ready"?"Ready":"Idle";
+  });
+}
+function prepareComponent(id,reason){
+  if(state.prepared[id]||state.preparing[id]){renderEngine();return Promise.resolve(true)}
+  state.preparing[id]=true; renderEngine();
+  log("","Preparing component: <b>"+compLabel(id)+"</b>"+(reason?" ("+reason+")":""));
+  return new Promise(function(res){
+    setTimeout(function(){
+      delete state.preparing[id]; state.prepared[id]=true;
+      log("good","Component ready: <b>"+compLabel(id)+"</b>. It will show instantly.");
+      renderEngine(); res(true);
+    },state.paused||reduceMotion?60:620);
+  });
+}
+function sendRule(action){
+  if(state.docs[action.id])return;
+  state.docs[action.id]=true;
+  $("#ruleBox").textContent=
+'<script type="speculationrules">\n{\n  "prerender": [{\n    "source": "list",\n    "urls": ["'+action.path+'"],\n    "eagerness": "moderate"\n  }]\n}\n<\/script>';
+  log("cross","Confidence crossed <b>0.70</b>. Speculation rule sent for <b>"+action.path+"</b>. Document prerendering in background (simulated).");
+  var dock=$("#dock"); dock.classList.add("crossed");
+  setTimeout(function(){dock.classList.remove("crossed")},1600);
+  renderEngine();
+}
+/* Core intent signal: weak signals prepare components, strong ones prerender documents. */
+function signal(opts){
+  setConfidence(opts.confidence,opts.prediction);
+  log("",opts.log);
+  var p=opts.comp?prepareComponent(opts.comp,opts.reason):Promise.resolve(true);
+  if(opts.action&&opts.confidence>=0.70){
+    p.then(function(){sendRule(opts.action)});
+  }
+  return p;
+}
 
-function renderCards() {
-  $('cardTrack').innerHTML = accounts.map((account, index) =>
-    '<button type="button" class="pay-card ' + account.theme + (index === activeAccountIndex ? ' active' : '') + '" data-account="' + index + '" data-depth="' + ((index - activeAccountIndex + accounts.length) % accounts.length) + '" aria-pressed="' + (index === activeAccountIndex) + '" aria-label="' + account.name + ', balance ' + account.balance + '">' +
-    '<span class="pay-card-top"><b>' + account.tier + '</b><span>Northwind</span></span>' +
-    '<span class="chip" aria-hidden="true"></span>' +
-    '<span class="pay-card-number">···· ···· ···· ' + account.last4 + '</span>' +
-    '<span class="pay-card-bottom"><span>' + account.name + '</span><b>' + account.balance + '</b></span>' +
-    '<span class="pay-card-meta">Due ' + account.due + ' · ' + account.points + '</span></button>').join('');
-  $('cardDots').innerHTML = accounts.map((account, index) =>
-    '<button type="button" data-dot="' + index + '" aria-label="Show ' + account.name + '"' + (index === activeAccountIndex ? ' class="active"' : '') + '></button>').join('');
-  document.querySelectorAll('[data-account]').forEach((card) => {
-    const index = Number(card.dataset.account);
-    card.addEventListener('mouseenter', () => {
-      if (index !== activeAccountIndex) {
-        prepareComponent('insight', 'card hover: ' + accounts[index].name);
-        setStatus('You hovered ' + accounts[index].name + '. Its summary components are being prepared before you switch.');
-        record('card-hover', null);
+/* ================= COUNT-UP ================= */
+function countUp(el,from,to,fmt){
+  if(!el)return;
+  if(state.paused||reduceMotion){el.textContent=fmt(to);return}
+  var start=performance.now(),dur=750;
+  function step(now){
+    var p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(from+(to-from)*e);
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ================= CARD STACK ================= */
+var stackEl=$("#stack"), dotsEl=$("#dots");
+function buildStack(){
+  stackEl.innerHTML=ACCOUNTS.map(function(a,i){
+    return '<button type="button" class="pcard '+a.cls+'" data-idx="'+i+'" aria-label="'+a.name+", ending "+a.last4+(i===state.active?", active card. Drag sideways to switch.":". Activate to switch to this card.")+'">'
+      +'<span class="top"><span class="tier">'+a.tier+'</span><span class="bank">Northwind</span></span>'
+      +'<span class="chip" aria-hidden="true"></span>'
+      +'<span class="digits">.... .... .... '+a.last4+'</span>'
+      +'<span class="bottom"><span><span class="cname">'+a.name+'</span><br><span class="cmeta">Due '+a.due+" · "+a.rewards+'</span></span>'
+      +'<span class="cbal num">'+money(a.balance)+'</span></span></button>';
+  }).join("");
+  dotsEl.innerHTML=ACCOUNTS.map(function(a,i){
+    return '<button type="button" class="dot" data-idx="'+i+'" aria-label="Show '+a.name+'" aria-current="'+(i===state.active)+'"></button>';
+  }).join("");
+  layoutStack();
+  $$(".pcard",stackEl).forEach(function(card){
+    var idx=+card.dataset.idx;
+    card.addEventListener("pointerenter",function(){hoverCard(idx)});
+    card.addEventListener("focus",function(){hoverCard(idx)});
+    card.addEventListener("click",function(){
+      if(dragMoved)return;
+      if(idx!==state.active)switchCard(idx,"tap");
+    });
+    card.addEventListener("pointermove",function(e){
+      if(idx!==state.active||dragging)return;
+      var r=card.getBoundingClientRect();
+      var px=(e.clientX-r.left)/r.width;
+      card.style.setProperty("--glare",((px*160)-30)+"%");
+      if(!state.paused&&!reduceMotion&&e.pointerType==="mouse"){
+        card.style.transform=frontTransform()+" rotateY("+((px-.5)*7)+"deg) rotateX("+((.5-(e.clientY-r.top)/r.height)*5)+"deg)";
       }
     });
-    card.addEventListener('focus', () => prepareComponent('chart', 'card focus: ' + accounts[index].name));
-    card.addEventListener('click', () => switchAccount(index));
+    card.addEventListener("pointerleave",function(){if(idx===state.active&&!dragging)layoutStack()});
   });
-  document.querySelectorAll('[data-dot]').forEach((dot) => {
-    dot.addEventListener('click', () => switchAccount(Number(dot.dataset.dot)));
+  $$(".dot",dotsEl).forEach(function(d){
+    d.addEventListener("click",function(){switchCard(+d.dataset.idx,"dot")});
   });
 }
-function updateSnapshot(account) {
-  const used = Math.round(account.balanceCents / (account.limit * 100) * 100);
-  $('snapshotName').textContent = account.name;
-  $('snapshotBalance').textContent = account.balance;
-  $('snapshotDue').textContent = 'Due ' + account.due;
-  $('snapshotUtilization').textContent = used + '%';
-  $('utilizationBar').style.width = used + '%';
-  $('snapshotLimit').textContent = money((account.limit * 100) - account.balanceCents) + ' available of $' + account.limit.toLocaleString('en-US');
-  $('snapshotMinimum').textContent = account.minimum;
-  $('snapshotRewards').textContent = account.points;
-  $('snapshotPayments').textContent = account.moneyIn;
-  $('snapshotStatement').textContent = account.statement;
+function frontTransform(){return "translateX(-50%) translateY(0) rotate(-1.5deg)"}
+function layoutStack(){
+  $$(".pcard",stackEl).forEach(function(card){
+    var idx=+card.dataset.idx, off=(idx-state.active+ACCOUNTS.length)%ACCOUNTS.length;
+    card.classList.toggle("front",off===0);
+    if(off===0){card.style.transform=frontTransform();card.style.zIndex=30;card.style.opacity=1}
+    else if(off===1){card.style.transform="translateX(-46%) translateY(34px) rotate(3.5deg) scale(.96)";card.style.zIndex=20;card.style.opacity=.96}
+    else{card.style.transform="translateX(-54%) translateY(62px) rotate(-5deg) scale(.92)";card.style.zIndex=10;card.style.opacity=.9}
+    card.setAttribute("aria-current",off===0?"true":"false");
+  });
+  $$(".dot",dotsEl).forEach(function(d){d.setAttribute("aria-current",(+d.dataset.idx===state.active)?"true":"false")});
 }
-function switchAccount(index) {
-  activeAccountIndex = (index + accounts.length) % accounts.length;
-  const account = accounts[activeAccountIndex];
-  transactions = accountTransactions[account.id];
-  state.selectedId = null;
-  state.category = 'all';
-  $('category').value = 'all';
-  $('accountLabel').textContent = account.name + ' ····' + account.last4;
-  $('moneyIn').textContent = account.moneyIn;
-  $('moneyOut').textContent = account.balance;
-  updateSnapshot(account);
-  prepared.clear();
-  renderCards();
-  render();
-  prepareComponent('insight', 'account switch');
-  prepareComponent('chart', 'account switch');
-  showComponent('insight');
-  setStatus('Showing ' + account.name + '. Balance ' + account.balance + ', due ' + account.due + ', ' + account.points + '.');
-  record('account-switch', null);
+var hoveredCard=-1;
+function hoverCard(idx){
+  if(idx===state.active||idx===hoveredCard)return;
+  hoveredCard=idx;
+  var a=ACCOUNTS[idx];
+  signal({confidence:0.62,comp:"insight",reason:"account switch predicted",
+    prediction:"Switch to "+a.name,
+    log:"Hover signal on <b>"+a.name+" ...."+a.last4+"</b>. Preparing that account in the background. Snapshot unchanged until you switch."});
 }
-$('cardPrev').addEventListener('click', () => switchAccount(activeAccountIndex - 1));
-$('cardNext').addEventListener('click', () => switchAccount(activeAccountIndex + 1));
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowRight') switchAccount(activeAccountIndex + 1);
-  if (event.key === 'ArrowLeft') switchAccount(activeAccountIndex - 1);
+/* drag physics */
+var dragging=false,dragMoved=false,dragStartX=0,dragDX=0,dragCard=null;
+stackEl.addEventListener("pointerdown",function(e){
+  var card=e.target.closest(".pcard");
+  if(!card||+card.dataset.idx!==state.active)return;
+  dragging=true;dragMoved=false;dragStartX=e.clientX;dragDX=0;dragCard=card;
+  card.classList.add("dragging");
+  card.setPointerCapture&&e.pointerId!==undefined&&card.setPointerCapture(e.pointerId);
+  showCursor("Drag to switch",e);
 });
-/* Wallet stack drag: top card follows pointer, throw past threshold, spring back otherwise */
-let dragState = null;
-$('cardTrack').addEventListener('pointerdown', (event) => {
-  const card = event.target.closest('.pay-card.active');
-  if (!card) return;
-  dragState = { card, startX: event.clientX, dx: 0 };
-  card.setPointerCapture(event.pointerId);
-  card.classList.add('dragging');
+stackEl.addEventListener("pointermove",function(e){
+  if(!dragging||!dragCard)return;
+  dragDX=e.clientX-dragStartX;
+  if(Math.abs(dragDX)>6)dragMoved=true;
+  var tilt=Math.max(-14,Math.min(14,dragDX/9));
+  dragCard.style.transform="translateX(calc(-50% + "+dragDX+"px)) translateY("+(-Math.abs(dragDX)/14)+"px) rotate("+(-1.5+tilt)+"deg)";
+  moveCursor(e);
 });
-$('cardTrack').addEventListener('pointermove', (event) => {
-  if (!dragState) return;
-  dragState.dx = event.clientX - dragState.startX;
-  dragState.card.style.transform = 'translateX(' + dragState.dx + 'px) rotate(' + (dragState.dx * 0.06) + 'deg)';
+function endDrag(){
+  if(!dragging)return;
+  dragging=false;
+  if(dragCard)dragCard.classList.remove("dragging");
+  hideCursor();
+  if(Math.abs(dragDX)>90){
+    var dir=dragDX<0?1:-1;
+    switchCard((state.active+dir+ACCOUNTS.length)%ACCOUNTS.length,"drag");
+  }else{
+    if(dragMoved)log("","Drag released below the switch threshold. Card snapped back, nothing prepared was wasted.");
+    layoutStack();
+  }
+  setTimeout(function(){dragMoved=false},60);
+  dragCard=null;dragDX=0;
+}
+stackEl.addEventListener("pointerup",endDrag);
+stackEl.addEventListener("pointercancel",endDrag);
+$("#prevCard").addEventListener("click",function(){switchCard((state.active-1+ACCOUNTS.length)%ACCOUNTS.length,"arrow")});
+$("#nextCard").addEventListener("click",function(){switchCard((state.active+1)%ACCOUNTS.length,"arrow")});
+stackEl.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"){e.preventDefault();switchCard((state.active+1)%ACCOUNTS.length,"keyboard")}
+  if(e.key==="ArrowLeft"){e.preventDefault();switchCard((state.active-1+ACCOUNTS.length)%ACCOUNTS.length,"keyboard")}
 });
-function endDrag() {
-  if (!dragState) return;
-  const { card, dx } = dragState;
-  dragState = null;
-  card.classList.remove('dragging');
-  if (Math.abs(dx) > 90) {
-    card.classList.add('leaving');
-    card.style.transform = 'translateX(' + (dx > 0 ? 520 : -520) + 'px) rotate(' + (dx > 0 ? 18 : -18) + 'deg)';
-    setTimeout(() => { card.style.transform = ''; card.classList.remove('leaving'); switchAccount(activeAccountIndex + (dx > 0 ? 1 : -1)); }, 300);
-  } else {
-    card.style.transform = '';
+
+function switchCard(idx,how){
+  if(idx===state.active){layoutStack();return}
+  var prev=acct();
+  state.active=idx; hoveredCard=-1;
+  state.filter="all"; state.selectedId=null; state.receiptTxId=null;
+  layoutStack();
+  renderSnapshot(prev);
+  renderFilters(); renderTx(true); renderStrip(prev);
+  setConfidence(0.58,"Reviewing "+acct().name);
+  log("good","Switched by "+how+" to <b>"+acct().name+" ...."+acct().last4+"</b>. Snapshot, transactions and insight updated from the prepared account.");
+  prepareComponent("insight","new account");
+  if(state.showing==="receipt")showComponent("insight");
+  else renderStage(false);
+}
+
+/* ================= SNAPSHOT ================= */
+function renderSnapshot(prev){
+  var a=acct();
+  $("#snapshot").innerHTML=
+    '<div class="s-head"><h2>'+a.name+'</h2><span class="autopay">'+a.autopay+'</span></div>'
+    +'<div class="s-label">Statement balance · ....'+a.last4+'</div>'
+    +'<div class="s-balance num" id="snapBalance">'+money(prev?prev.balance:a.balance)+'</div>'
+    +'<div class="s-due">Due '+a.due+'</div>'
+    +'<div class="credit-row"><span>Credit used</span><span class="num">'+a.used+'%</span></div>'
+    +'<div class="credit-bar"><div class="credit-fill" id="creditFill" style="transform:scaleX(0)"></div></div>'
+    +'<div class="credit-note num">'+money(a.available)+' available of '+money(a.limit).replace(".00","")+'</div>'
+    +'<div class="s-rows">'
+    +'<div class="s-row"><span>Minimum due</span><b class="num">'+money(a.minimum)+'</b></div>'
+    +'<div class="s-row"><span>Rewards</span><b>'+a.rewards+'</b></div>'
+    +'<div class="s-row"><span>Payments and credits</span><b class="num">'+moneyPlus(a.payments)+'</b></div>'
+    +'<div class="s-row"><span>Next statement</span><b>'+a.next+'</b></div></div>'
+    +'<div class="s-actions">'
+    +'<button type="button" class="primary" data-snap="pay">Pay balance</button>'
+    +'<button type="button" data-snap="rewards">Use rewards</button>'
+    +'<button type="button" data-snap="alerts">Alerts</button></div>'
+    +'<p class="s-note">Prepared from the active card. Switching cards updates this panel and prepares its components. No real payment is made in this demo.</p>';
+  countUp($("#snapBalance"),prev?prev.balance:a.balance,a.balance,money);
+  requestAnimationFrame(function(){$("#creditFill").style.transform="scaleX("+(a.used/100)+")"});
+  var map={
+    pay:{comp:"budget",conf:0.66,pred:"Review a payment before "+a.due,
+      log:"Hover on <b>Pay balance</b> maps to the budget check, so payment timing and minimum due are prepared first. No payment is made."},
+    rewards:{comp:"insight",conf:0.6,pred:"Use "+a.rewards,
+      log:"Hover on <b>Use rewards</b> maps to spending insight, where rewards value sits beside category totals."},
+    alerts:{comp:"dispute",conf:0.57,pred:"Check alerts and dispute options",
+      log:"Hover on <b>Alerts</b> maps to the dispute helper, the prepared place for charge questions and alert settings."}
+  };
+  $$("[data-snap]").forEach(function(btn){
+    var m=map[btn.dataset.snap];
+    var hover=function(){signal({confidence:m.conf,comp:m.comp,reason:"snapshot action",prediction:m.pred,log:m.log})};
+    btn.addEventListener("pointerenter",hover);
+    btn.addEventListener("focus",hover);
+    btn.addEventListener("click",function(){
+      log("good","Opened the prepared <b>"+compLabel(m.comp)+"</b> view. This demo performs no real transaction.");
+      showComponent(m.comp);
+      document.getElementById("prepared").scrollIntoView({behavior:state.paused||reduceMotion?"auto":"smooth",block:"center"});
+    });
+  });
+}
+function renderStrip(prev){
+  var a=acct();
+  countUp($("#stripPayments"),prev?prev.payments:a.payments,a.payments,moneyPlus);
+  countUp($("#stripBalance"),prev?prev.balance:a.balance,a.balance,money);
+  countUp($("#stripVisible"),prev?prev.tx.reduce(function(s,t){return s+t.amt},0):visibleTotal(),visibleTotal(),money);
+  var sel=selectedTx();
+  $("#stripSelected").textContent=sel?sel.name+" "+money(sel.amt):"None";
+}
+
+/* ================= FILTERS + TRANSACTIONS ================= */
+function renderFilters(){
+  var counts={all:acct().tx.length};
+  CATEGORIES.slice(1).forEach(function(c){counts[c]=acct().tx.filter(function(t){return t.cat===c}).length});
+  $("#filters").innerHTML=CATEGORIES.map(function(c){
+    return '<button type="button" class="filter-pill" data-cat="'+c+'" aria-pressed="'+(state.filter===c)+'">'
+      +(c==="all"?"All":c.charAt(0).toUpperCase()+c.slice(1))+" · "+counts[c]+"</button>";
+  }).join("")+'<span class="filter-count" id="filterCount"></span>';
+  $$(".filter-pill").forEach(function(p){
+    p.addEventListener("click",function(){setFilter(p.dataset.cat,"click")});
+    var hover=function(){
+      if(p.dataset.cat===state.filter)return;
+      signal({confidence:0.52,comp:"chart",reason:"category exploration predicted",
+        prediction:"Filter to "+p.dataset.cat,
+        log:"Hover signal on the <b>"+p.dataset.cat+"</b> filter. Category chart prepared in case exploration continues."});
+    };
+    p.addEventListener("pointerenter",hover);
+    p.addEventListener("focus",hover);
+  });
+  updateFilterCount();
+}
+function updateFilterCount(){
+  var el=$("#filterCount"); if(!el)return;
+  el.innerHTML="<b>"+visibleTx().length+"</b> shown · visible total <b>"+money(visibleTotal())+"</b>";
+}
+function setFilter(cat,how){
+  if(cat===state.filter)return;
+  var before=visibleTotal();
+  state.filter=cat;
+  var sel=selectedTx();
+  if(sel&&cat!=="all"&&sel.cat!==cat){
+    state.selectedId=null;
+    log("","Selection cleared: <b>"+sel.name+"</b> is "+sel.cat+", outside the "+cat+" filter, so keeping it selected would mislead.");
+  }
+  renderFilters(); renderTx(true);
+  countUp($("#stripVisible"),before,visibleTotal(),money);
+  renderStrip(null);
+  setConfidence(0.55,"Exploring "+cat+" spending");
+  log("","Filter set to <b>"+cat+"</b> by "+how+". "+visibleTx().length+" transactions, visible total "+money(visibleTotal())+".");
+  prepareComponent("insight","filter changed");
+  if(state.showing==="insight"||state.showing==="chart"||state.showing==="budget")renderStage(false);
+}
+function renderTx(stagger){
+  var list=$("#txList"), rows=visibleTx();
+  $("#txTitle").textContent="Transactions · "+acct().name;
+  if(!rows.length){list.innerHTML='<li class="tx-empty">No transactions in this category for December 2026.</li>';return}
+  list.innerHTML=rows.map(function(t,i){
+    return '<li><button type="button" class="tx-row" role="radio" aria-checked="'+(state.selectedId===t.id)+'" data-tx="'+t.id+'" aria-label="'+t.name+", "+t.cat+", "+t.date+", "+money(t.amt)+'">'
+      +'<span class="tx-idx">'+("0"+(i+1)).slice(-2)+'</span>'
+      +'<span><span class="tx-name">'+t.name+'</span><span class="tx-sub"><span class="cat-chip">'+t.cat+'</span><span>'+acct().name+" ...."+acct().last4+'</span></span></span>'
+      +'<span class="tx-date">'+t.date+'</span>'
+      +'<span class="tx-amt num">'+money(t.amt)+'</span></button></li>';
+  }).join("");
+  $$(".tx-row",list).forEach(function(row,i){
+    var t=acct().tx.filter(function(x){return x.id===row.dataset.tx})[0];
+    if(stagger&&!state.paused&&!reduceMotion){
+      row.style.opacity=0;row.style.transform="translateY(16px)";
+      setTimeout(function(){
+        row.style.transition="opacity .5s,transform .5s cubic-bezier(.22,1,.36,1)";
+        row.style.opacity=1;row.style.transform="none";
+      },60*i);
+    }
+    var hover=function(){
+      state.receiptTxId=t.id;
+      signal({confidence:0.68,comp:"receipt",reason:"row hover",
+        prediction:"Open receipt for "+t.name,
+        log:"Hover signal on <b>"+t.name+"</b>. Receipt component preparing at 68 percent, deliberately below the 0.70 document threshold. Components are cheap, documents are not."});
+    };
+    row.addEventListener("pointerenter",function(e){hover();showCursor("Prepare receipt",e)});
+    row.addEventListener("pointermove",moveCursor);
+    row.addEventListener("pointerleave",hideCursor);
+    row.addEventListener("focus",hover);
+    row.addEventListener("click",function(){selectTx(t.id,"click")});
+  });
+  updateFilterCount();
+}
+function selectTx(id,how){
+  state.selectedId=id; state.receiptTxId=id;
+  var t=selectedTx();
+  $$(".tx-row").forEach(function(r){r.setAttribute("aria-checked",r.dataset.tx===id?"true":"false")});
+  renderStrip(null);
+  setConfidence(0.68,"Receipt for "+t.name);
+  log("good","Selected <b>"+t.name+"</b> ("+money(t.amt)+") by "+how+". Receipt swaps into the prepared stage.");
+  showComponent("receipt");
+}
+
+/* ================= ACTION TILES + TABS ================= */
+function buildTiles(){
+  $("#tiles").innerHTML=ACTIONS.map(function(a){
+    return '<button type="button" class="tile" data-action="'+a.id+'" data-state="idle">'
+      +'<span class="t-state">Idle</span><span class="t-title">'+a.title+'</span>'
+      +'<span class="t-desc">'+a.desc+'</span></button>';
+  }).join("");
+  $$("#tiles .tile").forEach(function(tile){
+    var a=ACTIONS.filter(function(x){return x.id===tile.dataset.action})[0];
+    var hover=function(){
+      signal({confidence:0.84,comp:a.comp,action:a,reason:"action intent",
+        prediction:"Open "+a.title.toLowerCase(),
+        log:"Strong intent signal on <b>"+a.title+"</b>. Confidence rising past the threshold, so this earns a document prerender, not just a component."});
+    };
+    tile.addEventListener("pointerenter",hover);
+    tile.addEventListener("focus",hover);
+    tile.addEventListener("click",function(){
+      log("good","Opened <b>"+a.title+"</b>"+(state.prepared[a.comp]?", already prepared, so it appears instantly.":". Rendering on demand this time."));
+      showComponent(a.comp);
+      document.getElementById("prepared").scrollIntoView({behavior:state.paused||reduceMotion?"auto":"smooth",block:"center"});
+    });
+  });
+}
+function buildTabs(){
+  $("#tabs").innerHTML=COMPONENTS.map(function(c){
+    return '<button type="button" class="tab" role="tab" data-comp="'+c.id+'" aria-selected="'+(state.showing===c.id)+'"><span class="pdot"></span>'+c.label+"</button>";
+  }).join("");
+  $$("#tabs .tab").forEach(function(tab){
+    var id=tab.dataset.comp;
+    var hover=function(){
+      if(state.showing===id)return;
+      signal({confidence:0.6,comp:id,reason:"tab hover",prediction:"View "+compLabel(id).toLowerCase(),
+        log:"Hover signal on the <b>"+compLabel(id)+"</b> tab. Preparing that component. The mint dot marks prepared, separate from the active tab."});
+    };
+    tab.addEventListener("pointerenter",hover);
+    tab.addEventListener("focus",hover);
+    tab.addEventListener("click",function(){showComponent(id)});
+  });
+}
+function showComponent(id){
+  var wasPrepared=!!state.prepared[id];
+  state.showing=id;
+  renderEngine();
+  if(wasPrepared){renderStage(true)}
+  else{
+    renderSkeleton(id);
+    prepareComponent(id,"opened before prediction").then(function(){
+      if(state.showing===id)renderStage(false);
+    });
   }
 }
-$('cardTrack').addEventListener('pointerup', endDrag);
-$('cardTrack').addEventListener('pointercancel', endDrag);
-renderCards();
-updateSnapshot(accounts[0]);
-$('moneyOut').textContent = accounts[0].balance;
-render();
-prepareComponent('insight', 'initial page load');
-log('Account summary ready. Speculation Rules support: ' + supportsSpeculation);
-log('Use the account page normally. Open Behind the scenes to see prediction, policy, rules, and prepared components.');
-</script>
-<script>
-const revealObserver=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target);}})},{threshold:.12});
-document.querySelectorAll('.summary-strip,.account-grid,.dynamic-card,.scenario-card').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%3)*60+'ms';revealObserver.observe(el);});
-const cardTrackEl=document.getElementById('cardTrack');
-new MutationObserver(()=>{cardTrackEl.classList.remove('switching');void cardTrackEl.offsetWidth;cardTrackEl.classList.add('switching');
-const snap=document.querySelector('.snapshot-panel');snap.classList.remove('switching');void snap.offsetWidth;snap.classList.add('switching');})
-.observe(cardTrackEl,{childList:true});
+function renderSkeleton(id){
+  $("#stageBox").innerHTML='<h3>'+compLabel(id)+'</h3><div class="timing slow">Rendering on demand (simulated timing)</div>'
+    +'<div class="skel" style="height:44px;width:62%"></div><div class="skel" style="height:18px"></div>'
+    +'<div class="skel" style="height:18px;width:84%"></div><div class="skel" style="height:18px;width:70%"></div>';
+}
+function timingLine(instant){
+  return instant
+    ?'<div class="timing">Prepared in background. Shown instantly (simulated timing).</div>'
+    :'<div class="timing">Rendered for this view (simulated timing).</div>';
+}
+function renderStage(instant){
+  var box=$("#stageBox"), id=state.showing, a=acct(), html="";
+  if(id==="insight"){
+    var big=largestCat();
+    html="<h3>Spending insight</h3>"+timingLine(instant)
+      +'<div class="mut">Largest category on '+a.name+'</div>'
+      +'<div class="big-stat" style="text-transform:capitalize">'+big.cat+" "+money(big.amt)+"</div>"
+      +'<div class="kv"><span>Visible total ('+state.filter+')</span><b class="num">'+money(visibleTotal())+"</b></div>"
+      +'<div class="kv"><span>Transactions shown</span><b>'+visibleTx().length+" of "+a.tx.length+"</b></div>"
+      +'<div class="kv"><span>Rewards balance</span><b>'+a.rewards+"</b></div>"
+      +'<div class="kv"><span>Payments and credits</span><b class="num">'+moneyPlus(a.payments)+"</b></div>"
+      +'<p class="dim">Insight is prepared on every account switch and filter change, because it is the view most people check next.</p>';
+  }
+  else if(id==="receipt"){
+    var t=acct().tx.filter(function(x){return x.id===(state.receiptTxId||state.selectedId)})[0]||visibleTx()[0]||a.tx[0];
+    html="<h3>Receipt preview</h3>"+timingLine(instant)
+      +'<div class="receipt"><h4>'+t.name+'</h4><div class="mut" style="color:#5a6a60">'+t.date+" · "+t.cat+"</div>"
+      +'<div class="r-amt num">'+money(t.amt)+"</div>"
+      +'<div class="kv"><span>Status</span><b>Posted</b></div>'
+      +'<div class="kv"><span>Card</span><b>'+a.name+" ...."+a.last4+"</b></div>"
+      +'<div class="kv"><span>Statement</span><b>December 2026</b></div>'
+      +'<div class="kv"><span>Due</span><b>'+a.due+"</b></div></div>"
+      +'<p class="dim" style="margin-top:16px">Hovering the row prepared this receipt at 68 percent confidence, below the document threshold. Selecting swapped it in with no wait.</p>';
+  }
+  else if(id==="chart"){
+    var totals=catTotals(), max=Math.max.apply(null,Object.keys(totals).map(function(k){return Math.abs(totals[k])}));
+    html="<h3>Category chart</h3>"+timingLine(instant)
+      +Object.keys(totals).sort(function(x,y){return totals[x]-totals[y]}).map(function(k){
+        return '<div class="bar-row"><span class="bl">'+k+'</span><span class="bar-track"><span class="bar-fill" data-w="'+(Math.abs(totals[k])/max)+'" style="display:block;width:100%;transform:scaleX(0)"></span></span><span class="bv num">'+money(totals[k])+"</span></div>";
+      }).join("")
+      +'<div class="kv"><span>All December activity</span><b class="num">'+money(a.tx.reduce(function(s,t){return s+t.amt},0))+"</b></div>"
+      +'<p class="dim">Prepared whenever category exploration looks likely: filter hovers, filter changes, breakdown intent.</p>';
+  }
+  else if(id==="export"){
+    html="<h3>Export options</h3>"+timingLine(instant)
+      +'<p class="dim">December 2026 statement for '+a.name+" ...."+a.last4+". The CSV below is real, generated from the visible rows.</p>"
+      +'<div class="opt-row" role="group" aria-label="Export format">'
+      +["CSV","PDF"].map(function(f){return '<button type="button" class="opt" data-fmt="'+f+'" aria-pressed="'+(state.exportFormat===f)+'">'+f+"</button>"}).join("")
+      +"</div>"
+      +'<div class="kv"><span>Rows included</span><b>'+visibleTx().length+" ("+state.filter+")</b></div>"
+      +'<div class="kv"><span>Visible total</span><b class="num">'+money(visibleTotal())+"</b></div>"
+      +'<p style="margin-top:18px"><button type="button" class="cta" id="downloadBtn">Download '+state.exportFormat+"</button></p>"
+      +(state.exportFormat==="PDF"?'<p class="mut">PDF export is simulated in this demo. CSV downloads for real.</p>':"");
+  }
+  else if(id==="dispute"){
+    var sel=selectedTx();
+    html="<h3>Dispute helper</h3>"+timingLine(instant)
+      +(sel?'<p class="dim">Preparing a dispute for <b style="color:var(--cream)">'+sel.name+"</b>, "+money(sel.amt)+" on "+sel.date+".</p>"
+           :'<p class="dim">Select a transaction first, then this helper arrives already filled in. Alert settings for this card live here too.</p>')
+      +'<div class="opt-row" role="group" aria-label="Dispute reason">'
+      +["I do not recognize this","Wrong amount","Duplicate charge","Service not received"].map(function(r){
+          return '<button type="button" class="opt" data-reason="'+r+'" aria-pressed="'+(state.disputeReason===r)+'">'+r+"</button>"}).join("")
+      +"</div>"
+      +'<ol class="steps"><li>Confirm the charge and reason.</li><li>We freeze that amount while it is reviewed.</li><li>You get a decision and the charge is removed or restored.</li></ol>'
+      +'<p class="mut">Demo only. Nothing is submitted.</p>';
+  }
+  else if(id==="budget"){
+    var totals2=catTotals(), all=Math.abs(a.tx.reduce(function(s,t){return s+t.amt},0));
+    html="<h3>Budget check</h3>"+timingLine(instant)
+      +'<div class="mut">Credit used on '+a.name+'</div><div class="big-stat">'+a.used+'%</div>'
+      +'<div class="kv"><span>Available</span><b class="num">'+money(a.available)+" of "+money(a.limit).replace(".00","")+"</b></div>"
+      +'<div class="kv"><span>Minimum due '+a.due+'</span><b class="num">'+money(a.minimum)+"</b></div>"
+      +'<div class="kv"><span>Statement balance</span><b class="num">'+money(a.balance)+"</b></div>"
+      +Object.keys(totals2).sort(function(x,y){return totals2[x]-totals2[y]}).map(function(k){
+        var share=Math.round(Math.abs(totals2[k])/all*100);
+        return '<div class="bar-row"><span class="bl">'+k+'</span><span class="bar-track"><span class="bar-fill" data-w="'+(share/100)+'" style="display:block;width:100%;transform:scaleX(0)"></span></span><span class="bv num">'+share+"%</span></div>";
+      }).join("")
+      +'<p class="dim">Shares of December activity, prepared after grocery and payment signals. Paying the statement balance by '+a.due+" avoids interest in this simulated account.</p>";
+  }
+  box.innerHTML=html;
+  box.classList.remove("fade-swap"); void box.offsetWidth; box.classList.add("fade-swap");
+  requestAnimationFrame(function(){
+    $$(".bar-fill",box).forEach(function(b){b.style.transform="scaleX("+b.dataset.w+")"});
+  });
+  $$("[data-fmt]",box).forEach(function(b){b.addEventListener("click",function(){
+    state.exportFormat=b.dataset.fmt; renderStage(true);
+    log("","Export format set to <b>"+state.exportFormat+"</b>.");
+  })});
+  var dl=$("#downloadBtn");
+  if(dl)dl.addEventListener("click",downloadExport);
+  $$("[data-reason]",box).forEach(function(b){b.addEventListener("click",function(){
+    state.disputeReason=b.dataset.reason; renderStage(true);
+    log("","Dispute reason noted: <b>"+state.disputeReason+"</b>. Demo only, nothing submitted.");
+  })});
+  renderEngine();
+}
+function downloadExport(){
+  if(state.exportFormat==="PDF"){
+    log("","PDF export is simulated in this demo. Switch to CSV for a real download.");
+    return;
+  }
+  var rows=[["Transaction","Category","Date","Amount","Card"]];
+  visibleTx().forEach(function(t){rows.push([t.name,t.cat,t.date,t.amt.toFixed(2),acct().name+" ...."+acct().last4])});
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+  var blob=new Blob([csv],{type:"text/csv"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="northwind-december-2026-"+acct().id+".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  log("good","CSV downloaded with "+visibleTx().length+" visible rows. Generated locally, nothing uploaded.");
+}
+
+/* ================= INTENT PATHS ================= */
+function wait(ms,token){
+  return new Promise(function(res,rej){
+    setTimeout(function(){token===state.pathToken?res():rej(new Error("cancelled"))},state.paused||reduceMotion?Math.min(ms,140):ms);
+  });
+}
+function firstTx(cat){return acct().tx.filter(function(t){return t.cat===cat})[0]}
+var PATHS=[
+ {id:"dining-receipt",title:"Select dining, then open receipt",steps:[
+   {label:"Filter dining",text:"Signal one: the dining filter. Weak on its own, so only the insight component prepares.",run:function(){setFilter("dining","replay")}},
+   {label:"Hover row",text:"Signal two: hovering the first dining row. Receipt prepares at 68 percent, below the document line.",run:function(){var t=firstTx("dining");state.receiptTxId=t.id;signal({confidence:0.68,comp:"receipt",reason:"replay hover",prediction:"Open receipt for "+t.name,log:"Replay hover on <b>"+t.name+"</b>. Receipt preparing."})}},
+   {label:"Select row",text:"Click. The receipt was already rendered, so it swaps in instantly.",run:function(){selectTx(firstTx("dining").id,"replay")}}
+ ]},
+ {id:"categories-chart",title:"Explore categories, then chart",steps:[
+   {label:"Hover travel",text:"Exploring filters is a category signal. The chart component starts preparing.",run:function(){signal({confidence:0.52,comp:"chart",reason:"replay exploration",prediction:"Compare categories",log:"Replay: filter exploration signal. Chart preparing."})}},
+   {label:"Filter travel",text:"A second category signal raises confidence further.",run:function(){setFilter("travel","replay")}},
+   {label:"Open breakdown",text:"Strong intent on Category breakdown crosses 0.70. A document prerenders, then the chart opens ready.",run:function(){var a=ACTIONS[1];signal({confidence:0.84,comp:"chart",action:a,reason:"replay action",prediction:"Open category breakdown",log:"Replay: strong breakdown intent."})}},
+   {label:"Show chart",text:"The chart appears with no rendering wait.",run:function(){showComponent("chart")}}
+ ]},
+ {id:"filter-export",title:"Filter twice, then export",steps:[
+   {label:"Filter groceries",text:"First filter: someone is narrowing December down.",run:function(){setFilter("groceries","replay")}},
+   {label:"Filter software",text:"Second filter in a row. Narrowing twice often precedes an export.",run:function(){setFilter("software","replay")}},
+   {label:"Hover export",text:"Export intent crosses 0.70, so the export document prerenders in the background.",run:function(){var a=ACTIONS[2];signal({confidence:0.86,comp:"export",action:a,reason:"replay action",prediction:"Export December statement",log:"Replay: export intent after two filters."})}},
+   {label:"Open export",text:"Export options open ready, scoped to the visible rows.",run:function(){showComponent("export")}}
+ ]},
+ {id:"travel-dispute",title:"Select travel, then dispute",steps:[
+   {label:"Filter travel",text:"Travel charges are the ones people question. The dispute helper starts warming up.",run:function(){setFilter("travel","replay");prepareComponent("dispute","travel scrutiny")}},
+   {label:"Select charge",text:"Selecting the largest travel charge prepares its receipt and fills the dispute helper.",run:function(){selectTx(firstTx("travel").id,"replay")}},
+   {label:"Hover dispute",text:"Dispute intent crosses the threshold. The dispute document prerenders.",run:function(){var a=ACTIONS[3];signal({confidence:0.85,comp:"dispute",action:a,reason:"replay action",prediction:"Dispute "+firstTx("travel").name,log:"Replay: dispute intent on a selected travel charge."})}},
+   {label:"Open helper",text:"The helper opens with the charge already filled in.",run:function(){showComponent("dispute")}}
+ ]},
+ {id:"groceries-budget",title:"Check budget after groceries",steps:[
+   {label:"Filter groceries",text:"Grocery filtering is a household budget signal.",run:function(){setFilter("groceries","replay")}},
+   {label:"Hover budget",text:"Budget check prepares from the grocery signal alone.",run:function(){signal({confidence:0.64,comp:"budget",reason:"grocery signal",prediction:"Check the budget",log:"Replay: grocery signal prepares the budget check."})}},
+   {label:"Open budget",text:"Credit used, minimum due and category shares, already rendered.",run:function(){showComponent("budget")}}
+ ]}
+];
+function buildPaths(){
+  $("#pathGrid").innerHTML=PATHS.map(function(p,i){
+    return '<button type="button" class="path-btn" data-path="'+p.id+'"><span class="p-num">Path 0'+(i+1)+'</span><span class="p-title">'+p.title+"</span></button>";
+  }).join("");
+  $$(".path-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var p=PATHS.filter(function(x){return x.id===btn.dataset.path})[0];
+      runPath(p);
+    });
+  });
+}
+function cancelPath(reason){
+  if(!state.pathToken)return;
+  state.pathToken=0;
+  $$(".path-btn").forEach(function(b){b.classList.remove("running")});
+  $("#nText").textContent=reason||"Replay cancelled. You are in control.";
+  log("","Intent path replay cancelled. "+(reason||""));
+  setTimeout(function(){if(!state.pathToken)$("#narration").classList.remove("on")},2600);
+}
+function runPath(p){
+  var token=++state.pathToken;
+  state.lastPath=p;
+  $$(".path-btn").forEach(function(b){b.classList.toggle("running",b.dataset.path===p.id)});
+  var nar=$("#narration"); nar.classList.add("on");
+  $("#nTitle").textContent="Replaying: "+p.title;
+  $("#nSteps").innerHTML=p.steps.map(function(s){return '<span class="n-step">'+s.label+"</span>"}).join("");
+  log("","Intent path started: <b>"+p.title+"</b>. Touch anything to cancel.");
+  document.getElementById("transactions").scrollIntoView({behavior:state.paused||reduceMotion?"auto":"smooth",block:"start"});
+  var chain=Promise.resolve();
+  p.steps.forEach(function(step,i){
+    chain=chain.then(function(){
+      if(token!==state.pathToken)throw new Error("cancelled");
+      var chips=$$("#nSteps .n-step");
+      chips.forEach(function(c,j){c.className="n-step"+(j<i?" done":j===i?" active":"")});
+      $("#nText").textContent=step.text;
+      step.run();
+      return wait(1500,token);
+    });
+  });
+  chain.then(function(){
+    if(token!==state.pathToken)return;
+    $$("#nSteps .n-step").forEach(function(c){c.className="n-step done"});
+    $("#nText").textContent="Path complete. Every view you opened was prepared before the click that asked for it.";
+    log("good","Intent path complete: <b>"+p.title+"</b>.");
+    state.pathToken=0;
+    $$(".path-btn").forEach(function(b){b.classList.remove("running")});
+  }).catch(function(){/* cancelled */});
+}
+$("#nCancel").addEventListener("click",function(){cancelPath("Replay cancelled by you.")});
+["pointerdown","keydown"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    if(!state.pathToken)return;
+    if(e.target.closest&&e.target.closest(".path-btn,#nCancel,#engReplay"))return;
+    cancelPath("Replay cancelled because you took over. That is the point: prediction never locks you in.");
+  },true);
+});
+
+/* ================= DOCK, PAUSE, RESET ================= */
+$("#dockExpand").addEventListener("click",function(){
+  var dock=$("#dock"), open=dock.classList.toggle("open");
+  this.setAttribute("aria-expanded",open?"true":"false");
+  this.textContent=open?"Close engine":"Open engine";
+  log("","Intent engine "+(open?"opened. Prediction, gauge, prepared components, rule and log are all inspectable.":"closed. It keeps working in the dock."));
+});
+function setPaused(p){
+  state.paused=p;
+  document.body.classList.toggle("paused",p);
+  ["#pauseBtn","#footPause","#engPause"].forEach(function(sel){
+    var b=$(sel); b.setAttribute("aria-pressed",p?"true":"false");
+    b.textContent=p?"Resume motion":"Pause motion";
+  });
+  if(window.__lenis){p?window.__lenis.stop():window.__lenis.start()}
+  log("",p?"Motion paused. Scrolling, filtering, selecting and preparation all keep working.":"Motion resumed.");
+}
+["#pauseBtn","#footPause","#engPause"].forEach(function(sel){
+  $(sel).addEventListener("click",function(){setPaused(!state.paused)});
+});
+function resetDemo(){
+  cancelPathSilent();
+  state.active=0;state.filter="all";state.selectedId=null;state.receiptTxId=null;
+  state.prepared={};state.preparing={};state.docs={};state.showing="insight";
+  state.disputeReason=null;state.exportFormat="CSV";
+  $("#ruleBox").textContent="No rule sent yet.\nCross 0.70 confidence on an action\ntile and the rule appears here.";
+  layoutStack();renderSnapshot(null);renderFilters();renderTx(true);renderStrip(null);
+  showComponent("insight");
+  setConfidence(0.12,"Watching for signals");
+  logEl.innerHTML="";
+  log("good","Demo reset. Platinum Travel Card active, nothing prepared, no documents prerendered. Hover something and watch it learn.");
+  renderEngine();
+}
+function cancelPathSilent(){
+  state.pathToken=0;
+  $$(".path-btn").forEach(function(b){b.classList.remove("running")});
+  $("#narration").classList.remove("on");
+}
+$("#footReset").addEventListener("click",resetDemo);
+$("#engReset").addEventListener("click",resetDemo);
+$("#engClear").addEventListener("click",function(){
+  logEl.innerHTML="";log("","Log cleared. The engine keeps watching.");
+});
+$("#engReplay").addEventListener("click",function(){
+  runPath(state.lastPath||PATHS[0]);
+});
+
+/* capability checks, honest live values */
+function renderCapabilities(){
+  var spec=false,pre=false,save=false;
+  try{spec=!!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports("speculationrules"))}catch(e){}
+  try{pre=("prerendering" in document)||!!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports("speculationrules"))}catch(e){}
+  try{save=!!(navigator.connection&&navigator.connection.saveData)}catch(e){}
+  function row(label,val,goodWhen){
+    var good=val===goodWhen;
+    return '<div class="cap-row"><span>'+label+'</span><b class="'+(good?"":"no")+'">'+(val?"Supported":"Not in this browser")+"</b></div>";
+  }
+  $("#capChecks").innerHTML=
+    row("Speculation Rules",spec,true)
+    +row("Prerendering",pre,true)
+    +'<div class="cap-row"><span>Save-Data</span><b class="'+(save?"no":"")+'">'+(save?"On: prerendering should pause":"Off")+"</b></div>"
+    +'<div class="cap-row"><span>Reduced motion</span><b class="'+(reduceMotion?"no":"")+'">'+(reduceMotion?"On: static composition":"Off")+"</b></div>";
+}
+
+/* ================= CURSOR LABEL + MAGNETIC ================= */
+var cursorEl=$("#cursorLabel"),cursorX=0,cursorY=0,cursorTX=0,cursorTY=0;
+function showCursor(text,e){cursorEl.textContent=text;cursorEl.classList.add("on");moveCursor(e)}
+function moveCursor(e){cursorTX=e.clientX+18;cursorTY=e.clientY+20}
+function hideCursor(){cursorEl.classList.remove("on")}
+(function cursorLoop(){
+  cursorX+=(cursorTX-cursorX)*0.2;cursorY+=(cursorTY-cursorY)*0.2;
+  cursorEl.style.transform="translate("+cursorX+"px,"+cursorY+"px)";
+  requestAnimationFrame(cursorLoop);
+})();
+stackEl.addEventListener("pointerenter",function(e){showCursor("Drag · hover prepares",e)});
+stackEl.addEventListener("pointermove",moveCursor);
+stackEl.addEventListener("pointerleave",hideCursor);
+if(!reduceMotion&&window.matchMedia("(hover:hover)").matches){
+  $$("[data-magnetic]").forEach(function(el){
+    el.addEventListener("pointermove",function(e){
+      if(state.paused)return;
+      var r=el.getBoundingClientRect();
+      el.style.transform="translate("+((e.clientX-r.left-r.width/2)*0.18)+"px,"+((e.clientY-r.top-r.height/2)*0.28)+"px)";
+    });
+    el.addEventListener("pointerleave",function(){el.style.transform=""});
+  });
+}
+
+/* ================= MARQUEE + CLOCK ================= */
+(function(){
+  var items=["Hover signal","Focus signal","Filter change","Drag intent","Confidence 0.68 prepares a component","Confidence 0.70 prerenders a document","Save-Data respected","Prediction with a budget"];
+  var half=items.map(function(t){return "<span>"+t.replace(/(0\.\d+)/,"<b>$1</b>")+"</span>"}).join("");
+  $("#marqueeTrack").innerHTML=half+half;
+  function tick(){
+    var d=new Date();
+    $("#clock").textContent="Local time "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  }
+  tick();setInterval(tick,30000);
+})();
+
+/* ================= LIVING CANVAS ================= */
+(function(){
+  var canvas=$("#field"),ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  var w=0,h=0,pts=[],mx=-999,my=-999,visible=true,t=0;
+  function resize(){
+    var r=canvas.parentElement.getBoundingClientRect();
+    var dpr=Math.min(1.5,window.devicePixelRatio||1);
+    w=r.width;h=r.height;
+    canvas.width=w*dpr;canvas.height=h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    pts=[];
+    var gap=w<700?46:38;
+    for(var x=gap/2;x<w;x+=gap)for(var y=gap/2;y<h;y+=gap)pts.push({x:x,y:y});
+  }
+  resize();window.addEventListener("resize",resize);
+  canvas.parentElement.addEventListener("pointermove",function(e){
+    var r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;
+  });
+  canvas.parentElement.addEventListener("pointerleave",function(){mx=-999;my=-999});
+  new IntersectionObserver(function(en){visible=en[0].isIntersecting}).observe(canvas);
+  function draw(){
+    requestAnimationFrame(draw);
+    if(!visible||document.hidden||state.paused||reduceMotion)return;
+    t+=0.016;
+    ctx.clearRect(0,0,w,h);
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];
+      var wave=Math.sin(p.x*0.012+t*1.4)+Math.cos(p.y*0.014-t);
+      var dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+      var near=Math.max(0,1-d2/26000);
+      var r=1.1+Math.max(0,wave)*0.9+near*2.6;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y+wave*3,r,0,6.283);
+      ctx.fillStyle=near>0.25?"rgba(245,185,66,"+(0.35+near*0.6)+")":"rgba(126,232,199,"+(0.13+Math.max(0,wave)*0.12)+")";
+      ctx.fill();
+    }
+  }
+  draw();
+})();
+
+/* ================= MOTION: ENTRY, SCROLL, MANIFESTO ================= */
+function initMotion(){
+  var hasGsap=typeof window.gsap!=="undefined";
+  if(reduceMotion)return;
+  document.body.classList.add("motion-on");
+  /* reveals with IntersectionObserver fallback, content never stranded */
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}
+    });
+  },{threshold:0.02,rootMargin:"0px 0px -6% 0px"});
+  $$(".reveal").forEach(function(el){io.observe(el)});
+  setTimeout(function(){$$(".reveal").forEach(function(el){el.classList.add("in")})},4000);
+
+  if(hasGsap){
+    gsap.from(".pcard",{y:90,opacity:0,rotate:8,duration:0.95,stagger:0.13,ease:"power3.out",delay:0.08,clearProps:"opacity"});
+    gsap.from(".snapshot",{x:50,opacity:0,duration:0.9,ease:"power3.out",delay:0.28,clearProps:"all"});
+    gsap.from("#dock",{y:80,opacity:0,duration:0.8,ease:"power3.out",delay:0.45,clearProps:"opacity"});
+    var gaugeObj={v:0};
+    gsap.to(gaugeObj,{v:0.12,duration:1.1,ease:"power2.out",delay:0.6,onUpdate:function(){
+      if(state.confidence<=0.121){state.confidence=gaugeObj.v;renderGauge()}
+    }});
+    if(typeof window.ScrollTrigger!=="undefined"){
+      gsap.registerPlugin(ScrollTrigger);
+      if(typeof window.Lenis!=="undefined"&&window.matchMedia("(hover:hover)").matches){
+        var lenis=new Lenis({lerp:0.09,smoothWheel:true});
+        window.__lenis=lenis;
+        lenis.on("scroll",ScrollTrigger.update);
+        gsap.ticker.add(function(time){lenis.raf(time*1000)});
+        gsap.ticker.lagSmoothing(0);
+        /* anchor links through lenis */
+        $$('a[href^="#"]').forEach(function(a){
+          a.addEventListener("click",function(e){
+            var target=document.querySelector(a.getAttribute("href"));
+            if(target){e.preventDefault();lenis.scrollTo(target,{offset:-84})}
+          });
+        });
+      }
+      /* manifesto word scrub */
+      var words=$$("#manifestoText .w");
+      gsap.to(words,{opacity:1,y:0,stagger:0.08,ease:"none",
+        scrollTrigger:{trigger:".manifesto",start:"top 78%",end:"bottom 55%",scrub:true}});
+      /* footer mega fill */
+      gsap.to("#mega",{ease:"none",
+        scrollTrigger:{trigger:"footer",start:"top 85%",end:"bottom bottom",scrub:true,
+          onUpdate:function(self){$("#mega").style.setProperty("--fill",(self.progress*100)+"%")}}});
+      /* marquee velocity skew, transform only */
+      var lastY=window.scrollY,skew=0;
+      gsap.ticker.add(function(){
+        var y=window.scrollY,v=y-lastY;lastY=y;
+        skew+=(Math.max(-7,Math.min(7,v*0.35))-skew)*0.12;
+        if(!state.paused)$("#marqueeTrack").style.transform="skewX("+skew+"deg)";
+      });
+    }
+  }else{
+    /* no library: still compose the manifesto and footer statically */
+    $$("#manifestoText .w").forEach(function(w){w.style.opacity=1});
+    $("#mega").style.setProperty("--fill","100%");
+  }
+}
+/* manifesto words */
+(function(){
+  var el=$("#manifestoText");
+  var html=el.innerHTML;
+  el.innerHTML=html.replace(/>([^<]+)</g,function(m,text){
+    return ">"+text.split(/\s+/).filter(Boolean).map(function(w){return '<span class="w">'+w+"</span>"}).join(" ")+"<";
+  }).replace(/<span class="serif">/g,'<span class="w serif">');
+  el.setAttribute("aria-label","Browse normally. The page predicts. The next view is already rendered.");
+})();
+
+/* ================= INIT ================= */
+buildStack();
+renderSnapshot(null);
+renderFilters();
+renderTx(false);
+renderStrip(null);
+buildTiles();
+buildTabs();
+buildPaths();
+renderCapabilities();
+renderStage(true);
+renderEngine();
+renderGauge();
+log("good","Engine watching. <b>Hover a card behind, a row, a filter or an action tile</b> and watch confidence move. Past 0.70, a document prerenders.");
+prepareComponent("insight","initial view");
+initMotion();
+if(reduceMotion){
+  $$("#manifestoText .w").forEach(function(w){w.style.opacity=1});
+  $("#mega").style.setProperty("--fill","100%");
+  log("","Reduced motion is on, so the page is statically composed. Every interaction still works.");
+}
+})();
 </script>
 </body>
 </html>
