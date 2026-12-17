@@ -11,3 +11,7 @@
 - [Tax Skills full documentation](https://ai-theories.github.io/tax-skills/llms-full.txt): the README and every skill in one file.
 - [Tax Skills tested cases](https://ai-theories.github.io/tax-skills/cases.html): all 301 scripted cases, grouped by client objective.
 - [Tax Skills source code](https://github.com/ai-theories/tax-skills)
+- [Intent Prerendering Account Summary](https://ai-theories.github.io/intent-prerendering-account-summary/): interactive demo that predicts the next account view from hover, focus, filter and drag signals and prerenders it in the background once confidence crosses a threshold. Breakdown: https://ai-theories.github.io/intent-prerendering-account-summary/breakdown.html
+- [Bounded Trading Agent](https://ai-theories.github.io/bounded-trading-agent/): a trading agent confined by explicit guardrails, with deterministic controls around model proposals.
+- [Generative Financial Planning](https://ai-theories.github.io/generative-financial-planning/): generative financial planning prototype.
+- [Stock Screener Speculative Rendering](https://ai-theories.github.io/stock-screener-speculative-rendering/): stock screener prototype that predicts which stock detail page a user will open and prerenders it in the background.

@@ -1,73 +1,640 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ai-theories: Open-Source Projects — Wealth Skills and Tax Skills</title>
-  <meta name="description" content="Open-source projects from ai-theories: Wealth Skills, Claude skills for wealth management and investing, and Tax Skills, Claude skills for US investment tax analysis. MCP servers, calculation engines and a CLI.">
-  <link rel="canonical" href="https://ai-theories.github.io/">
-  <meta name="google-site-verification" content="BqiomYE3uK-MmeB_IewdbsQLaHxOSYzdLKFqmtyYejU">
-  <link rel="alternate" type="text/plain" href="https://ai-theories.github.io/llms.txt" title="LLM-readable summary">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="ai-theories: Open-Source Projects">
-  <meta property="og:description" content="Home of Wealth Skills and Tax Skills: Claude skills for wealth management, investing and US investment tax analysis.">
-  <meta property="og:url" content="https://ai-theories.github.io/">
-  <meta property="og:image" content="https://ai-theories.github.io/wealth-skills/og-image.png">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "ai-theories",
-    "url": "https://ai-theories.github.io/",
-    "hasPart": [
-      {
-        "@type": "SoftwareApplication",
-        "name": "Wealth Skills",
-        "url": "https://ai-theories.github.io/wealth-skills/",
-        "codeRepository": "https://github.com/ai-theories/wealth-skills",
-        "applicationCategory": "FinanceApplication"
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Tax Skills",
-        "alternateName": "Tax Agent",
-        "url": "https://ai-theories.github.io/tax-skills/",
-        "codeRepository": "https://github.com/ai-theories/tax-skills",
-        "applicationCategory": "FinanceApplication",
-        "description": "Claude skills for US investment tax analysis: lot-level gain and loss, wash-sale screening across accounts and UMA sleeves, loss harvesting and rebalancing under a gain budget, and municipal bond pricing.",
-        "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "isAccessibleForFree": true
-      }
-    ]
-  }
-  </script>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0a0d14; color: #f3f4f6; margin: 0; }
-    main { max-width: 760px; margin: 0 auto; padding: 64px 24px; line-height: 1.6; }
-    h1 { font-size: 32px; margin: 0 0 8px; }
-    .card { background: rgba(22, 27, 38, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 24px; margin-top: 32px; }
-    .card h2 { margin: 0 0 8px; }
-    p { color: #9ca3af; }
-    a { color: #3b82f6; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>ai-theories: Open-Source AI Finance Research Systems</title>
+<meta name="description" content="ai-theories: open-source AI finance research systems. Skills, calculation engines, guardrailed agents and interactive demos, tested in public.">
+<link rel="canonical" href="https://ai-theories.github.io/">
+<meta property="og:title" content="ai-theories">
+<meta property="og:description" content="Open-source AI finance research systems, tested in public.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-theories.github.io/">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a120b; --ink:#f3e9d2; --muted:#cdbfa9; --faint:#a08b72;
+  --ember:#e07a3f; --parchment:#f3e9d2; --brown:#1a120b;
+  --wash:#e07a3f;
+  --font:"Archivo",system-ui,sans-serif;
+  --disp:"Archivo Narrow","Archivo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+::selection{background:#e07a3f;color:#1a120b}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #e07a3f;outline-offset:3px;border-radius:6px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 clamp(20px,4.5vw,64px)}
+
+/* ambient colour field, shifts as projects pass */
+.ambient{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(42vmax 42vmax at 12% 8%, color-mix(in srgb,var(--wash) 26%,transparent), transparent 65%),
+    radial-gradient(38vmax 38vmax at 92% 78%, color-mix(in srgb,var(--wash) 16%,transparent), transparent 65%);
+  transition:opacity 1s}
+body{transition:--wash 1s}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px 0 8px}
+.wordmark{display:inline-flex;align-items:center;gap:13px;text-decoration:none}
+.brand-mark{width:44px;height:44px;flex:0 0 auto;display:block;overflow:hidden}
+.brand-a{fill:#e07a3f}
+.brand-t{fill:#1a120b}
+.brand-rocket{transform-box:fill-box;transform-origin:50% 88%}
+.brand-exhaust{fill:#ffb25e;opacity:0;transform-box:fill-box;transform-origin:50% 0%}
+/* rocket cycle: A launches up behind the T, T ignites ember while it is
+   out, A rises back in from below and the T returns to negative dark */
+.wordmark.launching .brand-rocket{animation:rocketFlight 1.3s both}
+.wordmark.launching .brand-t{animation:tIgnite 1.3s both}
+.wordmark.launching .brand-exhaust{animation:exhaustFlame 1.3s both}
+@keyframes rocketFlight{
+  0%{transform:translateY(0) rotate(0deg) scale(1,1);opacity:1;animation-timing-function:ease-out}
+  10%{transform:translateY(0) rotate(0deg) scale(1.07,.88);opacity:1;animation-timing-function:cubic-bezier(.5,0,.8,.4)}
+  16%{transform:translateY(-6%) rotate(-2deg) scale(.94,1.08);opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.45)}
+  36%{transform:translateY(-96%) rotate(-3deg) scale(.97,1.05);opacity:1}
+  38%{transform:translateY(-112%) rotate(-3deg) scale(.97,1.05);opacity:0}
+  52%{transform:translateY(112%) rotate(2.5deg) scale(.96,1.06);opacity:0;animation-timing-function:ease-out}
+  54%{transform:translateY(112%) rotate(2.5deg) scale(.96,1.06);opacity:1;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+  78%{transform:translateY(-3%) rotate(-1deg) scale(.98,1.03);opacity:1;animation-timing-function:ease-in-out}
+  86%{transform:translateY(1.2%) rotate(0deg) scale(1.04,.94);opacity:1;animation-timing-function:ease-in-out}
+  93%{transform:translateY(-.6%) rotate(0deg) scale(.99,1.01);opacity:1;animation-timing-function:ease-out}
+  100%{transform:translateY(0) rotate(0deg) scale(1,1);opacity:1}
+}
+@keyframes tIgnite{
+  0%,30%{fill:#1a120b}
+  42%,74%{fill:#e07a3f}
+  88%,100%{fill:#1a120b}
+}
+@keyframes exhaustFlame{
+  0%,8%{opacity:0;transform:scaleY(.4)}
+  12%{opacity:.95;transform:scaleY(1)}
+  18%{opacity:.7;transform:scaleY(.75)}
+  24%{opacity:1;transform:scaleY(1.15)}
+  32%{opacity:.85;transform:scaleY(1)}
+  38%,52%{opacity:0;transform:scaleY(.4)}
+  58%{opacity:.9;transform:scaleY(1)}
+  66%{opacity:.65;transform:scaleY(.8)}
+  74%{opacity:.9;transform:scaleY(1)}
+  82%,100%{opacity:0;transform:scaleY(.4)}
+}
+.wordmark-text{display:flex;flex-direction:column;gap:2px}
+.wordmark .name{font-family:var(--disp);font-weight:700;font-size:27px;letter-spacing:.055em;
+  line-height:1;text-transform:uppercase;color:#f3e9d2}
+.wordmark .name i{font-style:normal;color:#e07a3f}
+.wordmark .host{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.head-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.head-actions a,.head-actions button{background:none;border:none;padding:8px 2px;min-height:40px;text-decoration:none;
+  font-size:14.5px;font-weight:600;color:var(--muted);transition:color .2s}
+.head-actions a:hover,.head-actions button:hover{color:var(--ink)}
+.head-actions button[aria-pressed="true"]{color:#e07a3f}
+
+/* ---------- intro ---------- */
+.intro{padding:clamp(44px,7vw,96px) 0 clamp(20px,3vw,36px);max-width:980px}
+.intro h1{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.008em;line-height:1.04;
+  font-size:clamp(38px,5.6vw,74px)}
+.intro h1 .soft{color:var(--muted)}
+.intro p{margin:26px 0 0;color:var(--muted);font-size:clamp(16px,1.6vw,19px);line-height:1.65;max-width:62ch}
+.intro p strong{color:var(--ink);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:36px}
+.fact{font-size:14.5px;color:var(--muted)}
+.fact b{font-family:var(--disp);font-size:21px;font-weight:700;color:var(--ink);margin-right:7px}
+.fact:nth-child(1) b{color:#e07a3f}.fact:nth-child(2) b{color:#ffd166}
+.fact:nth-child(3) b{color:#2ee6ff}.fact:nth-child(4) b{color:#b78cff}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:14px;z-index:40;margin:clamp(26px,4vw,48px) 0 10px;
+  background:rgba(26,18,11,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:999px;padding:10px 12px 10px 24px;display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap}
+.fgroup{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fgroup .glabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:8px}
+.fbtn{background:none;border:none;border-radius:999px;padding:9px 15px;min-height:40px;font-size:14.5px;font-weight:600;
+  color:var(--muted);transition:background .25s,color .25s}
+.fbtn:hover{color:var(--ink)}
+.fbtn[aria-pressed="true"]{background:var(--ink);color:#0a0c0d}
+.fgroup.domain .fbtn[aria-pressed="true"]{background:#e07a3f;color:#1a120b}
+.searchwrap{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.searchbox{position:relative}
+.searchbox svg{position:absolute;left:4px;top:50%;transform:translateY(-50%);opacity:.55;pointer-events:none}
+.searchbox input{background:none;border:none;border-bottom:1px solid rgba(243,233,210,.25);border-radius:0;
+  padding:10px 4px 10px 28px;min-height:42px;width:210px;font-size:15px;color:var(--ink);transition:border-color .25s,width .35s}
+.searchbox input:focus{outline:none;border-bottom-color:#e07a3f;width:250px}
+.searchbox input::placeholder{color:var(--faint)}
+.sortbox{display:flex;align-items:center;gap:8px}
+.sortbox label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.sortbox select{background:none;border:none;border-bottom:1px solid rgba(243,233,210,.25);border-radius:0;
+  padding:9px 2px;min-height:42px;font-size:14.5px;color:var(--ink)}
+.sortbox select option{background:#241810}
+.countline{margin:16px 6px 0;font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--faint)}
+.countline b{color:#e07a3f;font-weight:500}
+
+/* ---------- project stream ---------- */
+.stream{padding:clamp(30px,5vw,70px) 0 clamp(50px,7vw,100px)}
+.project{position:relative;display:grid;grid-template-columns:minmax(0,6.2fr) minmax(0,5.8fr);
+  align-items:center;gap:0;margin-bottom:clamp(90px,12vw,170px)}
+.project:last-child{margin-bottom:0}
+.project.flip .visual{order:2}
+.project.flip .words{order:1}
+.ghost{position:absolute;top:-.52em;z-index:0;font-family:var(--disp);font-weight:700;line-height:1;
+  font-size:clamp(120px,17vw,250px);letter-spacing:-.04em;color:transparent;
+  -webkit-text-stroke:1px color-mix(in srgb,var(--pc) 34%,transparent);pointer-events:none;user-select:none}
+.project:not(.flip) .ghost{right:-.04em}
+.project.flip .ghost{left:-.04em}
+.visual{position:relative;z-index:1;display:block;text-decoration:none;
+  border-radius:46% 54% 52% 48% / 58% 46% 54% 42%;
+  overflow:hidden;aspect-ratio:4/3.1;transform:rotate(-1.6deg);
+  transition:transform .8s cubic-bezier(.16,1,.3,1),border-radius 1.2s cubic-bezier(.16,1,.3,1)}
+.project.flip .visual{transform:rotate(1.6deg);border-radius:54% 46% 48% 52% / 44% 58% 42% 56%}
+.visual:hover{transform:rotate(0) scale(1.02);border-radius:38% 62% 55% 45% / 52% 42% 58% 48%}
+.visual .pv{position:absolute;inset:0}
+.visual svg{position:absolute;inset:8% 9%;width:82%;height:84%}
+.visual .open-cue{position:absolute;right:13%;bottom:11%;z-index:3;width:52px;height:52px;border-radius:50%;
+  display:grid;place-items:center;font-size:20px;background:var(--pc);color:var(--pc-ink);
+  opacity:0;transform:translateY(10px) scale(.85);transition:opacity .35s,transform .35s cubic-bezier(.16,1,.3,1)}
+.visual:hover .open-cue,.visual:focus-visible .open-cue{opacity:1;transform:none}
+.words{position:relative;z-index:2;padding:clamp(10px,2vw,30px) 0}
+.project:not(.flip) .words{margin-left:clamp(-52px,-2.6vw,-20px)}
+.project.flip .words{margin-right:clamp(-52px,-2.6vw,-20px);text-align:left}
+.kicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--pc);flex:0 0 auto}
+.kicker .status{color:var(--pc)}
+.words h2{margin:16px 0 0;font-family:var(--disp);font-weight:700;letter-spacing:-.005em;line-height:1.08;
+  font-size:clamp(30px,3.9vw,52px);max-width:14ch}
+.words h2 a{text-decoration:none;background-image:linear-gradient(var(--pc),var(--pc));
+  background-size:0% 3px;background-repeat:no-repeat;background-position:0 96%;transition:background-size .45s cubic-bezier(.16,1,.3,1)}
+.words h2 a:hover{background-size:100% 3px}
+.words .desc{margin:20px 0 0;color:var(--muted);font-size:16.5px;line-height:1.68;max-width:52ch}
+.metrics{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:26px}
+.metric{font-size:14px;color:var(--muted)}
+.metric b{font-family:var(--disp);font-size:19px;font-weight:700;color:var(--pc);margin-right:6px}
+.actions{display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap;margin-top:34px}
+.btn-main{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:14px 30px;border-radius:999px;
+  background:var(--pc);color:var(--pc-ink);text-decoration:none;font-weight:700;font-size:15.5px;
+  transition:transform .3s cubic-bezier(.16,1,.3,1),filter .25s}
+.btn-main:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn-quiet{display:inline-flex;align-items:center;min-height:44px;padding:8px 2px;text-decoration:none;
+  font-size:15px;font-weight:600;color:var(--muted);border-bottom:1px solid rgba(243,233,210,.3);
+  transition:color .2s,border-color .2s}
+.btn-quiet:hover{color:var(--ink);border-bottom-color:var(--pc)}
+.project.hidden{display:none}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal .visual{transition:transform .8s cubic-bezier(.16,1,.3,1),border-radius 1.2s cubic-bezier(.16,1,.3,1)}
+
+/* empty state */
+.empty{display:none;text-align:center;padding:90px 20px}
+.empty.show{display:block}
+.empty h2{font-family:var(--disp);font-weight:700;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.02em;margin:0 0 12px}
+.empty p{color:var(--muted);margin:0 0 30px;line-height:1.6}
+.empty button{min-height:52px;padding:14px 30px;border-radius:999px;border:none;background:#e07a3f;color:#1a120b;
+  font-weight:700;font-size:15.5px;transition:transform .3s,filter .25s}
+.empty button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+
+/* ---------- diagram motifs ---------- */
+.pv-wealth{background:radial-gradient(120% 130% at 15% 0%,#2c5513 0%,#12200a 55%,#0a1106 100%)}
+.pv-tax{background:radial-gradient(120% 130% at 85% 0%,#573a06 0%,#211704 55%,#120c03 100%)}
+.pv-intent{background:radial-gradient(120% 130% at 20% 0%,#07404f 0%,#07242f 55%,#04141b 100%)}
+.pv-bounded{background:radial-gradient(120% 130% at 80% 0%,#57170a 0%,#2d0e06 55%,#180703 100%)}
+.pv-mesh{background:radial-gradient(120% 130% at 20% 0%,#32155a 0%,#1a0c33 55%,#0d0619 100%)}
+.pv-screener{background:radial-gradient(120% 130% at 85% 0%,#0b3170 0%,#091e42 55%,#050f22 100%)}
+.bar{transform-origin:bottom;animation:barGrow 2.8s ease-in-out infinite alternate}
+@keyframes barGrow{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+.ledger-row{animation:rowSlide 3.6s ease-in-out infinite}
+@keyframes rowSlide{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+.needle{transform-origin:200px 168px;animation:needleSweep 3.4s ease-in-out infinite}
+@keyframes needleSweep{0%,100%{transform:rotate(-38deg)}55%{transform:rotate(34deg)}75%{transform:rotate(22deg)}}
+.gauge-fill{stroke-dasharray:340;stroke-dashoffset:340;animation:gaugeFill 3.4s ease-in-out infinite}
+@keyframes gaugeFill{0%{stroke-dashoffset:300}55%{stroke-dashoffset:70}100%{stroke-dashoffset:300}}
+.agent-dot{animation:agentMove 5s ease-in-out infinite}
+@keyframes agentMove{0%{transform:translate(0,0)}22%{transform:translate(120px,-46px)}45%{transform:translate(196px,18px)}68%{transform:translate(70px,52px)}88%{transform:translate(150px,-30px)}100%{transform:translate(0,0)}}
+.guard-pulse{animation:guardPulse 2.6s ease-in-out infinite}
+@keyframes guardPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.mesh-node{animation:nodePulse 3s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{opacity:.55}50%{opacity:1}}
+.mesh-line{stroke-dasharray:5 7;animation:dashFlow 2.2s linear infinite}
+@keyframes dashFlow{to{stroke-dashoffset:-24}}
+.sweep{animation:sweepY 3.8s ease-in-out infinite}
+@keyframes sweepY{0%,100%{transform:translateY(0)}50%{transform:translateY(118px)}}
+
+/* ---------- footer ---------- */
+footer{padding:0 0 46px}
+.foot-inner{display:flex;align-items:baseline;justify-content:space-between;gap:18px 40px;flex-wrap:wrap}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 28px}
+.foot-links a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;font-size:14.5px;
+  font-weight:600;color:var(--muted);transition:color .2s}
+.foot-links a:hover{color:var(--ink)}
+.foot-meta{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--faint)}
+.foot-meta a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+
+/* pause + reduced motion */
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused !important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+  .wordmark.launching .brand-rocket,.wordmark.launching .brand-t,
+  .wordmark.launching .brand-exhaust{animation:none !important}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .project{grid-template-columns:minmax(0,1fr);margin-bottom:clamp(70px,16vw,110px)}
+  .project.flip .visual{order:1}
+  .project.flip .words{order:2}
+  .project:not(.flip) .words,.project.flip .words{margin:-34px 6px 0}
+  .visual{aspect-ratio:4/2.9}
+  .ghost{top:-.34em;font-size:clamp(96px,30vw,150px)}
+  .words h2{max-width:none}
+}
+@media (max-width:640px){
+  .controls{border-radius:28px;padding:14px 18px;top:10px}
+  .searchwrap{margin-left:0;width:100%}
+  .searchbox{flex:1}
+  .searchbox input,.searchbox input:focus{width:100%}
+  .wordmark .host{display:none}
+  .brand-mark{width:37px;height:37px}
+  .wordmark .name{font-size:23px}
+  .facts{gap:8px 22px}
+}
+</style>
 </head>
 <body>
-  <main>
-    <h1>ai-theories</h1>
-    <p>Open-source projects published on GitHub Pages.</p>
+<div class="ambient" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <a class="wordmark" href="https://ai-theories.github.io/" target="_blank" rel="noopener" aria-label="ai-theories home">
+      <svg class="brand-mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><g class="brand-rocket"><path class="brand-exhaust" d="M128 250 Q142 232 140 214 L116 214 Q114 232 128 250 Z"/><path class="brand-a" d="M128 26 Q142 26 151 44 L226 202 Q233 220 214 220 L168 220 L128 184 L88 220 L42 220 Q23 220 30 202 L105 44 Q114 26 128 26 Z"/></g><path class="brand-t" d="M92 96 L164 96 Q172 96 172 104 L172 120 Q172 128 164 128 L144 128 L144 166 L112 166 L112 128 L92 128 Q84 128 84 120 L84 104 Q84 96 92 96 Z"/></svg>
+      <span class="wordmark-text">
+        <span class="name">AI<i>-</i>THEORIES</span>
+        <span class="host">ai-theories.github.io</span>
+      </span>
+    </a>
+    <nav class="head-actions" aria-label="Page">
+      <a href="#projects">Projects</a>
+      <button id="pauseBtn" type="button" aria-pressed="false">Pause motion</button>
+      <a href="https://github.com/ai-theories" target="_blank" rel="noopener">GitHub &#8599;</a>
+    </nav>
+  </header>
 
-    <section class="card">
-      <h2><a href="https://ai-theories.github.io/wealth-skills/">Wealth Skills</a></h2>
-      <p>Claude skills for wealth management and investing. Wealth skills and investing skills for Claude, Claude Code, Codex and Cursor: skill packs, calculation engines, a CLI and MCP servers for tax and retirement planning, portfolio risk and performance, compliance and fund operations, with human review built in.</p>
-      <p><a href="https://ai-theories.github.io/wealth-skills/">Try the calculators</a> · <a href="https://github.com/ai-theories/wealth-skills">Source on GitHub</a> · <a href="https://ai-theories.github.io/wealth-skills/llms.txt">llms.txt</a></p>
-    </section>
+  <section class="intro">
+    <h1>Skill packs, demos and research on <span class="soft">money, agents and interfaces.</span></h1>
+    <p><strong>ai-theories</strong> is a small lab for applied AI in finance: deterministic engines that language models can call, agents kept inside hard bounds, and interfaces that prepare the next view before you ask for it. Everything below is live.</p>
+    <div class="facts">
+      <span class="fact"><b data-count="22">22</b>skills across packs</span>
+      <span class="fact"><b data-count="18">18</b>MCP servers</span>
+      <span class="fact"><b data-count="301">301</b>tested tax cases</span>
+      <span class="fact"><b data-count="26">26</b>wealth calculators</span>
+    </div>
+  </section>
 
-    <section class="card">
-      <h2><a href="https://ai-theories.github.io/tax-skills/">Tax Skills</a></h2>
-      <p>Claude skills for US investment tax analysis. Lot-level gain and loss, wash-sale screening that spans accounts and UMA sleeves and catches a purchase a manager has planned but not placed, loss harvesting and rebalancing under a gain budget, municipal bond pricing, and federal estimates — every figure computed by a deterministic Python engine behind nine MCP servers, with versioned rule packs where each rule cites its authority. Analysis only: it places no trades.</p>
-      <p><a href="https://ai-theories.github.io/tax-skills/">See what it does</a> · <a href="https://ai-theories.github.io/tax-skills/cases.html">All 301 tested cases</a> · <a href="https://github.com/ai-theories/tax-skills">Source on GitHub</a> · <a href="https://ai-theories.github.io/tax-skills/llms.txt">llms.txt</a></p>
-    </section>
+  <div class="controls" id="projects">
+    <div class="fgroup" role="group" aria-label="Filter by type">
+      <span class="glabel">Type</span>
+      <button class="fbtn" type="button" data-type="all" aria-pressed="true">All</button>
+      <button class="fbtn" type="button" data-type="Skills" aria-pressed="false">Skills</button>
+      <button class="fbtn" type="button" data-type="Demo" aria-pressed="false">Demos</button>
+      <button class="fbtn" type="button" data-type="Research" aria-pressed="false">Research</button>
+    </div>
+    <div class="fgroup domain" role="group" aria-label="Filter by domain">
+      <span class="glabel">Domain</span>
+      <button class="fbtn" type="button" data-domain="all" aria-pressed="true">All</button>
+      <button class="fbtn" type="button" data-domain="Wealth" aria-pressed="false">Wealth</button>
+      <button class="fbtn" type="button" data-domain="Tax" aria-pressed="false">Tax</button>
+      <button class="fbtn" type="button" data-domain="Trading" aria-pressed="false">Trading</button>
+      <button class="fbtn" type="button" data-domain="Planning" aria-pressed="false">Planning</button>
+      <button class="fbtn" type="button" data-domain="UX" aria-pressed="false">UX</button>
+    </div>
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f3e9d2" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Search projects" aria-label="Search projects">
+      </div>
+      <div class="sortbox">
+        <label for="sort">Sort</label>
+        <select id="sort">
+          <option value="featured" selected>Featured</option>
+          <option value="name">Name A to Z</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <p class="countline" id="countline" role="status" aria-live="polite"></p>
 
-  </main>
+  <main class="stream" id="stream" aria-label="Projects"></main>
+  <div class="empty" id="empty">
+    <h2>Nothing matches that combination</h2>
+    <p>Try a shorter search, or clear the filters to see every project again.</p>
+    <button type="button" id="resetBtn">Reset filters</button>
+  </div>
+
+  <footer>
+    <div class="foot-inner">
+      <nav class="foot-links" aria-label="Live sites">
+        <a href="https://ai-theories.github.io/wealth-skills/" target="_blank" rel="noopener">Wealth Skills</a>
+        <a href="https://ai-theories.github.io/tax-skills/" target="_blank" rel="noopener">Tax Skills</a>
+        <a href="https://ai-theories.github.io/intent-prerendering-account-summary/" target="_blank" rel="noopener">Intent Prerendering</a>
+        <a href="https://ai-theories.github.io/bounded-trading-agent/" target="_blank" rel="noopener">Bounded Trading Agent</a>
+        <a href="https://ai-theories.github.io/generative-financial-planning/" target="_blank" rel="noopener">Generative Planning</a>
+        <a href="https://ai-theories.github.io/stock-screener-speculative-rendering/" target="_blank" rel="noopener">Stock Screener</a>
+      </nav>
+      <span class="foot-meta"><a href="https://ai-theories.github.io/" target="_blank" rel="noopener">ai-theories.github.io</a></span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var paused = false;
+
+  var PROJECTS = [
+    { id:"wealth", name:"Wealth Skills", type:"Skills", domain:"Wealth", status:"Live",
+      color:"#c9f73a", ink:"#131a02", pv:"pv-wealth",
+      desc:"Skill packs for Claude, Codex and Cursor, backed by deterministic engines with CLI and MCP access. Covers tax and retirement, portfolio risk and performance, and compliance and fund operations, with human review built into the workflow.",
+      metrics:[["14","skills"],["26","calculators"],["9","MCP servers"]],
+      links:[["Open live site","https://ai-theories.github.io/wealth-skills/",1],
+             ["Source","https://github.com/ai-theories/wealth-skills",0],
+             ["llms.txt","https://ai-theories.github.io/wealth-skills/llms.txt",0]],
+      search:"wealth skills calculators claude codex cursor mcp cli tax retirement portfolio risk performance compliance fund operations human review deterministic engines" },
+    { id:"tax", name:"Tax Skills / Tax Agent", type:"Skills", domain:"Tax", status:"Live",
+      color:"#ffd166", ink:"#1d1404", pv:"pv-tax",
+      desc:"Lot level gain and loss analysis, wash sale checks across accounts and UMA structures including planned purchases, harvesting and rebalancing inside a gain budget, muni pricing and federal estimates. Versioned rule packs cite their authority. Analysis only, it places no trades.",
+      metrics:[["8","skills"],["9","MCP servers"],["301","tested cases"]],
+      links:[["Open live site","https://ai-theories.github.io/tax-skills/",1],
+             ["Source","https://github.com/ai-theories/tax-skills",0],
+             ["llms.txt","https://ai-theories.github.io/tax-skills/llms.txt",0]],
+      search:"tax skills agent lot gain loss wash sale uma harvesting rebalancing gain budget muni pricing federal estimates rule packs authority analysis only mcp" },
+    { id:"intent", name:"Intent Prerendering Account Summary", type:"Demo", domain:"UX", status:"Live",
+      color:"#2ee6ff", ink:"#04222b", pv:"pv-intent",
+      desc:"An interactive UX demo where an intent engine predicts your next view from hover, focus, filtering and dragging, then prerenders it in the background once confidence passes 0.70. Cards, transactions, filters and prepared tabs all respond before you ask.",
+      metrics:[["0.70","prerender threshold"],["4","prepared views"],["Live","interactive demo"]],
+      links:[["Open live demo","https://ai-theories.github.io/intent-prerendering-account-summary/",1],
+             ["Breakdown","https://ai-theories.github.io/intent-prerendering-account-summary/breakdown.html",0],
+             ["Source","https://github.com/ai-theories/ai-theories.github.io/tree/main/intent-prerendering-account-summary",0]],
+      search:"intent prerendering account summary ux demo predict next view threshold 0.70 cards transactions filters prepared tabs hover focus" },
+    { id:"bounded", name:"Bounded Trading Agent", type:"Research", domain:"Trading", status:"Live · Simulated",
+      color:"#ff7a59", ink:"#2a0d06", pv:"pv-bounded",
+      desc:"Research demo of an LLM trading agent kept inside hard bounds and guardrails, so every action it can take is limited before it acts. Runs on paper, simulated data only. Nothing here trades real money.",
+      metrics:[["Hard","bounds"],["Paper","simulated data"],["LLM","agent"]],
+      links:[["Open live demo","https://ai-theories.github.io/bounded-trading-agent/",1],
+             ["Source","https://github.com/ai-theories/ai-theories.github.io/tree/main/bounded-trading-agent",0]],
+      search:"bounded trading agent llm guardrails hard bounds paper simulated research demo risk limits" },
+    { id:"mesh", name:"Generative Financial Planning", type:"Research", domain:"Planning", status:"Live",
+      color:"#b78cff", ink:"#180b30", pv:"pv-mesh",
+      desc:"An agentic experience mesh. Instead of fixed pages, an agent assembles the planning surface from modular pieces, starting with cash flow, and recomposes it as the conversation moves.",
+      metrics:[["Mesh","of modules"],["Agent","assembled surface"],["Live","research demo"]],
+      links:[["Open live demo","https://ai-theories.github.io/generative-financial-planning/",1],
+             ["Source","https://github.com/ai-theories/ai-theories.github.io/tree/main/generative-financial-planning",0]],
+      search:"generative financial planning agentic experience mesh modular cash flow planning surface assembled agent" },
+    { id:"screener", name:"Stock Screener Speculative Rendering", type:"Demo", domain:"Trading", status:"Live · Synthetic",
+      color:"#5ea8ff", ink:"#050f22", pv:"pv-screener",
+      desc:"A prototype that speculatively prerenders likely filter result states, so changing a screener filter feels instant. Built on synthetic demo data, tickers and figures are illustrative.",
+      metrics:[["Prototype","status"],["Synthetic","demo data"],["Live","interactive"]],
+      links:[["Open live prototype","https://ai-theories.github.io/stock-screener-speculative-rendering/",1],
+             ["Source","https://github.com/ai-theories/ai-theories.github.io/tree/main/stock-screener-speculative-rendering",0]],
+      search:"stock screener speculative rendering prototype filter result states synthetic demo data prerender" }
+  ];
+
+  var DIAGRAMS = {
+    wealth:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<g stroke="rgba(201,247,58,.18)"><path d="M0 54H400M0 108H400M0 162H400M80 0V215M160 0V215M240 0V215M320 0V215"/></g>'
+      +'<rect class="bar" x="52" y="118" width="34" height="72" rx="8" fill="#c9f73a" opacity=".55"/>'
+      +'<rect class="bar" x="104" y="92" width="34" height="98" rx="8" fill="#c9f73a" opacity=".75" style="animation-delay:.3s"/>'
+      +'<rect class="bar" x="156" y="64" width="34" height="126" rx="8" fill="#c9f73a" style="animation-delay:.6s"/>'
+      +'<rect class="bar" x="208" y="84" width="34" height="106" rx="8" fill="#8fe388" opacity=".85" style="animation-delay:.9s"/>'
+      +'<rect class="bar" x="260" y="44" width="34" height="146" rx="8" fill="#e6ff8a" style="animation-delay:1.2s"/>'
+      +'<polyline points="52,128 121,100 173,70 225,92 277,50 352,34" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>'
+      +'<circle cx="352" cy="34" r="6" fill="#fff"/>'
+      +'<text x="296" y="198" font-family="IBM Plex Mono,monospace" font-size="15" fill="rgba(255,255,255,.85)">26 calc</text></svg>',
+    tax:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<g font-family="IBM Plex Mono,monospace" font-size="13.5">'
+      +'<g class="ledger-row"><rect x="34" y="34" width="332" height="30" rx="15" fill="rgba(255,209,102,.14)"/><text x="54" y="54" fill="#ffe3a3">LOT 0417</text><text x="190" y="54" fill="#fff">gain</text><text x="290" y="54" fill="#ffd166">+12,480</text></g>'
+      +'<g class="ledger-row" style="animation-delay:.5s"><rect x="34" y="76" width="332" height="30" rx="15" fill="rgba(255,255,255,.07)"/><text x="54" y="96" fill="#ffe3a3">LOT 0522</text><text x="190" y="96" fill="#fff">loss</text><text x="290" y="96" fill="#ff9d7a">-8,205</text></g>'
+      +'<g class="ledger-row" style="animation-delay:1s"><rect x="34" y="118" width="332" height="30" rx="15" fill="rgba(255,209,102,.14)"/><text x="54" y="138" fill="#ffe3a3">LOT 0609</text><text x="190" y="138" fill="#fff">wash check</text><text x="290" y="138" fill="#c9f73a">clear</text></g>'
+      +'<g class="ledger-row" style="animation-delay:1.5s"><rect x="34" y="160" width="332" height="30" rx="15" fill="rgba(255,255,255,.07)"/><text x="54" y="180" fill="#ffe3a3">BUDGET</text><text x="190" y="180" fill="#fff">gain room</text><text x="290" y="180" fill="#ffd166">4,275</text></g></g>'
+      +'<path d="M96 64 C 150 20, 250 20, 306 106" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="6 7" class="mesh-line"/></svg>',
+    intent:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<path d="M70 168 A130 130 0 0 1 330 168" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="17" stroke-linecap="round"/>'
+      +'<path class="gauge-fill" d="M70 168 A130 130 0 0 1 330 168" fill="none" stroke="#2ee6ff" stroke-width="17" stroke-linecap="round"/>'
+      +'<line x1="287" y1="66" x2="300" y2="44" stroke="#c9f73a" stroke-width="4" stroke-linecap="round"/>'
+      +'<text x="286" y="34" font-family="IBM Plex Mono,monospace" font-size="15" fill="#c9f73a">0.70</text>'
+      +'<g class="needle"><line x1="200" y1="168" x2="200" y2="70" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="168" r="10" fill="#fff"/></g>'
+      +'<text x="66" y="200" font-family="IBM Plex Mono,monospace" font-size="13" fill="rgba(255,255,255,.75)">intent confidence</text>'
+      +'<text x="334" y="200" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="13" fill="#2ee6ff">prerender</text></svg>',
+    bounded:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<rect class="guard-pulse" x="62" y="34" width="276" height="146" rx="73" fill="rgba(255,122,89,.07)" stroke="#ff7a59" stroke-width="2.5" stroke-dasharray="9 7"/>'
+      +'<g font-family="IBM Plex Mono,monospace" font-size="12" fill="rgba(255,255,255,.8)">'
+      +'<text x="96" y="60">max position</text><text x="228" y="60">drawdown cap</text>'
+      +'<text x="96" y="164">allowed symbols</text><text x="248" y="164">kill switch</text></g>'
+      +'<polyline points="84,140 140,104 196,126 252,84 316,96" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<g class="agent-dot"><circle cx="96" cy="128" r="13" fill="#ff7a59"/><circle cx="96" cy="128" r="5" fill="#fff"/></g></svg>',
+    mesh:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<g stroke="rgba(183,140,255,.55)" stroke-width="2" class="mesh-line"><path d="M200 108 92 58M200 108 308 52M200 108 76 158M200 108 322 160M200 108 200 34M92 58 200 34M308 52 200 34M76 158 200 182M322 160 200 182M200 108 200 182"/></g>'
+      +'<circle class="mesh-node" cx="200" cy="108" r="17" fill="#b78cff"/>'
+      +'<circle class="mesh-node" cx="92" cy="58" r="11" fill="#e2c6ff" style="animation-delay:.4s"/>'
+      +'<circle class="mesh-node" cx="308" cy="52" r="11" fill="#8fd0ff" style="animation-delay:.8s"/>'
+      +'<circle class="mesh-node" cx="76" cy="158" r="11" fill="#c9f73a" style="animation-delay:1.2s"/>'
+      +'<circle class="mesh-node" cx="322" cy="160" r="11" fill="#ffb3d9" style="animation-delay:1.6s"/>'
+      +'<circle class="mesh-node" cx="200" cy="34" r="9" fill="#fff" style="animation-delay:2s"/>'
+      +'<circle class="mesh-node" cx="200" cy="182" r="9" fill="#ffe3a3" style="animation-delay:2.4s"/>'
+      +'<g font-family="IBM Plex Mono,monospace" font-size="12" fill="rgba(255,255,255,.85)">'
+      +'<text x="52" y="40">cash flow</text><text x="286" y="34">goals</text><text x="40" y="188">tax</text><text x="300" y="190">risk</text></g></svg>',
+    screener:'<svg viewBox="0 0 400 215" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      +'<g font-family="IBM Plex Mono,monospace" font-size="13">'
+      +'<rect x="36" y="30" width="328" height="30" rx="15" fill="rgba(255,255,255,.06)"/><text x="56" y="50" fill="#bcd8ff">ACME</text><text x="180" y="50" fill="#fff">P/E 14.2</text><text x="296" y="50" fill="#7ee2a8">+2.4%</text>'
+      +'<rect x="36" y="68" width="328" height="30" rx="15" fill="rgba(255,255,255,.06)"/><text x="56" y="88" fill="#bcd8ff">NORV</text><text x="180" y="88" fill="#fff">P/E 21.7</text><text x="296" y="88" fill="#ff9d7a">-0.8%</text>'
+      +'<rect x="36" y="106" width="328" height="30" rx="15" fill="rgba(255,255,255,.06)"/><text x="56" y="126" fill="#bcd8ff">HELI</text><text x="180" y="126" fill="#fff">P/E 9.6</text><text x="296" y="126" fill="#7ee2a8">+5.1%</text>'
+      +'<rect x="36" y="144" width="328" height="30" rx="15" fill="rgba(255,255,255,.06)"/><text x="56" y="164" fill="#bcd8ff">QUAR</text><text x="180" y="164" fill="#fff">P/E 31.0</text><text x="296" y="164" fill="#7ee2a8">+1.2%</text></g>'
+      +'<rect class="sweep" x="30" y="26" width="340" height="38" rx="19" fill="none" stroke="#5ea8ff" stroke-width="2.5"/>'
+      +'<text x="56" y="202" font-family="IBM Plex Mono,monospace" font-size="12.5" fill="rgba(255,255,255,.75)">next filter states prerendered</text></svg>'
+  };
+
+  var state = { type:"all", domain:"all", q:"", sort:"featured" };
+  var stream = document.getElementById("stream");
+  var countline = document.getElementById("countline");
+  var empty = document.getElementById("empty");
+
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+  function build(){
+    stream.innerHTML = PROJECTS.map(function(p, i){
+      var metrics = p.metrics.map(function(m){
+        return '<span class="metric"><b>' + esc(m[0]) + '</b>' + esc(m[1]) + '</span>';
+      }).join("");
+      var actions = p.links.map(function(l){
+        return l[2]
+          ? '<a class="btn-main" href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + ' &#8599;</a>'
+          : '<a class="btn-quiet" href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>';
+      }).join("");
+      return '<article class="project reveal' + (i % 2 ? " flip" : "") + '" data-id="' + p.id + '" '
+        + 'style="--pc:' + p.color + ';--pc-ink:' + p.ink + '">'
+        + '<span class="ghost" aria-hidden="true">' + pad(i + 1) + '</span>'
+        + '<a class="visual" href="' + p.links[0][1] + '" target="_blank" rel="noopener" aria-label="Open ' + esc(p.name) + '">'
+        + '<span class="pv ' + p.pv + '">' + DIAGRAMS[p.id] + '</span>'
+        + '<span class="open-cue" aria-hidden="true">&#8599;</span></a>'
+        + '<div class="words">'
+        + '<div class="kicker"><span class="dot" aria-hidden="true"></span><span>' + p.type + '</span>'
+        + '<span aria-hidden="true">·</span><span>' + p.domain + '</span>'
+        + '<span aria-hidden="true">·</span><span class="status">' + p.status + '</span></div>'
+        + '<h2><a href="' + p.links[0][1] + '" target="_blank" rel="noopener">' + esc(p.name) + '</a></h2>'
+        + '<p class="desc">' + esc(p.desc) + '</p>'
+        + '<div class="metrics">' + metrics + '</div>'
+        + '<div class="actions">' + actions + '</div>'
+        + '</div></article>';
+    }).join("");
+  }
+
+  function matches(p){
+    if(state.type !== "all" && p.type !== state.type) return false;
+    if(state.domain !== "all" && p.domain !== state.domain) return false;
+    var q = state.q.trim().toLowerCase();
+    if(q){
+      var hay = (p.name + " " + p.type + " " + p.domain + " " + p.search).toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function apply(){
+    var visible = PROJECTS.filter(matches);
+    if(state.sort === "name"){
+      visible = visible.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+    }
+    var visibleIds = visible.map(function(p){ return p.id; });
+    visible.forEach(function(p){
+      var el = stream.querySelector('.project[data-id="' + p.id + '"]');
+      if(el){ el.classList.remove("hidden"); el.classList.add("in"); stream.appendChild(el); }
+    });
+    PROJECTS.forEach(function(p){
+      if(visibleIds.indexOf(p.id) === -1){
+        var el = stream.querySelector('.project[data-id="' + p.id + '"]');
+        if(el) el.classList.add("hidden");
+      }
+    });
+    /* re-alternate the flow for whatever is showing */
+    visible.forEach(function(p, i){
+      var el = stream.querySelector('.project[data-id="' + p.id + '"]');
+      if(el) el.classList.toggle("flip", i % 2 === 1);
+    });
+    countline.innerHTML = "Showing <b>" + visible.length + "</b> of " + PROJECTS.length + " projects";
+    empty.classList.toggle("show", visible.length === 0);
+    stream.style.display = visible.length === 0 ? "none" : "";
+  }
+
+  function wireTabs(attr, key){
+    document.querySelectorAll("[data-" + attr + "]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        document.querySelectorAll("[data-" + attr + "]").forEach(function(b){
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        state[key] = btn.getAttribute("data-" + attr);
+        apply();
+      });
+    });
+  }
+  wireTabs("type", "type");
+  wireTabs("domain", "domain");
+  document.getElementById("search").addEventListener("input", function(ev){
+    state.q = ev.target.value; apply();
+  });
+  document.getElementById("sort").addEventListener("change", function(ev){
+    state.sort = ev.target.value; apply();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    state = { type:"all", domain:"all", q:"", sort:state.sort };
+    document.getElementById("search").value = "";
+    document.querySelectorAll("[data-type],[data-domain]").forEach(function(b){
+      var v = b.getAttribute("data-type") || b.getAttribute("data-domain");
+      b.setAttribute("aria-pressed", v === "all" ? "true" : "false");
+    });
+    apply();
+  });
+
+  /* reveal + ambient wash follows the project in view */
+  function observe(){
+    var els = stream.querySelectorAll(".project");
+    if(reduced || !("IntersectionObserver" in window)){
+      els.forEach(function(el){ el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          e.target.classList.add("in");
+          var p = PROJECTS.filter(function(x){ return x.id === e.target.getAttribute("data-id"); })[0];
+          if(p) document.documentElement.style.setProperty("--wash", p.color);
+        }
+      });
+    }, { threshold:.22 });
+    els.forEach(function(el){ io.observe(el); });
+  }
+
+  /* count up */
+  function countUp(el){
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    if(reduced){ el.textContent = target; return; }
+    var start = null, dur = 1100;
+    function step(t){
+      if(!start) start = t;
+      var p = Math.min(1, (t - start) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if(p < 1 && !paused) requestAnimationFrame(step);
+      else if(p < 1) el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll("[data-count]").forEach(countUp);
+
+  /* pause */
+  var pauseBtn = document.getElementById("pauseBtn");
+  pauseBtn.addEventListener("click", function(){
+    paused = !paused;
+    document.body.classList.toggle("paused", paused);
+    pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+    pauseBtn.textContent = paused ? "Resume motion" : "Pause motion";
+    if(paused) cancelLaunch();
+  });
+
+  /* logo rocket: one cycle per hover, focus or tap entry */
+  var wordmark = document.querySelector(".wordmark");
+  var launching = false;
+  function cancelLaunch(){
+    launching = false;
+    if(wordmark) wordmark.classList.remove("launching");
+  }
+  function launchLogo(){
+    if(!wordmark || launching || paused) return;
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    launching = true;
+    wordmark.classList.add("launching");
+  }
+  if(wordmark){
+    wordmark.addEventListener("mouseenter", launchLogo);
+    wordmark.addEventListener("focus", launchLogo);
+    wordmark.addEventListener("touchstart", launchLogo, { passive:true });
+    wordmark.addEventListener("animationend", function(ev){
+      if(ev.animationName === "rocketFlight") cancelLaunch();
+    });
+  }
+
+  build();
+  apply();
+  observe();
+})();
+</script>
 </body>
 </html>
