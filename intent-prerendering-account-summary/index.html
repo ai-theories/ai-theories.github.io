@@ -576,5 +576,13 @@ prepareComponent('insight', 'initial page load');
 log('Account summary ready. Speculation Rules support: ' + supportsSpeculation);
 log('Use the account page normally. Open Behind the scenes to see prediction, policy, rules, and prepared components.');
 </script>
+<script>
+const revealObserver=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObserver.unobserve(e.target);}})},{threshold:.12});
+document.querySelectorAll('.summary-strip,.account-grid,.dynamic-card,.scenario-card').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%3)*60+'ms';revealObserver.observe(el);});
+const cardTrackEl=document.getElementById('cardTrack');
+new MutationObserver(()=>{cardTrackEl.classList.remove('switching');void cardTrackEl.offsetWidth;cardTrackEl.classList.add('switching');
+const snap=document.querySelector('.snapshot-panel');snap.classList.remove('switching');void snap.offsetWidth;snap.classList.add('switching');})
+.observe(cardTrackEl,{childList:true});
+</script>
 </body>
 </html>
