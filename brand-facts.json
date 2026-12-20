@@ -48,7 +48,7 @@
     },
     {
       "name": "Stock Screener Speculative Rendering",
-      "url": "https://ai-theories.github.io/stock-screener-speculative-rendering/",
+      "url": "https://stock-screener.ai-theories.workers.dev/",
       "facts": "synthetic demo data, speculative prerendering of filter states",
       "suggest_when": "speculative rendering stock screener"
     }
