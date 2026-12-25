@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Bounded Trading Agent: a paper trading platform with a bounded agent that can only Buy or Sell within your limit. $10,000 of paper money, no real account. Part of ai-theories.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20570%20570%22%3E%0A%3Crect%20width%3D%22570%22%20height%3D%22570%22%20fill%3D%22%23080B1C%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M438.5%2C447.0L408.0%2C469.5L291.0%2C399.5L276.0%2C329.5L206.5%2C529.0L201.0%2C536.5L117.5%2C422.0L108.5%2C366.0L255.0%2C270.5L262.5%2C303.0L270.0%2C310.5L289.0%2C321.5L314.0%2C320.5L310.0%2C312.5L261.5%2C271.0L317.0%2C272.5L354.0%2C315.5L408.0%2C306.5L413.5%2C309.0L428.5%2C339.0L424.5%2C372.0ZM370.0%2C336.5L392.5%2C351.0L392.0%2C366.5L371.5%2C356.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M405.5%2C144.0L307.0%2C244.5L166.0%2C195.5L176.5%2C188.0L180.5%2C179.0L178.0%2C176.5L158.5%2C183.0L158.5%2C200.0L193.5%2C252.0L205.5%2C277.0L166.0%2C265.5L129.0%2C287.5L97.5%2C262.0L101.5%2C233.0L87.5%2C223.0L141.0%2C188.5L147.5%2C181.0L155.0%2C155.5L228.0%2C113.5L243.5%2C98.0L248.0%2C86.5L273.0%2C81.5L292.5%2C97.0L301.0%2C110.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M481.5%2C238.0L344.0%2C233.5L314.0%2C255.5L257.0%2C254.5L200.0%2C290.5L181.0%2C282.5L131.5%2C286.0L166.0%2C265.5L205.5%2C277.0L193.5%2C252.0L159.5%2C202.0L158.0%2C191.5L307.0%2C244.5L405.0%2C142.5L419.5%2C156.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M38.0%2C384.5L16.5%2C311.0L18.5%2C241.0L21.5%2C223.0L49.5%2C154.0L98.0%2C88.5L103.0%2C92.5L114.0%2C92.5L132.5%2C86.0L131.0%2C79.5L108.0%2C83.5L109.0%2C78.5L174.0%2C38.5L247.0%2C18.5L189.0%2C70.5L169.0%2C72.5L169.5%2C88.0L164.0%2C93.5L149.0%2C88.5L136.5%2C104.0L137.5%2C118.0L105.0%2C148.5L97.0%2C151.5L86.0%2C145.5L84.5%2C152.0L89.5%2C156.0L89.5%2C162.0L59.5%2C191.0L67.0%2C200.5L71.5%2C198.0L71.5%2C214.0L61.0%2C214.5L60.5%2C207.0L53.0%2C204.5L48.5%2C226.0L36.5%2C235.0L36.5%2C268.0L53.5%2C304.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M203.0%2C537.5L277.0%2C329.5L289.5%2C398.0L408.5%2C470.0L375.0%2C473.5L365.0%2C467.5L351.0%2C449.5L319.0%2C436.5L245.0%2C474.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M258.5%2C17.0L332.0%2C21.5L401.0%2C46.5L472.5%2C104.0L504.5%2C151.0L422.0%2C106.5L401.0%2C87.5L388.0%2C87.5L363.0%2C73.5L360.5%2C55.0L364.0%2C52.5L354.0%2C51.5L352.5%2C60.0L345.0%2C63.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M317.5%2C273.0L476.0%2C279.5L547.5%2C235.0L484.0%2C293.5L413.0%2C308.5L354.0%2C315.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M311.5%2C551.0L366.0%2C500.5L382.0%2C493.5L419.0%2C487.5L451.5%2C456.0L452.5%2C433.0L471.5%2C419.0L462.5%2C472.0L456.0%2C484.5L389.0%2C528.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M366.5%2C502.0L310.0%2C552.5L293.0%2C546.5L285.0%2C537.5L280.5%2C539.0L282.5%2C544.0L278.0%2C550.5L250.0%2C545.5L233.5%2C528.0L239.5%2C525.0L237.5%2C517.0L243.0%2C510.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M318.5%2C273.0L351.0%2C246.5L468.0%2C263.5L541.5%2C238.0L476.0%2C279.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M325.5%2C52.0L191.5%2C69.0L250.0%2C16.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M514.0%2C311.5L526.5%2C364.0L531.5%2C368.0L530.5%2C375.0L477.0%2C412.5L475.5%2C407.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M62.5%2C431.0L112.0%2C443.5L123.5%2C458.0L125.5%2C469.0L141.5%2C485.0L136.5%2C494.0L140.5%2C500.0L133.0%2C502.5L106.0%2C484.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M54.0%2C303.5L36.5%2C268.0L36.5%2C235.0L44.5%2C232.0L52.5%2C205.0L58.0%2C204.5L61.0%2C214.5L71.5%2C215.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M461.0%2C480.5L471.5%2C423.0L469.5%2C417.0L527.0%2C379.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M315.5%2C319.0L289.0%2C321.5L276.0%2C315.5L262.5%2C303.0L255.5%2C271.0L262.0%2C269.5Z%22%2F%3E%0A%3Ccircle%20cx%3D%22512.1%22%20cy%3D%22200.3%22%20r%3D%2216.9%22%20fill%3D%22%23DF9E42%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M531.0%2C367.5L526.5%2C364.0L515.0%2C311.5L540.5%2C312.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M97.0%2C262.5L80.5%2C230.0L86.0%2C223.5L101.5%2C233.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M138.0%2C117.5L136.5%2C104.0L149.0%2C88.5L163.5%2C94.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M132.5%2C81.0L130.0%2C88.5L119.0%2C88.5L114.0%2C92.5L103.0%2C92.5L97.5%2C88.0L104.0%2C81.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M155.0%2C515.5L133.5%2C503.0L140.5%2C500.0L136.5%2C494.0L142.0%2C487.5L157.5%2C510.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M72.0%2C206.5L71.5%2C198.0L67.0%2C200.5L59.5%2C191.0L69.0%2C181.5L76.0%2C180.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M263.5%2C549.0L239.5%2C547.0L241.5%2C544.0L235.5%2C531.0L230.5%2C531.0L237.0%2C518.5L239.5%2C525.0L233.5%2C528.0L244.5%2C541.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M305.5%2C551.0L279.0%2C550.5L282.5%2C544.0L280.5%2C539.0L285.0%2C537.5L293.0%2C546.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M361.0%2C72.5L345.5%2C63.0L352.5%2C60.0L354.0%2C51.5L364.5%2C53.0L360.5%2C55.0L363.5%2C62.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M188.5%2C71.0L168.5%2C87.0L169.0%2C72.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M235.0%2C530.5L241.5%2C544.0L239.0%2C547.5L225.5%2C544.0L230.5%2C532.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M388.5%2C87.0L401.0%2C87.5L420.5%2C104.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M86.0%2C145.5L100.5%2C152.0L91.0%2C161.5L84.5%2C152.0Z%22%2F%3E%0A%3C%2Fsvg%3E">
 <link rel="canonical" href="https://ai-theories.github.io/bounded-trading-agent/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bounded Trading Agent · Paper Trading · ai-theories">
 <meta property="og:description" content="A paper trading platform with a bounded agent that can only Buy or Sell within your limit. $10,000 of paper money, no real account.">
 <meta property="og:url" content="https://ai-theories.github.io/bounded-trading-agent/">
 <meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20570%20570%22%3E%0A%3Crect%20width%3D%22570%22%20height%3D%22570%22%20fill%3D%22%23080B1C%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M438.5%2C447.0L408.0%2C469.5L291.0%2C399.5L276.0%2C329.5L206.5%2C529.0L201.0%2C536.5L117.5%2C422.0L108.5%2C366.0L255.0%2C270.5L262.5%2C303.0L270.0%2C310.5L289.0%2C321.5L314.0%2C320.5L310.0%2C312.5L261.5%2C271.0L317.0%2C272.5L354.0%2C315.5L408.0%2C306.5L413.5%2C309.0L428.5%2C339.0L424.5%2C372.0ZM370.0%2C336.5L392.5%2C351.0L392.0%2C366.5L371.5%2C356.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M405.5%2C144.0L307.0%2C244.5L166.0%2C195.5L176.5%2C188.0L180.5%2C179.0L178.0%2C176.5L158.5%2C183.0L158.5%2C200.0L193.5%2C252.0L205.5%2C277.0L166.0%2C265.5L129.0%2C287.5L97.5%2C262.0L101.5%2C233.0L87.5%2C223.0L141.0%2C188.5L147.5%2C181.0L155.0%2C155.5L228.0%2C113.5L243.5%2C98.0L248.0%2C86.5L273.0%2C81.5L292.5%2C97.0L301.0%2C110.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M481.5%2C238.0L344.0%2C233.5L314.0%2C255.5L257.0%2C254.5L200.0%2C290.5L181.0%2C282.5L131.5%2C286.0L166.0%2C265.5L205.5%2C277.0L193.5%2C252.0L159.5%2C202.0L158.0%2C191.5L307.0%2C244.5L405.0%2C142.5L419.5%2C156.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M38.0%2C384.5L16.5%2C311.0L18.5%2C241.0L21.5%2C223.0L49.5%2C154.0L98.0%2C88.5L103.0%2C92.5L114.0%2C92.5L132.5%2C86.0L131.0%2C79.5L108.0%2C83.5L109.0%2C78.5L174.0%2C38.5L247.0%2C18.5L189.0%2C70.5L169.0%2C72.5L169.5%2C88.0L164.0%2C93.5L149.0%2C88.5L136.5%2C104.0L137.5%2C118.0L105.0%2C148.5L97.0%2C151.5L86.0%2C145.5L84.5%2C152.0L89.5%2C156.0L89.5%2C162.0L59.5%2C191.0L67.0%2C200.5L71.5%2C198.0L71.5%2C214.0L61.0%2C214.5L60.5%2C207.0L53.0%2C204.5L48.5%2C226.0L36.5%2C235.0L36.5%2C268.0L53.5%2C304.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M203.0%2C537.5L277.0%2C329.5L289.5%2C398.0L408.5%2C470.0L375.0%2C473.5L365.0%2C467.5L351.0%2C449.5L319.0%2C436.5L245.0%2C474.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M258.5%2C17.0L332.0%2C21.5L401.0%2C46.5L472.5%2C104.0L504.5%2C151.0L422.0%2C106.5L401.0%2C87.5L388.0%2C87.5L363.0%2C73.5L360.5%2C55.0L364.0%2C52.5L354.0%2C51.5L352.5%2C60.0L345.0%2C63.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M317.5%2C273.0L476.0%2C279.5L547.5%2C235.0L484.0%2C293.5L413.0%2C308.5L354.0%2C315.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M311.5%2C551.0L366.0%2C500.5L382.0%2C493.5L419.0%2C487.5L451.5%2C456.0L452.5%2C433.0L471.5%2C419.0L462.5%2C472.0L456.0%2C484.5L389.0%2C528.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M366.5%2C502.0L310.0%2C552.5L293.0%2C546.5L285.0%2C537.5L280.5%2C539.0L282.5%2C544.0L278.0%2C550.5L250.0%2C545.5L233.5%2C528.0L239.5%2C525.0L237.5%2C517.0L243.0%2C510.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M318.5%2C273.0L351.0%2C246.5L468.0%2C263.5L541.5%2C238.0L476.0%2C279.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M325.5%2C52.0L191.5%2C69.0L250.0%2C16.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391DCB9%22%20fill-rule%3D%22evenodd%22%20d%3D%22M514.0%2C311.5L526.5%2C364.0L531.5%2C368.0L530.5%2C375.0L477.0%2C412.5L475.5%2C407.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M62.5%2C431.0L112.0%2C443.5L123.5%2C458.0L125.5%2C469.0L141.5%2C485.0L136.5%2C494.0L140.5%2C500.0L133.0%2C502.5L106.0%2C484.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M54.0%2C303.5L36.5%2C268.0L36.5%2C235.0L44.5%2C232.0L52.5%2C205.0L58.0%2C204.5L61.0%2C214.5L71.5%2C215.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M461.0%2C480.5L471.5%2C423.0L469.5%2C417.0L527.0%2C379.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23529880%22%20fill-rule%3D%22evenodd%22%20d%3D%22M315.5%2C319.0L289.0%2C321.5L276.0%2C315.5L262.5%2C303.0L255.5%2C271.0L262.0%2C269.5Z%22%2F%3E%0A%3Ccircle%20cx%3D%22512.1%22%20cy%3D%22200.3%22%20r%3D%2216.9%22%20fill%3D%22%23DF9E42%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M531.0%2C367.5L526.5%2C364.0L515.0%2C311.5L540.5%2C312.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M97.0%2C262.5L80.5%2C230.0L86.0%2C223.5L101.5%2C233.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M138.0%2C117.5L136.5%2C104.0L149.0%2C88.5L163.5%2C94.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M132.5%2C81.0L130.0%2C88.5L119.0%2C88.5L114.0%2C92.5L103.0%2C92.5L97.5%2C88.0L104.0%2C81.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M155.0%2C515.5L133.5%2C503.0L140.5%2C500.0L136.5%2C494.0L142.0%2C487.5L157.5%2C510.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M72.0%2C206.5L71.5%2C198.0L67.0%2C200.5L59.5%2C191.0L69.0%2C181.5L76.0%2C180.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M263.5%2C549.0L239.5%2C547.0L241.5%2C544.0L235.5%2C531.0L230.5%2C531.0L237.0%2C518.5L239.5%2C525.0L233.5%2C528.0L244.5%2C541.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M305.5%2C551.0L279.0%2C550.5L282.5%2C544.0L280.5%2C539.0L285.0%2C537.5L293.0%2C546.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M361.0%2C72.5L345.5%2C63.0L352.5%2C60.0L354.0%2C51.5L364.5%2C53.0L360.5%2C55.0L363.5%2C62.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M188.5%2C71.0L168.5%2C87.0L169.0%2C72.5Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23E8E3DC%22%20fill-rule%3D%22evenodd%22%20d%3D%22M235.0%2C530.5L241.5%2C544.0L239.0%2C547.5L225.5%2C544.0L230.5%2C532.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M388.5%2C87.0L401.0%2C87.5L420.5%2C104.0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23BBB9B2%22%20fill-rule%3D%22evenodd%22%20d%3D%22M86.0%2C145.5L100.5%2C152.0L91.0%2C161.5L84.5%2C152.0Z%22%2F%3E%0A%3C%2Fsvg%3E">
 <title>Bounded Trading Agent · Paper Trading · ai-theories</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,47 +56,6 @@ a{color:var(--text)}
 .brand-block{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
 .logo-mark{width:34px;height:34px;flex:none;display:block}
 
-/* logo hover animation: bull runs up out, bear walks down out, both re-enter from the opposite side */
-.mark-focus{display:block;flex:none;line-height:0;border-radius:50%}
-.mark-trigger{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.mk{transform-box:view-box}
-.bull-out,.bull-in{transform-origin:300px 400px}
-.bear-out,.bear-in{transform-origin:285px 190px}
-.bull-in{transform:translateY(345px)}
-.bear-in{transform:translateY(-315px)}
-.mark-trigger.playing .bull-out{animation:bullRunOut 1.4s cubic-bezier(.55,.02,.75,.35) both}
-.mark-trigger.playing .bear-out{animation:bearWalkOut 1.4s cubic-bezier(.45,.05,.55,.95) both}
-.mark-trigger.playing .bull-in{animation:bullRunIn 1.4s cubic-bezier(.2,.7,.3,1) both}
-.mark-trigger.playing .bear-in{animation:bearWalkIn 1.4s cubic-bezier(.3,.6,.4,1) both}
-@keyframes bullRunOut{
-  0%{transform:translate(0,0) rotate(0deg)}
-  7%{transform:translate(0,16px) rotate(-2deg)}
-  14%{transform:translate(-8px,-120px) rotate(2.5deg)}
-  22%{transform:translate(8px,-300px) rotate(-2.5deg)}
-  30%{transform:translate(-6px,-470px) rotate(2deg)}
-  38%,100%{transform:translate(0,-565px) rotate(0deg)}}
-@keyframes bearWalkOut{
-  0%{transform:translate(0,0) rotate(0deg)}
-  10%{transform:translate(10px,55px) rotate(2deg)}
-  20%{transform:translate(-10px,140px) rotate(-2deg)}
-  30%{transform:translate(10px,240px) rotate(2deg)}
-  40%{transform:translate(-8px,350px) rotate(-1.5deg)}
-  50%,100%{transform:translate(0,490px) rotate(0deg)}}
-@keyframes bullRunIn{
-  0%,36%{transform:translate(0,345px) rotate(0deg)}
-  44%{transform:translate(-8px,215px) rotate(-2.5deg)}
-  52%{transform:translate(8px,95px) rotate(2.5deg)}
-  60%{transform:translate(-5px,18px) rotate(-1.5deg)}
-  66%{transform:translate(0,-14px) rotate(1deg)}
-  72%,100%{transform:translate(0,0) rotate(0deg)}}
-@keyframes bearWalkIn{
-  0%,46%{transform:translate(0,-315px) rotate(0deg)}
-  56%{transform:translate(10px,-215px) rotate(2deg)}
-  66%{transform:translate(-10px,-125px) rotate(-2deg)}
-  76%{transform:translate(8px,-55px) rotate(1.5deg)}
-  86%{transform:translate(-4px,-12px) rotate(-1deg)}
-  93%{transform:translate(0,9px) rotate(.5deg)}
-  100%{transform:translate(0,0) rotate(0deg)}}
 .brand-name{font-size:16.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .paper-badge{color:var(--muted);border:1px solid var(--line2);font-weight:600;font-size:10px;
   letter-spacing:.09em;padding:3px 7px;border-radius:4px;white-space:nowrap}
@@ -474,7 +433,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation:none!importan
 </head>
 
 <body>
-<!-- Traced mark, grouped for the hover animation: paper bear, mint bull, broken ring + amber dot. -->
+<!-- Traced mark: paper bear, mint bull, broken ring + amber dot. -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
 <clipPath id="markClip"><circle cx="282" cy="284" r="270"/></clipPath>
 <g id="markBear">
@@ -538,8 +497,8 @@ body.paused *,body.paused *::before,body.paused *::after{animation:none!importan
 </g>
 </defs></svg>
 <header class="topbar" id="top">
-  <div class="brand-block mark-trigger">
-    <span class="mark-focus" tabindex="0" role="img" aria-label="Bounded Trading Agent logo"><svg class="logo-mark mark-svg" viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull" class="mk bull-out"/><use href="#markBear" class="mk bear-out"/><use href="#markBull" class="mk bull-in"/><use href="#markBear" class="mk bear-in"/></g><use href="#markRing"/></svg></span>
+  <div class="brand-block">
+    <span role="img" aria-label="Bounded Trading Agent logo"><svg class="logo-mark" viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull"/><use href="#markBear"/></g><use href="#markRing"/></svg></span>
     <span class="brand-name">Bounded Trading Agent</span>
     <span class="paper-badge">PAPER</span>
   </div>
@@ -559,7 +518,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation:none!importan
     </label>
     <span class="utc-clock" id="utcClock" aria-label="Current UTC time">--:--:-- UTC</span>
     <div class="identity">
-      <span class="avatar mark-trigger" tabindex="0" role="img" aria-label="Bounded Trading Agent logo"><svg class="mark-svg" viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull" class="mk bull-out"/><use href="#markBear" class="mk bear-out"/><use href="#markBull" class="mk bull-in"/><use href="#markBear" class="mk bear-in"/></g><use href="#markRing"/></svg></span>
+      <span class="avatar" role="img" aria-label="Bounded Trading Agent logo"><svg viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull"/><use href="#markBear"/></g><use href="#markRing"/></svg></span>
       <span class="id-txt"><b>Paper Account</b><span>No real funds</span></span>
     </div>
   </div>
@@ -676,7 +635,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation:none!importan
     <div class="col-right">
       <section class="panel agent-card" id="agentCard" aria-labelledby="agentTitle">
         <div class="agent-head">
-          <span class="mark-trigger mark-focus" tabindex="0" role="img" aria-label="Bounded Trading Agent logo"><svg class="agent-mark mark-svg" viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull" class="mk bull-out"/><use href="#markBear" class="mk bear-out"/><use href="#markBull" class="mk bull-in"/><use href="#markBear" class="mk bear-in"/></g><use href="#markRing"/></svg></span>
+          <span role="img" aria-label="Bounded Trading Agent logo"><svg class="agent-mark" viewBox="0 0 570 570" aria-hidden="true" focusable="false"><g clip-path="url(#markClip)"><use href="#markBull"/><use href="#markBear"/></g><use href="#markRing"/></svg></span>
           <div>
             <h2 class="agent-kicker" id="agentTitle"><span class="amber-dot" aria-hidden="true"></span>AI AGENT</h2>
             <div class="agent-sub">Bounded &middot; Paper Mode</div>
@@ -2561,26 +2520,5 @@ window.addEventListener("resize",function(){
 })();
 </script>
 
-<script>
-/* Logo hover animation trigger: plays once per hover, focus, tap, or Enter/Space.
-   Retriggers only after the pointer leaves and re-enters (or refocus / retap). */
-(function(){
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('.mark-trigger').forEach(function(el){
-    function play(){
-      if(reduce.matches||document.body.classList.contains('paused'))return;
-      if(el.classList.contains('playing'))return;
-      el.classList.add('playing');
-      setTimeout(function(){el.classList.remove('playing');},1450);
-    }
-    el.addEventListener('mouseenter',play);
-    el.addEventListener('focusin',play);
-    el.addEventListener('click',play);
-    el.addEventListener('keydown',function(e){
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();play();}
-    });
-  });
-})();
-</script>
 </body>
 </html>
